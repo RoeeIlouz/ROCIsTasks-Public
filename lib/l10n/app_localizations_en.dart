@@ -105,6 +105,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spanish => 'Spanish';
 
   @override
+  String get arabic => 'Arabic';
+
+  @override
   String get tasks => 'Tasks';
 
   @override
@@ -770,4 +773,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationRefreshed => 'Task counter notification refreshed';
+
+  @override
+  String get privateLabel => 'Private';
+
+  @override
+  String get privateCategory => 'Private category';
+
+  @override
+  String get privateCategorySubtitle =>
+      'Hide tasks from widgets and previews when locked';
+
+  @override
+  String get privateMode => 'Private mode';
+
+  @override
+  String get privateModeSubtitle => 'Hide private categories when locked';
+
+  @override
+  String get lockPrivate => 'Lock private';
+
+  @override
+  String get unlockPrivate => 'Unlock private';
+
+  @override
+  String get hidePrivateCategories => 'Hide private categories';
+
+  @override
+  String get showPrivateCategories => 'Show private categories';
+
+  @override
+  String get setPinTitle => 'Set PIN';
+
+  @override
+  String get pinMinDigits => 'PIN (min 4 digits)';
+
+  @override
+  String get confirmPin => 'Confirm PIN';
+
+  @override
+  String get enterPinTitle => 'Enter PIN';
+
+  @override
+  String get pinLabel => 'PIN';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get wrongPin => 'Wrong PIN';
+
+  @override
+  String get pinsDoNotMatch => 'PINs do not match';
+
+  @override
+  String get advancedReminders => 'Advanced reminders';
+
+  @override
+  String get advancedRemindersSubtitle =>
+      'Extra snooze buttons on task reminders';
+
+  @override
+  String get nagReminders => 'Nag reminders';
+
+  @override
+  String get nagRemindersSubtitle => 'Repeat reminders after a task is due';
+
+  @override
+  String get quietHours => 'Quiet hours';
+
+  @override
+  String get quietHoursSubtitle => 'Delay reminders during quiet hours';
+
+  @override
+  String get quietHoursStart => 'Quiet hours start';
+
+  @override
+  String get quietHoursEnd => 'Quiet hours end';
+
+  @override
+  String get nagInterval => 'Nag interval';
+
+  @override
+  String get nagCount => 'Nag count';
+
+  @override
+  String get snooze10m => 'Snooze 10m';
+
+  @override
+  String get snooze1h => 'Snooze 1h';
+
+  @override
+  String get tomorrowAtNine => 'Tomorrow 9:00';
+
+  @override
+  String get privateTask => 'Private task';
+
+  @override
+  String get privateTaskSubtitle => 'Unlock private mode to view details.';
+
+  @override
+  String get accentColor => 'Accent color';
+
+  @override
+  String get accentColorSubtitle => 'Customize the app colors (Pro)';
+
+  @override
+  String get requireSubTasksBeforeReminders => 'Subtasks required';
+
+  @override
+  String get requireSubTasksBeforeRemindersSubtitle =>
+      'Don’t send reminders until all subtasks are completed';
 }
