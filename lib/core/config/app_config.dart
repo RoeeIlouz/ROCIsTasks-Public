@@ -66,6 +66,8 @@ class AppConfig {
   /// Server-side RevenueCat check that records mobile Pro in Firestore.
   static const String syncPremiumUrl =
       'https://us-central1-rocis-todo.cloudfunctions.net/syncPremium';
+  static const String inviteUrl =
+      'https://us-central1-rocis-todo.cloudfunctions.net/invite';
   static const String githubUrl =
       'https://github.com/RoeeIlouz/ROCIsTasks-public';
 

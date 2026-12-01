@@ -241,4 +241,178 @@ exports.syncPremium = functions.runWith(runOptions).https.onRequest(async (req, 
   }
 });
 
-module.exports._test = { subscriptionGrantsPro, isLifetimeOrder, subscriptionEventIsStale };
+// ---------------------------------------------------------------------------
+// Invites: every user has a code; a brand-new account can claim one code
+// once, and then both get a month of Pro. An inviter is rewarded for at most
+// INVITE_MAX_CLAIMS friends (so at most 12 months). The reward lives in
+// referral_pro_until, apart from the billing fields that applyEntitlements
+// recomputes, and clients treat Pro as active until that time.
+// ---------------------------------------------------------------------------
+
+const INVITE_MAX_CLAIMS = 12;
+const INVITE_REWARD_MS = 30 * 24 * 60 * 60 * 1000;
+const INVITE_NEW_ACCOUNT_MS = 7 * 24 * 60 * 60 * 1000;
+// No 0/O or 1/I/L, so a code read aloud or typed is hard to get wrong.
+const INVITE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const INVITE_CODE_LENGTH = 8;
+
+function newInviteCode() {
+  let code = '';
+  for (let i = 0; i < INVITE_CODE_LENGTH; i++) {
+    code += INVITE_ALPHABET[crypto.randomInt(INVITE_ALPHABET.length)];
+  }
+  return code;
+}
+
+/** A typed code in canonical form, or null when it can't be a code. */
+function normalizeInviteCode(raw) {
+  const code = String(raw || '').toUpperCase().replace(/[\s-]/g, '');
+  if (code.length !== INVITE_CODE_LENGTH) return null;
+  for (const ch of code) if (!INVITE_ALPHABET.includes(ch)) return null;
+  return code;
+}
+
+/** The reward end after one more month, counted from now if it had lapsed. */
+function extendReward(currentUntilMs, nowMs) {
+  return Math.max(currentUntilMs || 0, nowMs) + INVITE_REWARD_MS;
+}
+
+/** Why a claim is refused, or null when it is allowed. */
+function inviteClaimError({ callerUid, inviterUid, callerData, accountCreatedMs, nowMs, inviterCount }) {
+  if (!inviterUid) return 'invalid_code';
+  if (inviterUid === callerUid) return 'self';
+  if (callerData && callerData.referred_by) return 'already_claimed';
+  if (!accountCreatedMs || nowMs - accountCreatedMs > INVITE_NEW_ACCOUNT_MS) return 'not_new';
+  if ((inviterCount || 0) >= INVITE_MAX_CLAIMS) return 'inviter_full';
+  return null;
+}
+
+function millisOf(timestamp) {
+  return timestamp && typeof timestamp.toMillis === 'function' ? timestamp.toMillis() : 0;
+}
+
+/** The caller's code, made on first use. */
+async function inviteCodeFor(uid) {
+  const userRef = db.collection('users').doc(uid);
+  const existing = (await userRef.get()).data() || {};
+  if (existing.invite_code) return existing;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = newInviteCode();
+    const codeRef = db.collection('invite_codes').doc(code);
+    const made = await db.runTransaction(async (tx) => {
+      const [codeSnap, userSnap] = await Promise.all([tx.get(codeRef), tx.get(userRef)]);
+      const user = userSnap.data() || {};
+      if (user.invite_code) return user;
+      if (codeSnap.exists) return null; // Taken: try another code.
+      tx.set(codeRef, { uid, created_at: admin.firestore.FieldValue.serverTimestamp() });
+      tx.set(userRef, { invite_code: code }, { merge: true });
+      return { ...user, invite_code: code };
+    });
+    if (made) return made;
+  }
+  throw new Error('could not allocate an invite code');
+}
+
+async function claimInvite(uid, rawCode) {
+  const code = normalizeInviteCode(rawCode);
+  if (!code) return { error: 'invalid_code' };
+  const authUser = await admin.auth().getUser(uid);
+  const accountCreatedMs = Date.parse(authUser.metadata.creationTime);
+  const codeRef = db.collection('invite_codes').doc(code);
+  const callerRef = db.collection('users').doc(uid);
+  return db.runTransaction(async (tx) => {
+    const codeSnap = await tx.get(codeRef);
+    const inviterUid = codeSnap.exists ? codeSnap.data().uid : null;
+    const inviterRef = inviterUid ? db.collection('users').doc(inviterUid) : null;
+    const [callerSnap, inviterSnap] = await Promise.all([
+      tx.get(callerRef),
+      inviterRef ? tx.get(inviterRef) : Promise.resolve(null),
+    ]);
+    const callerData = callerSnap.data() || {};
+    const inviterData = (inviterSnap && inviterSnap.data()) || {};
+    const nowMs = Date.now();
+    const error = inviteClaimError({
+      callerUid: uid,
+      inviterUid,
+      callerData,
+      accountCreatedMs,
+      nowMs,
+      inviterCount: inviterData.invite_count,
+    });
+    if (error) return { error };
+    const callerUntil = extendReward(millisOf(callerData.referral_pro_until), nowMs);
+    const inviterUntil = extendReward(millisOf(inviterData.referral_pro_until), nowMs);
+    const ts = admin.firestore.Timestamp.fromMillis;
+    tx.set(callerRef, {
+      referred_by: inviterUid,
+      referred_at: admin.firestore.FieldValue.serverTimestamp(),
+      referral_pro_until: ts(callerUntil),
+    }, { merge: true });
+    tx.set(inviterRef, {
+      invite_count: (inviterData.invite_count || 0) + 1,
+      referral_pro_until: ts(inviterUntil),
+    }, { merge: true });
+    return { referral_pro_until: new Date(callerUntil).toISOString() };
+  });
+}
+
+/**
+ * POST with a Firebase ID token. Body {"action":"code"} returns the caller's
+ * code and how many friends joined; {"action":"claim","code":"..."} claims a
+ * code (400 with {"error": reason} when refused).
+ */
+exports.invite = functions.runWith({ serviceAccount: runOptions.serviceAccount }).https.onRequest(async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  if (req.method === 'OPTIONS') {
+    res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.status(204).send('');
+    return;
+  }
+  if (req.method !== 'POST') {
+    res.status(405).send('Method not allowed');
+    return;
+  }
+  const match = /^Bearer (.+)$/.exec(req.headers.authorization || '');
+  if (!match) {
+    res.status(401).send('Unauthorized');
+    return;
+  }
+  let uid;
+  try {
+    ({ uid } = await admin.auth().verifyIdToken(match[1]));
+  } catch (_) {
+    res.status(401).send('Unauthorized');
+    return;
+  }
+  try {
+    const body = req.body || {};
+    if (body.action === 'code') {
+      const user = await inviteCodeFor(uid);
+      res.status(200).json({
+        code: user.invite_code,
+        invited: user.invite_count || 0,
+        max: INVITE_MAX_CLAIMS,
+      });
+      return;
+    }
+    if (body.action === 'claim') {
+      const result = await claimInvite(uid, body.code);
+      res.status(result.error ? 400 : 200).json(result);
+      return;
+    }
+    res.status(400).json({ error: 'bad_request' });
+  } catch (error) {
+    console.error('invite failed:', error);
+    res.status(500).send('Error');
+  }
+});
+
+module.exports._test = {
+  subscriptionGrantsPro,
+  isLifetimeOrder,
+  subscriptionEventIsStale,
+  normalizeInviteCode,
+  extendReward,
+  inviteClaimError,
+  INVITE_MAX_CLAIMS,
+};

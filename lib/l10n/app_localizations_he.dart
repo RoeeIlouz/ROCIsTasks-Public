@@ -2430,4 +2430,75 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get countdownMadeWith => 'נוצר עם ROCIs Tasks';
+
+  @override
+  String get inviteFriends => 'הזמנת חברים';
+
+  @override
+  String get inviteSubtitle => 'שניכם מקבלים חודש Pro';
+
+  @override
+  String get inviteExplain =>
+      'כשחבר נרשם ומזין את הקוד שלך, שניכם מקבלים חודש של ROCIs Tasks Pro. עד 12 חברים.';
+
+  @override
+  String get inviteYourCode => 'קוד ההזמנה שלך';
+
+  @override
+  String inviteJoined(int count, int max) {
+    return '$count מתוך $max חברים הצטרפו';
+  }
+
+  @override
+  String get inviteShareButton => 'שיתוף הזמנה';
+
+  @override
+  String inviteShareText(String code, String url) {
+    return 'הצטרפו אליי ל-ROCIs Tasks! הירשמו, הזינו את הקוד שלי $code בהגדרות, הזמנת חברים, ושנינו נקבל חודש Pro בחינם. $url';
+  }
+
+  @override
+  String get inviteCodeCopied => 'הקוד הועתק';
+
+  @override
+  String get inviteHaveCode => 'קיבלת קוד הזמנה?';
+
+  @override
+  String get inviteHaveCodeHint =>
+      'חשבונות חדשים יכולים להזין קוד של חבר בתוך 7 ימים מההרשמה.';
+
+  @override
+  String get inviteCodeLabel => 'קוד הזמנה';
+
+  @override
+  String get inviteRedeem => 'מימוש';
+
+  @override
+  String get inviteRedeemed => 'קיבלת חודש Pro. תהנה!';
+
+  @override
+  String get inviteErrorInvalid => 'הקוד הזה לא קיים. בדוק אותו ונסה שוב.';
+
+  @override
+  String get inviteErrorSelf => 'זה הקוד שלך. שתף אותו עם חברים.';
+
+  @override
+  String get inviteErrorUsed => 'כבר השתמשת בקוד הזמנה.';
+
+  @override
+  String get inviteErrorNotNew => 'קודי הזמנה מיועדים לחשבונות חדשים בלבד.';
+
+  @override
+  String get inviteErrorFull => 'כבר 12 חברים השתמשו בקוד הזה.';
+
+  @override
+  String get inviteErrorFailed => 'לא הצלחנו להגיע לשרת. נסה שוב.';
+
+  @override
+  String get inviteSignIn => 'התחבר כדי לקבל קוד הזמנה.';
+
+  @override
+  String inviteProUntil(String date) {
+    return 'Pro מהזמנות עד $date';
+  }
 }

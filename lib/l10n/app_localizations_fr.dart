@@ -2481,4 +2481,79 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get countdownMadeWith => 'Créé avec ROCIs Tasks';
+
+  @override
+  String get inviteFriends => 'Inviter des amis';
+
+  @override
+  String get inviteSubtitle => 'Vous recevez tous les deux un mois de Pro';
+
+  @override
+  String get inviteExplain =>
+      'Quand un ami s\'inscrit et saisit ton code, vous recevez tous les deux 1 mois de ROCIs Tasks Pro. Jusqu\'à 12 amis.';
+
+  @override
+  String get inviteYourCode => 'Ton code d\'invitation';
+
+  @override
+  String inviteJoined(int count, int max) {
+    return '$count amis sur $max ont rejoint';
+  }
+
+  @override
+  String get inviteShareButton => 'Partager l\'invitation';
+
+  @override
+  String inviteShareText(String code, String url) {
+    return 'Rejoins-moi sur ROCIs Tasks ! Inscris-toi, saisis mon code $code dans Paramètres, Inviter des amis, et on reçoit tous les deux un mois de Pro gratuit. $url';
+  }
+
+  @override
+  String get inviteCodeCopied => 'Code copié';
+
+  @override
+  String get inviteHaveCode => 'Tu as un code d\'invitation ?';
+
+  @override
+  String get inviteHaveCodeHint =>
+      'Les nouveaux comptes peuvent saisir le code d\'un ami dans les 7 jours suivant l\'inscription.';
+
+  @override
+  String get inviteCodeLabel => 'Code d\'invitation';
+
+  @override
+  String get inviteRedeem => 'Utiliser';
+
+  @override
+  String get inviteRedeemed => 'Tu as reçu un mois de Pro. Profite bien !';
+
+  @override
+  String get inviteErrorInvalid =>
+      'Ce code n\'existe pas. Vérifie-le et réessaie.';
+
+  @override
+  String get inviteErrorSelf =>
+      'C\'est ton propre code. Partage-le plutôt avec tes amis.';
+
+  @override
+  String get inviteErrorUsed => 'Tu as déjà utilisé un code d\'invitation.';
+
+  @override
+  String get inviteErrorNotNew =>
+      'Les codes d\'invitation sont réservés aux nouveaux comptes.';
+
+  @override
+  String get inviteErrorFull => 'Ce code a déjà été utilisé par 12 amis.';
+
+  @override
+  String get inviteErrorFailed => 'Impossible de joindre le serveur. Réessaie.';
+
+  @override
+  String get inviteSignIn =>
+      'Connecte-toi pour obtenir ton code d\'invitation.';
+
+  @override
+  String inviteProUntil(String date) {
+    return 'Pro grâce aux invitations jusqu\'au $date';
+  }
 }

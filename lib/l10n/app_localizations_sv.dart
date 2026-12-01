@@ -2463,4 +2463,77 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get countdownMadeWith => 'Skapad med ROCIs Tasks';
+
+  @override
+  String get inviteFriends => 'Bjud in vänner';
+
+  @override
+  String get inviteSubtitle => 'Ni får båda en månad Pro';
+
+  @override
+  String get inviteExplain =>
+      'När en vän registrerar sig och anger din kod får ni båda 1 månad ROCIs Tasks Pro. Gäller upp till 12 vänner.';
+
+  @override
+  String get inviteYourCode => 'Din inbjudningskod';
+
+  @override
+  String inviteJoined(int count, int max) {
+    return '$count av $max vänner har gått med';
+  }
+
+  @override
+  String get inviteShareButton => 'Dela inbjudan';
+
+  @override
+  String inviteShareText(String code, String url) {
+    return 'Häng med på ROCIs Tasks! Registrera dig, ange min kod $code under Inställningar, Bjud in vänner, så får vi båda en månad Pro gratis. $url';
+  }
+
+  @override
+  String get inviteCodeCopied => 'Koden kopierad';
+
+  @override
+  String get inviteHaveCode => 'Har du en inbjudningskod?';
+
+  @override
+  String get inviteHaveCodeHint =>
+      'Nya konton kan ange en väns kod inom 7 dagar efter registreringen.';
+
+  @override
+  String get inviteCodeLabel => 'Inbjudningskod';
+
+  @override
+  String get inviteRedeem => 'Lös in';
+
+  @override
+  String get inviteRedeemed => 'Du fick en månad Pro. Njut!';
+
+  @override
+  String get inviteErrorInvalid =>
+      'Den koden finns inte. Kontrollera den och försök igen.';
+
+  @override
+  String get inviteErrorSelf =>
+      'Det är din egen kod. Dela den med vänner i stället.';
+
+  @override
+  String get inviteErrorUsed => 'Du har redan använt en inbjudningskod.';
+
+  @override
+  String get inviteErrorNotNew => 'Inbjudningskoder gäller bara nya konton.';
+
+  @override
+  String get inviteErrorFull => 'Den här koden har redan använts av 12 vänner.';
+
+  @override
+  String get inviteErrorFailed => 'Kunde inte nå servern. Försök igen.';
+
+  @override
+  String get inviteSignIn => 'Logga in för att få din inbjudningskod.';
+
+  @override
+  String inviteProUntil(String date) {
+    return 'Pro från inbjudningar till $date';
+  }
 }

@@ -1068,5 +1068,53 @@
   "countdownDaysUntil": "days until",
   "countdownDayUntil": "day until",
   "countdownToday": "Today",
-  "countdownMadeWith": "Made with ROCIs Tasks"
+  "countdownMadeWith": "Made with ROCIs Tasks",
+  "inviteFriends": "Invite friends",
+  "inviteSubtitle": "You both get a month of Pro",
+  "inviteExplain": "When a friend signs up and enters your code, you both get 1 month of ROCIs Tasks Pro. Works for up to 12 friends.",
+  "inviteYourCode": "Your invite code",
+  "inviteJoined": "{count} of {max} friends joined",
+  "@inviteJoined": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteShareButton": "Share invite",
+  "inviteShareText": "Join me on ROCIs Tasks! Sign up, enter my code {code} in Settings, Invite friends, and we both get a month of Pro free. {url}",
+  "@inviteShareText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteCodeCopied": "Code copied",
+  "inviteHaveCode": "Got an invite code?",
+  "inviteHaveCodeHint": "New accounts can enter a friend's code within 7 days of signing up.",
+  "inviteCodeLabel": "Invite code",
+  "inviteRedeem": "Redeem",
+  "inviteRedeemed": "You got a month of Pro. Enjoy!",
+  "inviteErrorInvalid": "That code doesn't exist. Check it and try again.",
+  "inviteErrorSelf": "That's your own code. Share it with friends instead.",
+  "inviteErrorUsed": "You already used an invite code.",
+  "inviteErrorNotNew": "Invite codes are for new accounts only.",
+  "inviteErrorFull": "This code has already been used by 12 friends.",
+  "inviteErrorFailed": "Couldn't reach the server. Try again.",
+  "inviteSignIn": "Sign in to get your invite code.",
+  "inviteProUntil": "Pro from invites until {date}",
+  "@inviteProUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

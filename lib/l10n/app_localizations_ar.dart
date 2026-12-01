@@ -2431,4 +2431,76 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get countdownMadeWith => 'صُنع باستخدام ROCIs Tasks';
+
+  @override
+  String get inviteFriends => 'دعوة الأصدقاء';
+
+  @override
+  String get inviteSubtitle => 'تحصلان معًا على شهر Pro';
+
+  @override
+  String get inviteExplain =>
+      'عندما يسجّل صديق ويدخل رمزك، تحصلان معًا على شهر من ROCIs Tasks Pro. حتى 12 صديقًا.';
+
+  @override
+  String get inviteYourCode => 'رمز الدعوة الخاص بك';
+
+  @override
+  String inviteJoined(int count, int max) {
+    return 'انضم $count من $max أصدقاء';
+  }
+
+  @override
+  String get inviteShareButton => 'مشاركة الدعوة';
+
+  @override
+  String inviteShareText(String code, String url) {
+    return 'انضم إليّ في ROCIs Tasks! سجّل وأدخل رمزي $code في الإعدادات، دعوة الأصدقاء، وسنحصل معًا على شهر Pro مجانًا. $url';
+  }
+
+  @override
+  String get inviteCodeCopied => 'تم نسخ الرمز';
+
+  @override
+  String get inviteHaveCode => 'هل لديك رمز دعوة؟';
+
+  @override
+  String get inviteHaveCodeHint =>
+      'يمكن للحسابات الجديدة إدخال رمز صديق خلال 7 أيام من التسجيل.';
+
+  @override
+  String get inviteCodeLabel => 'رمز الدعوة';
+
+  @override
+  String get inviteRedeem => 'استخدام';
+
+  @override
+  String get inviteRedeemed => 'حصلت على شهر Pro. استمتع!';
+
+  @override
+  String get inviteErrorInvalid =>
+      'هذا الرمز غير موجود. تحقق منه وحاول مرة أخرى.';
+
+  @override
+  String get inviteErrorSelf => 'هذا رمزك الخاص. شاركه مع أصدقائك.';
+
+  @override
+  String get inviteErrorUsed => 'لقد استخدمت رمز دعوة من قبل.';
+
+  @override
+  String get inviteErrorNotNew => 'رموز الدعوة للحسابات الجديدة فقط.';
+
+  @override
+  String get inviteErrorFull => 'استخدم 12 صديقًا هذا الرمز بالفعل.';
+
+  @override
+  String get inviteErrorFailed => 'تعذّر الوصول إلى الخادم. حاول مرة أخرى.';
+
+  @override
+  String get inviteSignIn => 'سجّل الدخول للحصول على رمز الدعوة.';
+
+  @override
+  String inviteProUntil(String date) {
+    return 'Pro من الدعوات حتى $date';
+  }
 }

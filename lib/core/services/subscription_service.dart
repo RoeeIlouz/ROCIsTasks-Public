@@ -64,6 +64,15 @@ class SubscriptionService extends ChangeNotifier {
   bool _firestorePremium = false;
   bool _revenueCatPremium = false;
 
+  /// End of Pro earned through invites (users/{uid}.referral_pro_until,
+  /// written only by the invite function).
+  DateTime? _referralProUntil;
+  Timer? _referralExpiry;
+
+  DateTime? get referralProUntil => _referralProUntil;
+  bool get _referralPremium =>
+      _referralProUntil != null && DateTime.now().isBefore(_referralProUntil!);
+
   /// Store-screenshot builds only (`--dart-define=SCREENSHOT_PREMIUM=true`);
   /// a compile-time constant, so release builds can't enable it.
   static const _screenshotPremium = bool.fromEnvironment('SCREENSHOT_PREMIUM');
@@ -168,6 +177,8 @@ class SubscriptionService extends ChangeNotifier {
 
     await _webSubscriptionListener?.cancel();
     _firestorePremium = false;
+    _referralProUntil = null;
+    _referralExpiry?.cancel();
     _serverSyncedRevenueCat = null;
 
     if (normalized == null || normalized.isEmpty) {
@@ -197,6 +208,7 @@ class SubscriptionService extends ChangeNotifier {
         .listen((snapshot) async {
           final data = snapshot.data();
           final cloudPremium = data?['is_premium'] == true;
+          _setReferralProUntil(data?['referral_pro_until']);
           if (_firestorePremium != cloudPremium) {
             _firestorePremium = cloudPremium;
             if (kIsWeb) {
@@ -225,6 +237,7 @@ class SubscriptionService extends ChangeNotifier {
   @override
   void dispose() {
     _webSubscriptionListener?.cancel();
+    _referralExpiry?.cancel();
     if (!kIsWeb) {
       Purchases.removeCustomerInfoUpdateListener(_updateCustomerStatus);
     }
@@ -244,9 +257,28 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
+  void _setReferralProUntil(Object? raw) {
+    final until = raw is Timestamp ? raw.toDate() : null;
+    if (until == _referralProUntil) return;
+    _referralProUntil = until;
+    _referralExpiry?.cancel();
+    final left = until?.difference(DateTime.now());
+    if (left != null && !left.isNegative) {
+      // Turn Pro off when the reward ends while the app is open.
+      _referralExpiry = Timer(
+        left + const Duration(seconds: 1),
+        _updatePremiumState,
+      );
+    }
+    _updatePremiumState();
+  }
+
   void _updatePremiumState() {
     final newPremium =
-        _screenshotPremium || _revenueCatPremium || _firestorePremium;
+        _screenshotPremium ||
+        _revenueCatPremium ||
+        _firestorePremium ||
+        _referralPremium;
     if (_isPremium != newPremium) {
       _isPremium = newPremium;
       notifyListeners();

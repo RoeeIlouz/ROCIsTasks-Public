@@ -2474,4 +2474,80 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get countdownMadeWith => 'Hecho con ROCIs Tasks';
+
+  @override
+  String get inviteFriends => 'Invitar amigos';
+
+  @override
+  String get inviteSubtitle => 'Los dos recibís un mes de Pro';
+
+  @override
+  String get inviteExplain =>
+      'Cuando un amigo se registra e introduce tu código, ambos recibís 1 mes de ROCIs Tasks Pro. Hasta 12 amigos.';
+
+  @override
+  String get inviteYourCode => 'Tu código de invitación';
+
+  @override
+  String inviteJoined(int count, int max) {
+    return '$count de $max amigos se unieron';
+  }
+
+  @override
+  String get inviteShareButton => 'Compartir invitación';
+
+  @override
+  String inviteShareText(String code, String url) {
+    return '¡Únete a ROCIs Tasks! Regístrate, introduce mi código $code en Ajustes, Invitar amigos, y los dos tendremos un mes de Pro gratis. $url';
+  }
+
+  @override
+  String get inviteCodeCopied => 'Código copiado';
+
+  @override
+  String get inviteHaveCode => '¿Tienes un código de invitación?';
+
+  @override
+  String get inviteHaveCodeHint =>
+      'Las cuentas nuevas pueden introducir el código de un amigo en los 7 días siguientes al registro.';
+
+  @override
+  String get inviteCodeLabel => 'Código de invitación';
+
+  @override
+  String get inviteRedeem => 'Canjear';
+
+  @override
+  String get inviteRedeemed => 'Tienes un mes de Pro. ¡Disfrútalo!';
+
+  @override
+  String get inviteErrorInvalid =>
+      'Ese código no existe. Revísalo e inténtalo de nuevo.';
+
+  @override
+  String get inviteErrorSelf =>
+      'Es tu propio código. Compártelo con tus amigos.';
+
+  @override
+  String get inviteErrorUsed => 'Ya usaste un código de invitación.';
+
+  @override
+  String get inviteErrorNotNew =>
+      'Los códigos de invitación son solo para cuentas nuevas.';
+
+  @override
+  String get inviteErrorFull => 'Este código ya lo han usado 12 amigos.';
+
+  @override
+  String get inviteErrorFailed =>
+      'No se pudo conectar con el servidor. Inténtalo de nuevo.';
+
+  @override
+  String get inviteSignIn =>
+      'Inicia sesión para obtener tu código de invitación.';
+
+  @override
+  String inviteProUntil(String date) {
+    return 'Pro por invitaciones hasta el $date';
+  }
 }
