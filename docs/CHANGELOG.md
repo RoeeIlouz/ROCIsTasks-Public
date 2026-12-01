@@ -8,7 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.1+124] - 2026-12-01
 
 ### Added
-- Share a whole list by link; share a countdown image for upcoming deadlines; invite friends and both get a month of Pro (verified emails); today's class and due assignments from ROCIs Schedule above the task list; lecture links open in ROCIs Schedule; tasks sent from a course land in that course's list without duplicates.
+- Share a whole list by link; friends add a copy in one tap.
+- Share a countdown image for an upcoming deadline.
+- Invite friends: when a new friend signs up with your code, you both get a month of Pro (verified emails, up to 12 friends).
+- Today's class and assignments due from ROCIs Schedule, above the task list.
+
+### Fixed
+- Lecture links open the lecture in ROCIs Schedule; tasks sent from a course land in its list, without duplicates.
 
 ## [1.0.0+123] - 2026-11-19 (Patch 1)
 
