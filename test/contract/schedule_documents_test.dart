@@ -30,6 +30,10 @@ final _siblingTasksFile = File(
   '../ROCIs-Schedule/test/contract/tasks_documents.json',
 );
 
+/// A file's text with line endings normalized: git may check the copies out
+/// with CRLF on Windows.
+String _text(File f) => f.readAsStringSync().replaceAll('\r\n', '\n');
+
 /// A value as the Firestore REST API returns it.
 Map<String, dynamic> _rest(Object? v) => switch (v) {
   null => {'nullValue': null},
@@ -82,8 +86,8 @@ void main() {
       return;
     }
     expect(
-      _scheduleFile.readAsStringSync(),
-      _siblingScheduleFile.readAsStringSync(),
+      _text(_scheduleFile),
+      _text(_siblingScheduleFile),
       reason: 'Copy ROCIs-Schedule/test/contract/schedule_documents.json here.',
     );
   });
@@ -193,8 +197,8 @@ void main() {
     );
     if (_siblingTasksFile.existsSync()) {
       expect(
-        _tasksFile.readAsStringSync(),
-        _siblingTasksFile.readAsStringSync(),
+        _text(_tasksFile),
+        _text(_siblingTasksFile),
         reason: 'Copy tasks_documents.json to ROCIs-Schedule/test/contract/.',
       );
     }
