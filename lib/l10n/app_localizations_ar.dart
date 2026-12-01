@@ -2382,4 +2382,53 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareList => 'مشاركة القائمة';
+
+  @override
+  String get shareListEmpty => 'لا توجد في هذه القائمة مهام مفتوحة للمشاركة.';
+
+  @override
+  String get importListTitle => 'إضافة قائمة مشتركة';
+
+  @override
+  String importListSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهام',
+      one: 'مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importListAction => 'إضافة إلى قوائمي';
+
+  @override
+  String listImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إضافة $count مهام',
+      one: 'تمت إضافة مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownShare => 'مشاركة العد التنازلي';
+
+  @override
+  String get countdownDaysUntil => 'أيام حتى';
+
+  @override
+  String get countdownDayUntil => 'يوم حتى';
+
+  @override
+  String get countdownToday => 'اليوم';
+
+  @override
+  String get countdownMadeWith => 'صُنع باستخدام ROCIs Tasks';
 }

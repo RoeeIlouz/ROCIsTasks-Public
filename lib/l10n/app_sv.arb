@@ -801,5 +801,16 @@
   "todayClassNow": "Nu: {title} till {time}",
   "todayClassNext": "Nästa: {title} kl. {time}",
   "todayNoMoreClasses": "Inga fler lektioner idag",
-  "todayAssignmentsDue": "{count, plural, =1{1 ska in idag} other{{count} ska in idag}}"
+  "todayAssignmentsDue": "{count, plural, =1{1 ska in idag} other{{count} ska in idag}}",
+  "shareList": "Dela lista",
+  "shareListEmpty": "Den här listan har inga öppna uppgifter att dela.",
+  "importListTitle": "Lägg till en delad lista",
+  "importListSummary": "{count, plural, =1{1 uppgift} other{{count} uppgifter}}",
+  "importListAction": "Lägg till i mina listor",
+  "listImported": "{count, plural, =1{1 uppgift tillagd} other{{count} uppgifter tillagda}}",
+  "countdownShare": "Dela nedräkning",
+  "countdownDaysUntil": "dagar kvar till",
+  "countdownDayUntil": "dag kvar till",
+  "countdownToday": "Idag",
+  "countdownMadeWith": "Skapad med ROCIs Tasks"
 }

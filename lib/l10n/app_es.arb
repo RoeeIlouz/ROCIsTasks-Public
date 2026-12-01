@@ -800,5 +800,16 @@
   "todayClassNow": "Ahora: {title} hasta las {time}",
   "todayClassNext": "Siguiente: {title} a las {time}",
   "todayNoMoreClasses": "No hay más clases hoy",
-  "todayAssignmentsDue": "{count, plural, =1{1 para hoy} other{{count} para hoy}}"
+  "todayAssignmentsDue": "{count, plural, =1{1 para hoy} other{{count} para hoy}}",
+  "shareList": "Compartir lista",
+  "shareListEmpty": "Esta lista no tiene tareas pendientes para compartir.",
+  "importListTitle": "Añadir una lista compartida",
+  "importListSummary": "{count, plural, =1{1 tarea} other{{count} tareas}}",
+  "importListAction": "Añadir a mis listas",
+  "listImported": "{count, plural, =1{Se añadió 1 tarea} other{Se añadieron {count} tareas}}",
+  "countdownShare": "Compartir cuenta atrás",
+  "countdownDaysUntil": "días para",
+  "countdownDayUntil": "día para",
+  "countdownToday": "Hoy",
+  "countdownMadeWith": "Hecho con ROCIs Tasks"
 }

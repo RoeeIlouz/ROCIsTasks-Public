@@ -2431,4 +2431,54 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareList => 'Partager la liste';
+
+  @override
+  String get shareListEmpty =>
+      'Cette liste n\'a aucune tâche en cours à partager.';
+
+  @override
+  String get importListTitle => 'Ajouter une liste partagée';
+
+  @override
+  String importListSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches',
+      one: '1 tâche',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importListAction => 'Ajouter à mes listes';
+
+  @override
+  String listImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches ajoutées',
+      one: '1 tâche ajoutée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownShare => 'Partager le compte à rebours';
+
+  @override
+  String get countdownDaysUntil => 'jours avant';
+
+  @override
+  String get countdownDayUntil => 'jour avant';
+
+  @override
+  String get countdownToday => 'Aujourd\'hui';
+
+  @override
+  String get countdownMadeWith => 'Créé avec ROCIs Tasks';
 }

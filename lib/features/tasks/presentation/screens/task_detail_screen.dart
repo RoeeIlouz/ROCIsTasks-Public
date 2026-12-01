@@ -19,6 +19,8 @@ import 'package:rocis_tasks/core/utils/attachment_utils.dart';
 import 'package:rocis_tasks/features/tasks/domain/services/custom_field_action_service.dart';
 import 'package:rocis_tasks/features/tasks/domain/services/task_recurrence_service.dart';
 import 'package:rocis_tasks/core/utils/bidi_utils.dart';
+import 'package:rocis_tasks/core/utils/app_date_formats.dart';
+import 'package:rocis_tasks/shared/ui/widgets/countdown_share_card.dart';
 
 class TaskDetailScreen extends StatefulWidget {
   final Task task;
@@ -169,6 +171,33 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         return Scaffold(
           appBar: AppBar(
             actions: [
+              // A deadline still ahead: share a countdown image.
+              if (!updatedTask.isCompleted &&
+                  updatedTask.dueDate != null &&
+                  daysUntil(updatedTask.dueDate!, DateTime.now()) >= 0)
+                IconButton(
+                  icon: const Icon(Icons.ios_share_rounded),
+                  tooltip: l10n.countdownShare,
+                  onPressed: () => CountdownShareCard.show(
+                    context,
+                    title: updatedTask.title,
+                    dateLabel: AppDateFormats.pattern(
+                      context,
+                      'EEEE, d MMMM y',
+                    ).format(updatedTask.dueDate!),
+                    date: updatedTask.dueDate!,
+                    color: updatedCategories.isNotEmpty
+                        ? Color(updatedCategories.first.colorValue)
+                        : Theme.of(context).colorScheme.primary,
+                    labels: CountdownLabels(
+                      daysUntil: l10n.countdownDaysUntil,
+                      dayUntil: l10n.countdownDayUntil,
+                      today: l10n.countdownToday,
+                      madeWith: l10n.countdownMadeWith,
+                      share: l10n.countdownShare,
+                    ),
+                  ),
+                ),
               IconButton(
                 icon: const Icon(Icons.qr_code_2_rounded),
                 tooltip: l10n.shareTaskQr,

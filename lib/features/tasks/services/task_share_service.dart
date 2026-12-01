@@ -23,6 +23,21 @@ class TaskShareData {
   });
 }
 
+/// A shared list: a category's name, look and open tasks, as copies.
+class SharedListData {
+  final String name;
+  final int colorValue;
+  final int iconCode;
+  final List<Task> tasks;
+
+  const SharedListData({
+    required this.name,
+    required this.colorValue,
+    required this.iconCode,
+    required this.tasks,
+  });
+}
+
 class TaskShareService {
   /// Share links are verified App Links: they open the app, or the web app
   /// when it isn't installed. Both routes handle `/share`.
@@ -141,25 +156,101 @@ class TaskShareService {
       'createdAt': Timestamp.fromDate(now),
       'expiresAt': Timestamp.fromDate(expiresAt),
       'authorId': authorId ?? 'anonymous',
-      'task': {
-        'title': task.title,
-        'description': task.description,
-        'priority': task.priority.index,
-        'dueDate': task.dueDate != null
-            ? Timestamp.fromDate(task.dueDate!)
-            : null,
-        'recurrenceRule': task.recurrenceRule,
-        'categoryName': categoryName,
-        'isGroceryList': task.isGroceryList,
-        'subTasks': task.subTasks
-            ?.map((s) => {'title': s.title, 'quantity': s.quantity})
-            .toList(),
-        'customFields': task.customFields?.map((f) => f.toMap()).toList(),
-      },
+      'task': _cloudTaskMap(task, categoryName),
     };
 
     await docRef.set(docData);
     return '$linkBase?id=${docRef.id}';
+  }
+
+  Map<String, dynamic> _cloudTaskMap(Task task, String? categoryName) => {
+    'title': task.title,
+    'description': task.description,
+    'priority': task.priority.index,
+    'dueDate': task.dueDate != null ? Timestamp.fromDate(task.dueDate!) : null,
+    'recurrenceRule': task.recurrenceRule,
+    'categoryName': categoryName,
+    'isGroceryList': task.isGroceryList,
+    'subTasks': task.subTasks
+        ?.map((s) => {'title': s.title, 'quantity': s.quantity})
+        .toList(),
+    'customFields': task.customFields?.map((f) => f.toMap()).toList(),
+  };
+
+  /// Most tasks one shared list carries (keeps the document small).
+  static const int maxListTasks = 200;
+
+  /// The open tasks of a list that a share carries, oldest first.
+  static List<Task> shareableTasks(Iterable<Task> tasks) => tasks
+      .where((t) => !t.isCompleted && t.isDeleted != true)
+      .take(maxListTasks)
+      .toList();
+
+  /// Uploads a copy of [category] and its open [tasks] to
+  /// `/shared_lists/{shareId}` (7-day TTL) and returns the link:
+  /// `https://tasks.rocisapps.com/share?list={shareId}`.
+  Future<String> uploadCloudList(
+    Category category,
+    Iterable<Task> tasks, {
+    required String authorId,
+  }) async {
+    final docRef = _firestore.collection('shared_lists').doc();
+    final now = DateTime.now();
+    await docRef.set({
+      'id': docRef.id,
+      'createdAt': Timestamp.fromDate(now),
+      'expiresAt': Timestamp.fromDate(
+        now.add(const Duration(days: cloudTtlDays)),
+      ),
+      'authorId': authorId,
+      'list': {
+        'name': category.name,
+        'colorValue': category.colorValue,
+        'iconCode': category.iconCode,
+        'tasks': shareableTasks(
+          tasks,
+        ).map((t) => _cloudTaskMap(t, null)).toList(),
+      },
+    });
+    return '$linkBase?list=${docRef.id}';
+  }
+
+  /// The list id of a shared-list link, or null for any other link.
+  static String? listIdOf(Uri link) {
+    final id = link.queryParameters['list']?.trim();
+    return id == null || id.isEmpty ? null : id;
+  }
+
+  /// Fetches a shared list. Throws [StateError] `TASK_NOT_FOUND` or
+  /// `TASK_EXPIRED`, like single tasks.
+  Future<SharedListData> fetchCloudList(String shareId) async {
+    final snap = await _firestore.collection('shared_lists').doc(shareId).get();
+    final data = snap.data();
+    if (!snap.exists || data == null) throw StateError('TASK_NOT_FOUND');
+    final expiresAt = data['expiresAt'];
+    if (expiresAt is Timestamp && expiresAt.toDate().isBefore(DateTime.now())) {
+      throw StateError('TASK_EXPIRED');
+    }
+    return parseList(data['list']);
+  }
+
+  /// A stored list as fresh, unfinished copies with no category yet (the
+  /// importer picks it).
+  SharedListData parseList(Object? raw) {
+    if (raw is! Map) throw StateError('INVALID_TASK_DATA');
+    final rawTasks = raw['tasks'];
+    return SharedListData(
+      name: (raw['name'] ?? '').toString(),
+      colorValue: raw['colorValue'] is int
+          ? raw['colorValue'] as int
+          : 0xFF3F51B5,
+      iconCode: raw['iconCode'] is int ? raw['iconCode'] as int : 0,
+      tasks: [
+        if (rawTasks is List)
+          for (final t in rawTasks.whereType<Map<String, dynamic>>())
+            _buildSanitizedTaskData(t, const []).task,
+      ],
+    );
   }
 
   /// Fetches a task snapshot from Firestore.

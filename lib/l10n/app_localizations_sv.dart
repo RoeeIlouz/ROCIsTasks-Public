@@ -2413,4 +2413,54 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareList => 'Dela lista';
+
+  @override
+  String get shareListEmpty =>
+      'Den här listan har inga öppna uppgifter att dela.';
+
+  @override
+  String get importListTitle => 'Lägg till en delad lista';
+
+  @override
+  String importListSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uppgifter',
+      one: '1 uppgift',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importListAction => 'Lägg till i mina listor';
+
+  @override
+  String listImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uppgifter tillagda',
+      one: '1 uppgift tillagd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownShare => 'Dela nedräkning';
+
+  @override
+  String get countdownDaysUntil => 'dagar kvar till';
+
+  @override
+  String get countdownDayUntil => 'dag kvar till';
+
+  @override
+  String get countdownToday => 'Idag';
+
+  @override
+  String get countdownMadeWith => 'Skapad med ROCIs Tasks';
 }

@@ -800,5 +800,16 @@
   "todayClassNow": "עכשיו: {title} עד {time}",
   "todayClassNext": "הבא: {title} ב-{time}",
   "todayNoMoreClasses": "אין עוד שיעורים היום",
-  "todayAssignmentsDue": "{count, plural, =1{מטלה אחת להיום} other{{count} מטלות להיום}}"
+  "todayAssignmentsDue": "{count, plural, =1{מטלה אחת להיום} other{{count} מטלות להיום}}",
+  "shareList": "שיתוף רשימה",
+  "shareListEmpty": "אין ברשימה הזו משימות פתוחות לשיתוף.",
+  "importListTitle": "הוספת רשימה משותפת",
+  "importListSummary": "{count, plural, =1{משימה אחת} other{{count} משימות}}",
+  "importListAction": "הוספה לרשימות שלי",
+  "listImported": "{count, plural, =1{נוספה משימה אחת} other{נוספו {count} משימות}}",
+  "countdownShare": "שיתוף ספירה לאחור",
+  "countdownDaysUntil": "ימים עד",
+  "countdownDayUntil": "יום עד",
+  "countdownToday": "היום",
+  "countdownMadeWith": "נוצר עם ROCIs Tasks"
 }
