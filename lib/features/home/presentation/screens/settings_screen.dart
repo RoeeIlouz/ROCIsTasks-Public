@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:rocis_tasks/features/premium/presentation/screens/invite_screen.dart';
 import 'package:rocis_tasks/core/services/auth_service.dart';
 import 'package:rocis_tasks/core/services/engagement_service.dart';
 import 'package:rocis_tasks/shared/ui/ui_kit.dart';
@@ -140,6 +141,20 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+            ListTile(
+              leading: _buildLeadingIcon(
+                context,
+                Icons.card_giftcard_rounded,
+                Colors.pinkAccent,
+              ),
+              title: Text(l10n.inviteFriends),
+              subtitle: Text(l10n.inviteSubtitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const InviteScreen()),
               ),
             ),
           ] else ...[

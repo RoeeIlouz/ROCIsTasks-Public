@@ -48,7 +48,10 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       const SizedBox(height: 32),
                       GlassContainer(
                         borderRadius: BorderRadius.circular(24),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                         child: Column(
                           children: [
                             _buildFeature(
@@ -93,7 +96,11 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       if (subscriptionService.isPremium)
                         _buildActiveStatus(context, l10n)
                       else
-                        _buildSubscribeButton(context, subscriptionService, l10n),
+                        _buildSubscribeButton(
+                          context,
+                          subscriptionService,
+                          l10n,
+                        ),
                       const SizedBox(height: 16),
                       _buildRestoreButton(context, subscriptionService, l10n),
                     ],
@@ -290,9 +297,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
                 }
               } catch (e) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.failedToRestore)),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(l10n.failedToRestore)));
                 }
               } finally {
                 if (context.mounted) setState(() => _isLoading = false);

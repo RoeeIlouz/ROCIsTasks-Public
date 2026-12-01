@@ -16,7 +16,10 @@ service cloud.firestore {
       return ['is_premium', 'subscription_status', 'subscription_id',
         'subscription_ends_at', 'subscription_trial_ends_at', 'ls_subscription_updated_at',
         'ls_subscription_active', 'ls_lifetime', 'rc_premium', 'rc_expires_at',
-        'last_billing_sync', 'last_synced_from_mobile'];
+        'last_billing_sync', 'last_synced_from_mobile',
+        // Invites (the invite function): code, who invited, reward end.
+        'invite_code', 'invite_count', 'referred_by', 'referred_at',
+        'referral_pro_until'];
     }
 
     function touchesBilling() {
@@ -75,6 +78,11 @@ service cloud.firestore {
     // QR "Cloud Link" shares. A signed-in author creates a snapshot that anyone
     // holding its random ID can open; listing is denied. The app rejects
     // expired shares and a TTL policy on expiresAt deletes them.
+    // Invite code to user id: only the invite function reads or writes it.
+    match /invite_codes/{code} {
+      allow read, write: if false;
+    }
+
     // A copy of a list (category + open tasks) shared by link; 7-day TTL.
     match /shared_lists/{shareId} {
       allow get: if true;

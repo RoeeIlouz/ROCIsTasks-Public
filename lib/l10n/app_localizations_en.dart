@@ -2446,4 +2446,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countdownMadeWith => 'Made with ROCIs Tasks';
+
+  @override
+  String get inviteFriends => 'Invite friends';
+
+  @override
+  String get inviteSubtitle => 'You both get a month of Pro';
+
+  @override
+  String get inviteExplain =>
+      'When a friend signs up and enters your code, you both get 1 month of ROCIs Tasks Pro. Works for up to 12 friends.';
+
+  @override
+  String get inviteYourCode => 'Your invite code';
+
+  @override
+  String inviteJoined(int count, int max) {
+    return '$count of $max friends joined';
+  }
+
+  @override
+  String get inviteShareButton => 'Share invite';
+
+  @override
+  String inviteShareText(String code, String url) {
+    return 'Join me on ROCIs Tasks! Sign up, enter my code $code in Settings, Invite friends, and we both get a month of Pro free. $url';
+  }
+
+  @override
+  String get inviteCodeCopied => 'Code copied';
+
+  @override
+  String get inviteHaveCode => 'Got an invite code?';
+
+  @override
+  String get inviteHaveCodeHint =>
+      'New accounts can enter a friend\'s code within 7 days of signing up.';
+
+  @override
+  String get inviteCodeLabel => 'Invite code';
+
+  @override
+  String get inviteRedeem => 'Redeem';
+
+  @override
+  String get inviteRedeemed => 'You got a month of Pro. Enjoy!';
+
+  @override
+  String get inviteErrorInvalid =>
+      'That code doesn\'t exist. Check it and try again.';
+
+  @override
+  String get inviteErrorSelf =>
+      'That\'s your own code. Share it with friends instead.';
+
+  @override
+  String get inviteErrorUsed => 'You already used an invite code.';
+
+  @override
+  String get inviteErrorNotNew => 'Invite codes are for new accounts only.';
+
+  @override
+  String get inviteErrorFull =>
+      'This code has already been used by 12 friends.';
+
+  @override
+  String get inviteErrorFailed => 'Couldn\'t reach the server. Try again.';
+
+  @override
+  String get inviteSignIn => 'Sign in to get your invite code.';
+
+  @override
+  String inviteProUntil(String date) {
+    return 'Pro from invites until $date';
+  }
 }

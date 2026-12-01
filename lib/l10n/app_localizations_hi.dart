@@ -2457,4 +2457,79 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get countdownMadeWith => 'ROCIs Tasks से बनाया गया';
+
+  @override
+  String get inviteFriends => 'दोस्तों को आमंत्रित करें';
+
+  @override
+  String get inviteSubtitle => 'आप दोनों को एक महीने का Pro मिलेगा';
+
+  @override
+  String get inviteExplain =>
+      'जब कोई दोस्त साइन अप करके आपका कोड डालता है, तो आप दोनों को 1 महीने का ROCIs Tasks Pro मिलता है। 12 दोस्तों तक।';
+
+  @override
+  String get inviteYourCode => 'आपका आमंत्रण कोड';
+
+  @override
+  String inviteJoined(int count, int max) {
+    return '$max में से $count दोस्त जुड़े';
+  }
+
+  @override
+  String get inviteShareButton => 'आमंत्रण शेयर करें';
+
+  @override
+  String inviteShareText(String code, String url) {
+    return 'ROCIs Tasks पर मेरे साथ जुड़ें! साइन अप करें, Settings, दोस्तों को आमंत्रित करें में मेरा कोड $code डालें, और हम दोनों को एक महीने का Pro मुफ़्त मिलेगा। $url';
+  }
+
+  @override
+  String get inviteCodeCopied => 'कोड कॉपी हो गया';
+
+  @override
+  String get inviteHaveCode => 'क्या आपके पास आमंत्रण कोड है?';
+
+  @override
+  String get inviteHaveCodeHint =>
+      'नए खाते साइन अप के 7 दिनों के भीतर किसी दोस्त का कोड डाल सकते हैं।';
+
+  @override
+  String get inviteCodeLabel => 'आमंत्रण कोड';
+
+  @override
+  String get inviteRedeem => 'रिडीम करें';
+
+  @override
+  String get inviteRedeemed => 'आपको एक महीने का Pro मिल गया। आनंद लें!';
+
+  @override
+  String get inviteErrorInvalid =>
+      'यह कोड मौजूद नहीं है। जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get inviteErrorSelf =>
+      'यह आपका अपना कोड है। इसे दोस्तों के साथ शेयर करें।';
+
+  @override
+  String get inviteErrorUsed =>
+      'आप पहले ही एक आमंत्रण कोड इस्तेमाल कर चुके हैं।';
+
+  @override
+  String get inviteErrorNotNew => 'आमंत्रण कोड केवल नए खातों के लिए हैं।';
+
+  @override
+  String get inviteErrorFull =>
+      'इस कोड को 12 दोस्त पहले ही इस्तेमाल कर चुके हैं।';
+
+  @override
+  String get inviteErrorFailed => 'सर्वर तक नहीं पहुँच सके। फिर कोशिश करें।';
+
+  @override
+  String get inviteSignIn => 'अपना आमंत्रण कोड पाने के लिए साइन इन करें।';
+
+  @override
+  String inviteProUntil(String date) {
+    return 'आमंत्रण से Pro $date तक';
+  }
 }

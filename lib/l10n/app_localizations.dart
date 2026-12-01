@@ -4590,6 +4590,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Made with ROCIs Tasks'**
   String get countdownMadeWith;
+
+  /// No description provided for @inviteFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get inviteFriends;
+
+  /// No description provided for @inviteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You both get a month of Pro'**
+  String get inviteSubtitle;
+
+  /// No description provided for @inviteExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'When a friend signs up and enters your code, you both get 1 month of ROCIs Tasks Pro. Works for up to 12 friends.'**
+  String get inviteExplain;
+
+  /// No description provided for @inviteYourCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invite code'**
+  String get inviteYourCode;
+
+  /// No description provided for @inviteJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} friends joined'**
+  String inviteJoined(int count, int max);
+
+  /// No description provided for @inviteShareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share invite'**
+  String get inviteShareButton;
+
+  /// No description provided for @inviteShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Join me on ROCIs Tasks! Sign up, enter my code {code} in Settings, Invite friends, and we both get a month of Pro free. {url}'**
+  String inviteShareText(String code, String url);
+
+  /// No description provided for @inviteCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get inviteCodeCopied;
+
+  /// No description provided for @inviteHaveCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Got an invite code?'**
+  String get inviteHaveCode;
+
+  /// No description provided for @inviteHaveCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New accounts can enter a friend\'s code within 7 days of signing up.'**
+  String get inviteHaveCodeHint;
+
+  /// No description provided for @inviteCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get inviteCodeLabel;
+
+  /// No description provided for @inviteRedeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get inviteRedeem;
+
+  /// No description provided for @inviteRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'You got a month of Pro. Enjoy!'**
+  String get inviteRedeemed;
+
+  /// No description provided for @inviteErrorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code doesn\'t exist. Check it and try again.'**
+  String get inviteErrorInvalid;
+
+  /// No description provided for @inviteErrorSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your own code. Share it with friends instead.'**
+  String get inviteErrorSelf;
+
+  /// No description provided for @inviteErrorUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'You already used an invite code.'**
+  String get inviteErrorUsed;
+
+  /// No description provided for @inviteErrorNotNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite codes are for new accounts only.'**
+  String get inviteErrorNotNew;
+
+  /// No description provided for @inviteErrorFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has already been used by 12 friends.'**
+  String get inviteErrorFull;
+
+  /// No description provided for @inviteErrorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Try again.'**
+  String get inviteErrorFailed;
+
+  /// No description provided for @inviteSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to get your invite code.'**
+  String get inviteSignIn;
+
+  /// No description provided for @inviteProUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro from invites until {date}'**
+  String inviteProUntil(String date);
 }
 
 class _AppLocalizationsDelegate

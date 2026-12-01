@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:rocis_tasks/core/services/invite_service.dart';
+import 'package:rocis_tasks/features/premium/presentation/screens/invite_screen.dart';
 import 'package:rocis_tasks/core/utils/web_helper.dart';
 import 'package:rocis_tasks/features/tasks/presentation/providers/task_provider.dart';
 import 'package:rocis_tasks/features/tasks/presentation/widgets/import_list_preview_sheet.dart';
@@ -41,6 +43,18 @@ class _SharedTaskLinkScreenState extends State<SharedTaskLinkScreen> {
       // On a cold start the categories may still be loading; they are needed
       // to match the shared task's category by name.
       await _waitForTasksLoaded(taskProvider);
+      final inviteCode = InviteService.codeOf(widget.link);
+      if (inviteCode != null) {
+        if (!mounted) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => InviteScreen(initialCode: inviteCode),
+          ),
+        );
+        if (kIsWeb) replaceBrowserUrl('/');
+        if (mounted) context.go('/');
+        return;
+      }
       final listId = TaskShareService.listIdOf(widget.link);
       if (listId != null) {
         final list = await _shareService.fetchCloudList(listId);
