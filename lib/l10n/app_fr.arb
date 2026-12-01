@@ -796,5 +796,10 @@
   "scheduleAssignmentAttachmentUnavailable": "Ce fichier n'est pas disponible pour le moment. Vérifiez votre connexion et réessayez.",
   "scheduleAssignmentsSection": "Devoirs ({count})",
   "scheduleAssignmentSaveFailed": "Impossible de mettre à jour ROCIs Schedule. Vérifiez votre connexion et réessayez.",
-  "scheduleAssignmentMarkDone": "Marquer comme terminé"
+  "scheduleAssignmentMarkDone": "Marquer comme terminé",
+  "scheduleAssignmentAlreadyListed": "Ce devoir est déjà dans votre liste depuis ROCIs Schedule",
+  "todayClassNow": "En cours : {title} jusqu'à {time}",
+  "todayClassNext": "Ensuite : {title} à {time}",
+  "todayNoMoreClasses": "Plus de cours aujourd'hui",
+  "todayAssignmentsDue": "{count, plural, =1{1 à rendre aujourd'hui} other{{count} à rendre aujourd'hui}}"
 }

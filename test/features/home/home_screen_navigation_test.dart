@@ -69,6 +69,8 @@ void main() {
     when(() => mockCalendarProvider.selectedDate).thenReturn(DateTime.now());
     when(() => mockCalendarProvider.showTasks).thenReturn(true);
     when(() => mockCalendarProvider.showGoogleCalendar).thenReturn(false);
+    when(() => mockCalendarProvider.showRocisSchedule).thenReturn(true);
+    when(() => mockCalendarProvider.scheduleEvents).thenReturn([]);
     when(() => mockCalendarProvider.isLoading).thenReturn(false);
     when(() => mockCalendarProvider.selectedCalendarIds).thenReturn({});
     when(() => mockCalendarProvider.getEventsForDay(any())).thenReturn([]);

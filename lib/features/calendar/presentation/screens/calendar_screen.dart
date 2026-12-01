@@ -1281,6 +1281,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               HapticFeedback.lightImpact();
                               ScheduleBridgeService.openScheduleEvent(
                                 eventId: item.id,
+                                day: selectedDay,
                               );
                             },
                           ),

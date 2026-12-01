@@ -796,5 +796,10 @@
   "scheduleAssignmentAttachmentUnavailable": "यह फ़ाइल अभी उपलब्ध नहीं है। कनेक्शन जाँचें और फिर कोशिश करें।",
   "scheduleAssignmentsSection": "असाइनमेंट ({count})",
   "scheduleAssignmentSaveFailed": "ROCIs Schedule अपडेट नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।",
-  "scheduleAssignmentMarkDone": "पूरा चिह्नित करें"
+  "scheduleAssignmentMarkDone": "पूरा चिह्नित करें",
+  "scheduleAssignmentAlreadyListed": "यह असाइनमेंट पहले से ROCIs Schedule से आपकी सूची में है",
+  "todayClassNow": "अभी: {title} {time} तक",
+  "todayClassNext": "अगला: {title} {time} पर",
+  "todayNoMoreClasses": "आज और कोई कक्षा नहीं",
+  "todayAssignmentsDue": "{count, plural, =1{1 आज देय} other{{count} आज देय}}"
 }

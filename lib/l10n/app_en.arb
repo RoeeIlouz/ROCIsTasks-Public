@@ -1005,5 +1005,43 @@
     }
   },
   "scheduleAssignmentSaveFailed": "Couldn't update ROCIs Schedule. Check your connection and try again.",
-  "scheduleAssignmentMarkDone": "Mark as done"
+  "scheduleAssignmentMarkDone": "Mark as done",
+  "scheduleAssignmentAlreadyListed": "This assignment is already in your list from ROCIs Schedule",
+  "@scheduleAssignmentAlreadyListed": {
+    "description": "Snackbar when ROCIs Schedule sends an assignment this app already lists"
+  },
+  "todayClassNow": "Now: {title} until {time}",
+  "@todayClassNow": {
+    "description": "Strip above the task list: the ROCIs Schedule class going on now",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayClassNext": "Next: {title} at {time}",
+  "@todayClassNext": {
+    "description": "Strip above the task list: the next ROCIs Schedule class today",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayNoMoreClasses": "No more classes today",
+  "todayAssignmentsDue": "{count, plural, =1{1 due today} other{{count} due today}}",
+  "@todayAssignmentsDue": {
+    "description": "Chip: unfinished ROCIs Schedule assignments due today",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -159,33 +159,20 @@ class SyncedScheduleEvent {
           .toList();
     }
 
-    Color eventColor = const Color(0xFF3F51B5);
-    String courseName = '';
-    String courseCode = '';
-
-    if (courseMap != null) {
-      courseName = courseMap['name']?.toString() ?? '';
-      courseCode = courseMap['code']?.toString() ?? '';
-      final rawColor = courseMap['color'];
-      if (rawColor is int) {
-        eventColor = Color(rawColor);
-      } else if (rawColor is num) {
-        eventColor = Color(rawColor.toInt());
-      } else if (rawColor != null) {
-        final parsed = int.tryParse(rawColor.toString());
-        if (parsed != null) eventColor = Color(parsed);
-      }
-    } else if (map['color'] != null) {
-      final rawColor = map['color'];
-      if (rawColor is int) {
-        eventColor = Color(rawColor);
-      } else if (rawColor is num) {
-        eventColor = Color(rawColor.toInt());
-      } else {
-        final parsed = int.tryParse(rawColor.toString());
-        if (parsed != null) eventColor = Color(parsed);
-      }
+    Color? parseColor(dynamic raw) {
+      if (raw == null) return null;
+      if (raw is num) return Color(raw.toInt());
+      final parsed = int.tryParse(raw.toString());
+      return parsed == null ? null : Color(parsed);
     }
+
+    // As in ROCIs Schedule: the event's own color, else its course's.
+    final Color eventColor =
+        parseColor(map['color']) ??
+        parseColor(courseMap?['color']) ??
+        const Color(0xFF3F51B5);
+    String courseName = courseMap?['name']?.toString() ?? '';
+    String courseCode = courseMap?['code']?.toString() ?? '';
 
     if (courseName.isEmpty && map['courseName'] != null) {
       courseName = map['courseName'].toString();

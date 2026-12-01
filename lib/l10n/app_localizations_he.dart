@@ -2353,4 +2353,32 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get scheduleAssignmentMarkDone => 'סימון כהושלם';
+
+  @override
+  String get scheduleAssignmentAlreadyListed =>
+      'המטלה כבר ברשימה שלך מ-ROCIs Schedule';
+
+  @override
+  String todayClassNow(String title, String time) {
+    return 'עכשיו: $title עד $time';
+  }
+
+  @override
+  String todayClassNext(String title, String time) {
+    return 'הבא: $title ב-$time';
+  }
+
+  @override
+  String get todayNoMoreClasses => 'אין עוד שיעורים היום';
+
+  @override
+  String todayAssignmentsDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מטלות להיום',
+      one: 'מטלה אחת להיום',
+    );
+    return '$_temp0';
+  }
 }

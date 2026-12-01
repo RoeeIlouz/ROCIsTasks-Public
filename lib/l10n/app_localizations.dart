@@ -4494,6 +4494,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark as done'**
   String get scheduleAssignmentMarkDone;
+
+  /// Snackbar when ROCIs Schedule sends an assignment this app already lists
+  ///
+  /// In en, this message translates to:
+  /// **'This assignment is already in your list from ROCIs Schedule'**
+  String get scheduleAssignmentAlreadyListed;
+
+  /// Strip above the task list: the ROCIs Schedule class going on now
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {title} until {time}'**
+  String todayClassNow(String title, String time);
+
+  /// Strip above the task list: the next ROCIs Schedule class today
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title} at {time}'**
+  String todayClassNext(String title, String time);
+
+  /// No description provided for @todayNoMoreClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'No more classes today'**
+  String get todayNoMoreClasses;
+
+  /// Chip: unfinished ROCIs Schedule assignments due today
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 due today} other{{count} due today}}'**
+  String todayAssignmentsDue(int count);
 }
 
 class _AppLocalizationsDelegate

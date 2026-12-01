@@ -796,5 +796,10 @@
   "scheduleAssignmentAttachmentUnavailable": "هذا الملف غير متاح حاليًا. تحقق من الاتصال وحاول مرة أخرى.",
   "scheduleAssignmentsSection": "الواجبات ({count})",
   "scheduleAssignmentSaveFailed": "تعذر تحديث ROCIs Schedule. تحقق من الاتصال وحاول مرة أخرى.",
-  "scheduleAssignmentMarkDone": "تحديد كمكتمل"
+  "scheduleAssignmentMarkDone": "تحديد كمكتمل",
+  "scheduleAssignmentAlreadyListed": "هذا الواجب موجود بالفعل في قائمتك من ROCIs Schedule",
+  "todayClassNow": "الآن: {title} حتى {time}",
+  "todayClassNext": "التالي: {title} في {time}",
+  "todayNoMoreClasses": "لا مزيد من المحاضرات اليوم",
+  "todayAssignmentsDue": "{count, plural, =1{واجب واحد مستحق اليوم} other{{count} مستحقة اليوم}}"
 }

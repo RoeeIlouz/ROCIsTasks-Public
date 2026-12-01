@@ -796,5 +796,10 @@
   "scheduleAssignmentAttachmentUnavailable": "Filen är inte tillgänglig just nu. Kontrollera anslutningen och försök igen.",
   "scheduleAssignmentsSection": "Uppgifter ({count})",
   "scheduleAssignmentSaveFailed": "Det gick inte att uppdatera ROCIs Schedule. Kontrollera anslutningen och försök igen.",
-  "scheduleAssignmentMarkDone": "Markera som klar"
+  "scheduleAssignmentMarkDone": "Markera som klar",
+  "scheduleAssignmentAlreadyListed": "Uppgiften finns redan i din lista från ROCIs Schedule",
+  "todayClassNow": "Nu: {title} till {time}",
+  "todayClassNext": "Nästa: {title} kl. {time}",
+  "todayNoMoreClasses": "Inga fler lektioner idag",
+  "todayAssignmentsDue": "{count, plural, =1{1 ska in idag} other{{count} ska in idag}}"
 }

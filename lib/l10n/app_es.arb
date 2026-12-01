@@ -795,5 +795,10 @@
   "scheduleAssignmentAttachmentUnavailable": "Este archivo no está disponible ahora. Revisa tu conexión e inténtalo de nuevo.",
   "scheduleAssignmentsSection": "Tareas ({count})",
   "scheduleAssignmentSaveFailed": "No se pudo actualizar ROCIs Schedule. Revisa tu conexión e inténtalo de nuevo.",
-  "scheduleAssignmentMarkDone": "Marcar como hecha"
+  "scheduleAssignmentMarkDone": "Marcar como hecha",
+  "scheduleAssignmentAlreadyListed": "Esta tarea ya está en tu lista desde ROCIs Schedule",
+  "todayClassNow": "Ahora: {title} hasta las {time}",
+  "todayClassNext": "Siguiente: {title} a las {time}",
+  "todayNoMoreClasses": "No hay más clases hoy",
+  "todayAssignmentsDue": "{count, plural, =1{1 para hoy} other{{count} para hoy}}"
 }

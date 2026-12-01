@@ -2396,4 +2396,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get scheduleAssignmentMarkDone => 'Marcar como hecha';
+
+  @override
+  String get scheduleAssignmentAlreadyListed =>
+      'Esta tarea ya está en tu lista desde ROCIs Schedule';
+
+  @override
+  String todayClassNow(String title, String time) {
+    return 'Ahora: $title hasta las $time';
+  }
+
+  @override
+  String todayClassNext(String title, String time) {
+    return 'Siguiente: $title a las $time';
+  }
+
+  @override
+  String get todayNoMoreClasses => 'No hay más clases hoy';
+
+  @override
+  String todayAssignmentsDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count para hoy',
+      one: '1 para hoy',
+    );
+    return '$_temp0';
+  }
 }

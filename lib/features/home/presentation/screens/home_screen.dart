@@ -21,6 +21,7 @@ import 'package:rocis_tasks/features/calendar/presentation/providers/schedule_as
 import 'package:rocis_tasks/features/calendar/presentation/screens/schedule_assignments_screen.dart';
 import 'package:rocis_tasks/core/services/review_prompt_service.dart';
 import 'package:rocis_tasks/core/services/notification_service.dart';
+import 'package:rocis_tasks/core/services/schedule_bridge_service.dart';
 import 'dart:async';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
 import 'package:rocis_tasks/features/tasks/presentation/providers/task_provider.dart';
@@ -228,6 +229,79 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// rocistasks://add_task, from the widgets and from ROCIs Schedule.
+  ///
+  /// ROCIs Schedule sends its assignment's id: when this app already lists
+  /// that assignment (signed in to Schedule too), it opens it instead of
+  /// making a copy. A course name picks, or creates, that course's category.
+  Future<void> _handleAddTaskLink(Uri uri) async {
+    final params = uri.queryParameters;
+    final assignmentId = params['assignmentId'];
+    if (assignmentId != null && assignmentId.isNotEmpty) {
+      final assignments = Provider.of<ScheduleAssignmentsProvider>(
+        context,
+        listen: false,
+      );
+      if (!assignments.hasLoaded) await assignments.load();
+      for (var i = 0; i < 40 && assignments.isLoading; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      if (!mounted) return;
+      if (assignments.items.any((a) => a.id == assignmentId)) {
+        final messenger = ScaffoldMessenger.of(context);
+        final message = AppLocalizations.of(context)!.scheduleAssignmentAlreadyListed;
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ScheduleAssignmentsScreen()),
+        );
+        messenger.showSnackBar(
+          SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+        );
+        return;
+      }
+    }
+
+    final dueDateStr = params['dueDate'];
+    final priorityStr = params['priority']?.toLowerCase();
+    final categoryId = await _categoryForCourse(params['category']);
+    if (!mounted) return;
+    _navigateToAddTask(
+      initialTitle: params['title'],
+      initialDescription: params['notes'] ?? params['description'],
+      initialDueDate: dueDateStr == null ? null : DateTime.tryParse(dueDateStr),
+      initialPriority: TaskPriority.values
+          .where((p) => p.name.toLowerCase() == priorityStr)
+          .firstOrNull,
+      initialCategoryId: categoryId,
+    );
+  }
+
+  /// The category for a course sent from ROCIs Schedule: an existing one with
+  /// its name, else a new one when the plan allows another category.
+  Future<String?> _categoryForCourse(String? courseName) async {
+    final name = courseName?.trim() ?? '';
+    if (name.isEmpty) return null;
+    final tasks = Provider.of<TaskProvider>(context, listen: false);
+    for (var i = 0; i < 40 && tasks.isLoading; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    final existing = ScheduleBridgeService.categoryIdForCourse(
+      tasks.categories,
+      name,
+    );
+    if (existing != null || !tasks.canAddCategory) return existing;
+    try {
+      await tasks.addCategory(
+        name,
+        Colors.indigo.toARGB32(),
+        Icons.school_rounded.codePoint,
+      );
+    } catch (_) {
+      return null;
+    }
+    return ScheduleBridgeService.categoryIdForCourse(tasks.categories, name);
+  }
+
   void _handleWidgetLaunch(Uri? uri) {
     if (uri == null) return;
 
@@ -246,28 +320,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Widget launch with uri handled
 
     if (uri.host == 'add_task') {
-      final title = uri.queryParameters['title'];
-      final notes =
-          uri.queryParameters['notes'] ?? uri.queryParameters['description'];
-      final dueDateStr = uri.queryParameters['dueDate'];
-      final priorityStr = uri.queryParameters['priority'];
-      DateTime? dueDate;
-      if (dueDateStr != null) {
-        dueDate = DateTime.tryParse(dueDateStr);
-      }
-      TaskPriority? priority;
-      if (priorityStr != null) {
-        priority = TaskPriority.values
-            .where((p) => p.name.toLowerCase() == priorityStr.toLowerCase())
-            .firstOrNull;
-      }
-
-      _navigateToAddTask(
-        initialTitle: title,
-        initialDescription: notes,
-        initialDueDate: dueDate,
-        initialPriority: priority,
-      );
+      unawaited(_handleAddTaskLink(uri));
       return;
     }
 

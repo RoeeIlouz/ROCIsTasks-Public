@@ -795,5 +795,10 @@
   "scheduleAssignmentAttachmentUnavailable": "הקובץ אינו זמין כרגע. בדקו את החיבור ונסו שוב.",
   "scheduleAssignmentsSection": "מטלות ({count})",
   "scheduleAssignmentSaveFailed": "לא ניתן לעדכן את ROCIs Schedule. בדקו את החיבור ונסו שוב.",
-  "scheduleAssignmentMarkDone": "סימון כהושלם"
+  "scheduleAssignmentMarkDone": "סימון כהושלם",
+  "scheduleAssignmentAlreadyListed": "המטלה כבר ברשימה שלך מ-ROCIs Schedule",
+  "todayClassNow": "עכשיו: {title} עד {time}",
+  "todayClassNext": "הבא: {title} ב-{time}",
+  "todayNoMoreClasses": "אין עוד שיעורים היום",
+  "todayAssignmentsDue": "{count, plural, =1{מטלה אחת להיום} other{{count} מטלות להיום}}"
 }
