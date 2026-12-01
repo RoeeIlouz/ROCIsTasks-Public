@@ -2,6 +2,19 @@
 
 This file summarizes errors encountered and changes made to the codebase, ensuring new sessions can quickly align on the project's state.
 
+## List Sharing, Countdown Images, Invites, Schedule Integration - 2026-12-01 (1.0.1+124, Internal Testing)
+
+#### Problems & User Requirements
+* Grow the app for everyone (not only students): sharing that brings in new users, measurably, and a referral reward that cannot be farmed.
+* Links to ROCIs Schedule lectures did nothing; a course sent from Schedule ignored its name and could duplicate an assignment already listed.
+
+#### Solutions Applied
+* **Shared lists**: `TaskShareService.uploadCloudList` writes `shared_lists/{id}` (7-day TTL, rules like `shared_tasks`); `share?list=` opens `ImportListPreviewSheet`, which adds copies to the list of the same name. Shares carry a Play link tagged `utm_source=list_share`.
+* **Countdown image**: `countdown_share_card.dart`, a 9:16 PNG from task details.
+* **Invites**: Cloud Function `invite` (code / claim). New accounts (7 days), both emails verified, one claim per mailbox (`invite_claims`, Gmail aliases folded), 12 friends max. Reward in `referral_pro_until`, apart from `is_premium`; `SubscriptionService` expires it. Fields are server-only in `firestore.rules`.
+* **Schedule**: `TodayScheduleStrip`, `rocisschedule://event?id=&date=` links, course name to category, contract tests on both repos.
+* New strings in all 8 languages. Shipped as an internal release (new icons need a full build).
+
 ## Assignment Task Cards, Recurring Drawer Filter - 2026-11-19 (Patch 1 on 1.0.0+123)
 
 #### Problems & User Requirements
