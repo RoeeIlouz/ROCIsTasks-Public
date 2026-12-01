@@ -1043,5 +1043,30 @@
         "type": "int"
       }
     }
-  }
+  },
+  "shareList": "Share list",
+  "shareListEmpty": "This list has no open tasks to share.",
+  "importListTitle": "Add a shared list",
+  "importListSummary": "{count, plural, =1{1 task} other{{count} tasks}}",
+  "@importListSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importListAction": "Add to my lists",
+  "listImported": "{count, plural, =1{Added 1 task} other{Added {count} tasks}}",
+  "@listImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownShare": "Share countdown",
+  "countdownDaysUntil": "days until",
+  "countdownDayUntil": "day until",
+  "countdownToday": "Today",
+  "countdownMadeWith": "Made with ROCIs Tasks"
 }

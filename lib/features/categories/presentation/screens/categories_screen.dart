@@ -11,6 +11,7 @@ import 'package:rocis_tasks/shared/ui/widgets/glass_container.dart';
 import 'package:rocis_tasks/shared/ui/theme/theme_service.dart';
 import 'package:rocis_tasks/shared/ui/widgets/app_color_picker_sheet.dart';
 import 'package:rocis_tasks/shared/ui/widgets/easter_egg_spinner.dart';
+import 'package:rocis_tasks/features/categories/presentation/widgets/share_list_action.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -126,6 +127,18 @@ class CategoriesScreen extends StatelessWidget {
                                 alpha: 0.7,
                               ),
                               size: 18,
+                            ),
+                          if (ShareListAction.canShare(context, category))
+                            IconButton(
+                              tooltip: AppLocalizations.of(context)!.shareList,
+                              icon: Icon(
+                                Icons.share_rounded,
+                                color: theme.colorScheme.primary.withValues(
+                                  alpha: 0.8,
+                                ),
+                              ),
+                              onPressed: () =>
+                                  ShareListAction.share(context, category),
                             ),
                           Semantics(
                             label: AppLocalizations.of(

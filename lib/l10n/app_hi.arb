@@ -801,5 +801,16 @@
   "todayClassNow": "अभी: {title} {time} तक",
   "todayClassNext": "अगला: {title} {time} पर",
   "todayNoMoreClasses": "आज और कोई कक्षा नहीं",
-  "todayAssignmentsDue": "{count, plural, =1{1 आज देय} other{{count} आज देय}}"
+  "todayAssignmentsDue": "{count, plural, =1{1 आज देय} other{{count} आज देय}}",
+  "shareList": "सूची शेयर करें",
+  "shareListEmpty": "इस सूची में शेयर करने के लिए कोई खुला काम नहीं है।",
+  "importListTitle": "शेयर की गई सूची जोड़ें",
+  "importListSummary": "{count, plural, =1{1 काम} other{{count} काम}}",
+  "importListAction": "मेरी सूचियों में जोड़ें",
+  "listImported": "{count, plural, =1{1 काम जोड़ा गया} other{{count} काम जोड़े गए}}",
+  "countdownShare": "काउंटडाउन शेयर करें",
+  "countdownDaysUntil": "दिन बाकी",
+  "countdownDayUntil": "दिन बाकी",
+  "countdownToday": "आज",
+  "countdownMadeWith": "ROCIs Tasks से बनाया गया"
 }

@@ -801,5 +801,16 @@
   "todayClassNow": "الآن: {title} حتى {time}",
   "todayClassNext": "التالي: {title} في {time}",
   "todayNoMoreClasses": "لا مزيد من المحاضرات اليوم",
-  "todayAssignmentsDue": "{count, plural, =1{واجب واحد مستحق اليوم} other{{count} مستحقة اليوم}}"
+  "todayAssignmentsDue": "{count, plural, =1{واجب واحد مستحق اليوم} other{{count} مستحقة اليوم}}",
+  "shareList": "مشاركة القائمة",
+  "shareListEmpty": "لا توجد في هذه القائمة مهام مفتوحة للمشاركة.",
+  "importListTitle": "إضافة قائمة مشتركة",
+  "importListSummary": "{count, plural, =1{مهمة واحدة} other{{count} مهام}}",
+  "importListAction": "إضافة إلى قوائمي",
+  "listImported": "{count, plural, =1{تمت إضافة مهمة واحدة} other{تمت إضافة {count} مهام}}",
+  "countdownShare": "مشاركة العد التنازلي",
+  "countdownDaysUntil": "أيام حتى",
+  "countdownDayUntil": "يوم حتى",
+  "countdownToday": "اليوم",
+  "countdownMadeWith": "صُنع باستخدام ROCIs Tasks"
 }

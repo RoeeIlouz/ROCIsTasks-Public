@@ -801,5 +801,16 @@
   "todayClassNow": "Jetzt: {title} bis {time}",
   "todayClassNext": "Als Nächstes: {title} um {time}",
   "todayNoMoreClasses": "Heute keine Kurse mehr",
-  "todayAssignmentsDue": "{count, plural, =1{1 heute fällig} other{{count} heute fällig}}"
+  "todayAssignmentsDue": "{count, plural, =1{1 heute fällig} other{{count} heute fällig}}",
+  "shareList": "Liste teilen",
+  "shareListEmpty": "Diese Liste hat keine offenen Aufgaben zum Teilen.",
+  "importListTitle": "Geteilte Liste hinzufügen",
+  "importListSummary": "{count, plural, =1{1 Aufgabe} other{{count} Aufgaben}}",
+  "importListAction": "Zu meinen Listen hinzufügen",
+  "listImported": "{count, plural, =1{1 Aufgabe hinzugefügt} other{{count} Aufgaben hinzugefügt}}",
+  "countdownShare": "Countdown teilen",
+  "countdownDaysUntil": "Tage bis",
+  "countdownDayUntil": "Tag bis",
+  "countdownToday": "Heute",
+  "countdownMadeWith": "Erstellt mit ROCIs Tasks"
 }

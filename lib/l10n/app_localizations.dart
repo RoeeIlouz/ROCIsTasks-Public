@@ -4524,6 +4524,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 due today} other{{count} due today}}'**
   String todayAssignmentsDue(int count);
+
+  /// No description provided for @shareList.
+  ///
+  /// In en, this message translates to:
+  /// **'Share list'**
+  String get shareList;
+
+  /// No description provided for @shareListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This list has no open tasks to share.'**
+  String get shareListEmpty;
+
+  /// No description provided for @importListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a shared list'**
+  String get importListTitle;
+
+  /// No description provided for @importListSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task} other{{count} tasks}}'**
+  String importListSummary(int count);
+
+  /// No description provided for @importListAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my lists'**
+  String get importListAction;
+
+  /// No description provided for @listImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added 1 task} other{Added {count} tasks}}'**
+  String listImported(int count);
+
+  /// No description provided for @countdownShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share countdown'**
+  String get countdownShare;
+
+  /// No description provided for @countdownDaysUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'days until'**
+  String get countdownDaysUntil;
+
+  /// No description provided for @countdownDayUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'day until'**
+  String get countdownDayUntil;
+
+  /// No description provided for @countdownToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get countdownToday;
+
+  /// No description provided for @countdownMadeWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Made with ROCIs Tasks'**
+  String get countdownMadeWith;
 }
 
 class _AppLocalizationsDelegate

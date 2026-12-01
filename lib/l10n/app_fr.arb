@@ -801,5 +801,16 @@
   "todayClassNow": "En cours : {title} jusqu'à {time}",
   "todayClassNext": "Ensuite : {title} à {time}",
   "todayNoMoreClasses": "Plus de cours aujourd'hui",
-  "todayAssignmentsDue": "{count, plural, =1{1 à rendre aujourd'hui} other{{count} à rendre aujourd'hui}}"
+  "todayAssignmentsDue": "{count, plural, =1{1 à rendre aujourd'hui} other{{count} à rendre aujourd'hui}}",
+  "shareList": "Partager la liste",
+  "shareListEmpty": "Cette liste n'a aucune tâche en cours à partager.",
+  "importListTitle": "Ajouter une liste partagée",
+  "importListSummary": "{count, plural, =1{1 tâche} other{{count} tâches}}",
+  "importListAction": "Ajouter à mes listes",
+  "listImported": "{count, plural, =1{1 tâche ajoutée} other{{count} tâches ajoutées}}",
+  "countdownShare": "Partager le compte à rebours",
+  "countdownDaysUntil": "jours avant",
+  "countdownDayUntil": "jour avant",
+  "countdownToday": "Aujourd'hui",
+  "countdownMadeWith": "Créé avec ROCIs Tasks"
 }

@@ -2381,4 +2381,53 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareList => 'שיתוף רשימה';
+
+  @override
+  String get shareListEmpty => 'אין ברשימה הזו משימות פתוחות לשיתוף.';
+
+  @override
+  String get importListTitle => 'הוספת רשימה משותפת';
+
+  @override
+  String importListSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count משימות',
+      one: 'משימה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importListAction => 'הוספה לרשימות שלי';
+
+  @override
+  String listImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נוספו $count משימות',
+      one: 'נוספה משימה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownShare => 'שיתוף ספירה לאחור';
+
+  @override
+  String get countdownDaysUntil => 'ימים עד';
+
+  @override
+  String get countdownDayUntil => 'יום עד';
+
+  @override
+  String get countdownToday => 'היום';
+
+  @override
+  String get countdownMadeWith => 'נוצר עם ROCIs Tasks';
 }

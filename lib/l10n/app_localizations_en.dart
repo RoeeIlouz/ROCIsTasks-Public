@@ -2397,4 +2397,53 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareList => 'Share list';
+
+  @override
+  String get shareListEmpty => 'This list has no open tasks to share.';
+
+  @override
+  String get importListTitle => 'Add a shared list';
+
+  @override
+  String importListSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importListAction => 'Add to my lists';
+
+  @override
+  String listImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count tasks',
+      one: 'Added 1 task',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownShare => 'Share countdown';
+
+  @override
+  String get countdownDaysUntil => 'days until';
+
+  @override
+  String get countdownDayUntil => 'day until';
+
+  @override
+  String get countdownToday => 'Today';
+
+  @override
+  String get countdownMadeWith => 'Made with ROCIs Tasks';
 }

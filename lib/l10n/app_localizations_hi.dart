@@ -2407,4 +2407,54 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shareList => 'सूची शेयर करें';
+
+  @override
+  String get shareListEmpty =>
+      'इस सूची में शेयर करने के लिए कोई खुला काम नहीं है।';
+
+  @override
+  String get importListTitle => 'शेयर की गई सूची जोड़ें';
+
+  @override
+  String importListSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count काम',
+      one: '1 काम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importListAction => 'मेरी सूचियों में जोड़ें';
+
+  @override
+  String listImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count काम जोड़े गए',
+      one: '1 काम जोड़ा गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownShare => 'काउंटडाउन शेयर करें';
+
+  @override
+  String get countdownDaysUntil => 'दिन बाकी';
+
+  @override
+  String get countdownDayUntil => 'दिन बाकी';
+
+  @override
+  String get countdownToday => 'आज';
+
+  @override
+  String get countdownMadeWith => 'ROCIs Tasks से बनाया गया';
 }

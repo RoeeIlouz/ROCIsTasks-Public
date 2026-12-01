@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'package:rocis_tasks/core/utils/web_helper.dart';
 import 'package:rocis_tasks/features/tasks/presentation/providers/task_provider.dart';
+import 'package:rocis_tasks/features/tasks/presentation/widgets/import_list_preview_sheet.dart';
 import 'package:rocis_tasks/features/tasks/presentation/widgets/import_task_preview_sheet.dart';
 import 'package:rocis_tasks/features/tasks/services/task_share_service.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
@@ -40,6 +41,15 @@ class _SharedTaskLinkScreenState extends State<SharedTaskLinkScreen> {
       // On a cold start the categories may still be loading; they are needed
       // to match the shared task's category by name.
       await _waitForTasksLoaded(taskProvider);
+      final listId = TaskShareService.listIdOf(widget.link);
+      if (listId != null) {
+        final list = await _shareService.fetchCloudList(listId);
+        if (!mounted) return;
+        await ImportListPreviewSheet.show(context, list);
+        if (kIsWeb) replaceBrowserUrl('/');
+        if (mounted) context.go('/');
+        return;
+      }
       final shareData = await _shareService.resolveQrString(
         widget.link.toString(),
         taskProvider.categories,
