@@ -24,6 +24,8 @@ enum InviteClaimResult {
   alreadyClaimed,
   notNew,
   inviterFull,
+  unverified,
+  inviterUnverified,
   failed,
 }
 
@@ -76,6 +78,8 @@ class InviteService {
       'already_claimed' => InviteClaimResult.alreadyClaimed,
       'not_new' => InviteClaimResult.notNew,
       'inviter_full' => InviteClaimResult.inviterFull,
+      'unverified' => InviteClaimResult.unverified,
+      'inviter_unverified' => InviteClaimResult.inviterUnverified,
       _ => InviteClaimResult.failed,
     };
   }

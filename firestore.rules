@@ -83,6 +83,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // One record per invited mailbox (hashed): server-only.
+    match /invite_claims/{emailKey} {
+      allow read, write: if false;
+    }
+
     // A copy of a list (category + open tasks) shared by link; 7-day TTL.
     match /shared_lists/{shareId} {
       allow get: if true;

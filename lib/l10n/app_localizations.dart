@@ -4716,6 +4716,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pro from invites until {date}'**
   String inviteProUntil(String date);
+
+  /// No description provided for @inviteVerifyNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites need a verified email address, for you and your friend.'**
+  String get inviteVerifyNeeded;
+
+  /// No description provided for @inviteSendVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Send verification email'**
+  String get inviteSendVerification;
+
+  /// No description provided for @inviteVerificationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox and tap the link, then come back.'**
+  String get inviteVerificationSent;
+
+  /// No description provided for @inviteIVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve verified'**
+  String get inviteIVerified;
+
+  /// No description provided for @inviteErrorUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email address first, then try again.'**
+  String get inviteErrorUnverified;
+
+  /// No description provided for @inviteErrorInviterUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'This code can\'t be used yet: its owner hasn\'t verified their email.'**
+  String get inviteErrorInviterUnverified;
 }
 
 class _AppLocalizationsDelegate

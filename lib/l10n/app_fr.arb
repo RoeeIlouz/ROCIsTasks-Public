@@ -833,5 +833,11 @@
   "inviteErrorFull": "Ce code a déjà été utilisé par 12 amis.",
   "inviteErrorFailed": "Impossible de joindre le serveur. Réessaie.",
   "inviteSignIn": "Connecte-toi pour obtenir ton code d'invitation.",
-  "inviteProUntil": "Pro grâce aux invitations jusqu'au {date}"
+  "inviteProUntil": "Pro grâce aux invitations jusqu'au {date}",
+  "inviteVerifyNeeded": "Les invitations nécessitent une adresse e-mail vérifiée, pour toi et pour ton ami.",
+  "inviteSendVerification": "Envoyer l'e-mail de vérification",
+  "inviteVerificationSent": "Vérifie ta boîte de réception, touche le lien, puis reviens.",
+  "inviteIVerified": "J'ai vérifié",
+  "inviteErrorUnverified": "Vérifie d'abord ton adresse e-mail, puis réessaie.",
+  "inviteErrorInviterUnverified": "Ce code n'est pas encore utilisable : son propriétaire n'a pas vérifié son e-mail."
 }

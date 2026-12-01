@@ -832,5 +832,11 @@
   "inviteErrorFull": "כבר 12 חברים השתמשו בקוד הזה.",
   "inviteErrorFailed": "לא הצלחנו להגיע לשרת. נסה שוב.",
   "inviteSignIn": "התחבר כדי לקבל קוד הזמנה.",
-  "inviteProUntil": "Pro מהזמנות עד {date}"
+  "inviteProUntil": "Pro מהזמנות עד {date}",
+  "inviteVerifyNeeded": "הזמנות דורשות כתובת אימייל מאומתת, גם לך וגם לחבר.",
+  "inviteSendVerification": "שליחת אימייל אימות",
+  "inviteVerificationSent": "בדוק את תיבת הדואר, הקש על הקישור וחזור לכאן.",
+  "inviteIVerified": "אימתתי",
+  "inviteErrorUnverified": "אמת קודם את כתובת האימייל שלך ונסה שוב.",
+  "inviteErrorInviterUnverified": "אי אפשר להשתמש בקוד הזה עדיין: הבעלים שלו לא אימת את האימייל."
 }

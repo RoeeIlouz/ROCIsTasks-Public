@@ -833,5 +833,11 @@
   "inviteErrorFull": "استخدم 12 صديقًا هذا الرمز بالفعل.",
   "inviteErrorFailed": "تعذّر الوصول إلى الخادم. حاول مرة أخرى.",
   "inviteSignIn": "سجّل الدخول للحصول على رمز الدعوة.",
-  "inviteProUntil": "Pro من الدعوات حتى {date}"
+  "inviteProUntil": "Pro من الدعوات حتى {date}",
+  "inviteVerifyNeeded": "تتطلب الدعوات بريدًا إلكترونيًا موثّقًا لك ولصديقك.",
+  "inviteSendVerification": "إرسال رسالة التحقق",
+  "inviteVerificationSent": "تحقق من بريدك واضغط على الرابط، ثم عُد إلى هنا.",
+  "inviteIVerified": "لقد وثّقت بريدي",
+  "inviteErrorUnverified": "وثّق بريدك الإلكتروني أولًا ثم حاول مرة أخرى.",
+  "inviteErrorInviterUnverified": "لا يمكن استخدام هذا الرمز بعد: لم يوثّق صاحبه بريده الإلكتروني."
 }

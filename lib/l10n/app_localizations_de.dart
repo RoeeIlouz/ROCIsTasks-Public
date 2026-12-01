@@ -2559,4 +2559,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String inviteProUntil(String date) {
     return 'Pro durch Einladungen bis $date';
   }
+
+  @override
+  String get inviteVerifyNeeded =>
+      'Einladungen brauchen eine bestätigte E-Mail-Adresse, für dich und deinen Freund.';
+
+  @override
+  String get inviteSendVerification => 'Bestätigungs-E-Mail senden';
+
+  @override
+  String get inviteVerificationSent =>
+      'Sieh in deinem Postfach nach, tippe auf den Link und komm zurück.';
+
+  @override
+  String get inviteIVerified => 'Ich habe bestätigt';
+
+  @override
+  String get inviteErrorUnverified =>
+      'Bestätige zuerst deine E-Mail-Adresse und versuche es erneut.';
+
+  @override
+  String get inviteErrorInviterUnverified =>
+      'Dieser Code ist noch nicht nutzbar: Sein Besitzer hat seine E-Mail nicht bestätigt.';
 }

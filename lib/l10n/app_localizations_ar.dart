@@ -2503,4 +2503,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String inviteProUntil(String date) {
     return 'Pro من الدعوات حتى $date';
   }
+
+  @override
+  String get inviteVerifyNeeded =>
+      'تتطلب الدعوات بريدًا إلكترونيًا موثّقًا لك ولصديقك.';
+
+  @override
+  String get inviteSendVerification => 'إرسال رسالة التحقق';
+
+  @override
+  String get inviteVerificationSent =>
+      'تحقق من بريدك واضغط على الرابط، ثم عُد إلى هنا.';
+
+  @override
+  String get inviteIVerified => 'لقد وثّقت بريدي';
+
+  @override
+  String get inviteErrorUnverified =>
+      'وثّق بريدك الإلكتروني أولًا ثم حاول مرة أخرى.';
+
+  @override
+  String get inviteErrorInviterUnverified =>
+      'لا يمكن استخدام هذا الرمز بعد: لم يوثّق صاحبه بريده الإلكتروني.';
 }

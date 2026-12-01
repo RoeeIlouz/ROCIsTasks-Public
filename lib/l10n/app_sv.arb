@@ -833,5 +833,11 @@
   "inviteErrorFull": "Den här koden har redan använts av 12 vänner.",
   "inviteErrorFailed": "Kunde inte nå servern. Försök igen.",
   "inviteSignIn": "Logga in för att få din inbjudningskod.",
-  "inviteProUntil": "Pro från inbjudningar till {date}"
+  "inviteProUntil": "Pro från inbjudningar till {date}",
+  "inviteVerifyNeeded": "Inbjudningar kräver en verifierad e-postadress, för både dig och din vän.",
+  "inviteSendVerification": "Skicka verifieringsmejl",
+  "inviteVerificationSent": "Kolla din inkorg, tryck på länken och kom sedan tillbaka.",
+  "inviteIVerified": "Jag har verifierat",
+  "inviteErrorUnverified": "Verifiera din e-postadress först och försök sedan igen.",
+  "inviteErrorInviterUnverified": "Koden kan inte användas än: ägaren har inte verifierat sin e-post."
 }
