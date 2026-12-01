@@ -437,6 +437,7 @@ class ScheduleEventDetailSheet extends StatelessWidget {
                           HapticFeedback.lightImpact();
                           ScheduleBridgeService.openScheduleEvent(
                             eventId: event.id,
+                            day: day,
                           );
                         },
                         style: OutlinedButton.styleFrom(

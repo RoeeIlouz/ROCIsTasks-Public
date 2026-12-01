@@ -1,0 +1,24 @@
+{
+  "tasks": {
+    "t1": {
+      "id": "t1",
+      "title": "Read chapter 3",
+      "description": "Pages 40-62",
+      "dueDate": {
+        "__timestamp": "2026-12-03T18:00:00.000"
+      },
+      "isCompleted": false,
+      "priority": 2,
+      "isDeleted": false
+    },
+    "t2": {
+      "id": "t2",
+      "title": "Buy a calculator",
+      "description": "",
+      "dueDate": null,
+      "isCompleted": true,
+      "priority": 0,
+      "isDeleted": false
+    }
+  }
+}

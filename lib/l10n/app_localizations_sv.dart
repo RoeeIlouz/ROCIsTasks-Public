@@ -2385,4 +2385,32 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get scheduleAssignmentMarkDone => 'Markera som klar';
+
+  @override
+  String get scheduleAssignmentAlreadyListed =>
+      'Uppgiften finns redan i din lista från ROCIs Schedule';
+
+  @override
+  String todayClassNow(String title, String time) {
+    return 'Nu: $title till $time';
+  }
+
+  @override
+  String todayClassNext(String title, String time) {
+    return 'Nästa: $title kl. $time';
+  }
+
+  @override
+  String get todayNoMoreClasses => 'Inga fler lektioner idag';
+
+  @override
+  String todayAssignmentsDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ska in idag',
+      one: '1 ska in idag',
+    );
+    return '$_temp0';
+  }
 }

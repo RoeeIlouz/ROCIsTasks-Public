@@ -2379,4 +2379,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get scheduleAssignmentMarkDone => 'पूरा चिह्नित करें';
+
+  @override
+  String get scheduleAssignmentAlreadyListed =>
+      'यह असाइनमेंट पहले से ROCIs Schedule से आपकी सूची में है';
+
+  @override
+  String todayClassNow(String title, String time) {
+    return 'अभी: $title $time तक';
+  }
+
+  @override
+  String todayClassNext(String title, String time) {
+    return 'अगला: $title $time पर';
+  }
+
+  @override
+  String get todayNoMoreClasses => 'आज और कोई कक्षा नहीं';
+
+  @override
+  String todayAssignmentsDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आज देय',
+      one: '1 आज देय',
+    );
+    return '$_temp0';
+  }
 }

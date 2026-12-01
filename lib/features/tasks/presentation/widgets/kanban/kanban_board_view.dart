@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:rocis_tasks/features/calendar/presentation/widgets/today_schedule_strip.dart';
 import 'package:rocis_tasks/features/calendar/presentation/widgets/schedule_assignments_section.dart';
 import 'package:rocis_tasks/features/tasks/domain/models/task.dart';
 import 'package:rocis_tasks/features/categories/domain/models/category.dart';
@@ -98,6 +99,7 @@ class _KanbanBoardViewState extends State<KanbanBoardView> {
     return Column(
       children: [
         // Unfinished ROCIs Schedule assignments sit above the board.
+        const TodayScheduleStrip(),
         const ScheduleAssignmentsSection(),
 
         // Grouping Selector Bar
