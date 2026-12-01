@@ -833,5 +833,11 @@
   "inviteErrorFull": "इस कोड को 12 दोस्त पहले ही इस्तेमाल कर चुके हैं।",
   "inviteErrorFailed": "सर्वर तक नहीं पहुँच सके। फिर कोशिश करें।",
   "inviteSignIn": "अपना आमंत्रण कोड पाने के लिए साइन इन करें।",
-  "inviteProUntil": "आमंत्रण से Pro {date} तक"
+  "inviteProUntil": "आमंत्रण से Pro {date} तक",
+  "inviteVerifyNeeded": "आमंत्रण के लिए आपका और आपके दोस्त का ईमेल सत्यापित होना चाहिए।",
+  "inviteSendVerification": "सत्यापन ईमेल भेजें",
+  "inviteVerificationSent": "अपना इनबॉक्स देखें, लिंक पर टैप करें और वापस आएँ।",
+  "inviteIVerified": "मैंने सत्यापित कर लिया",
+  "inviteErrorUnverified": "पहले अपना ईमेल सत्यापित करें, फिर कोशिश करें।",
+  "inviteErrorInviterUnverified": "यह कोड अभी इस्तेमाल नहीं हो सकता: इसके मालिक ने अपना ईमेल सत्यापित नहीं किया है।"
 }

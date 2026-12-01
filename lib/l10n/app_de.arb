@@ -833,5 +833,11 @@
   "inviteErrorFull": "Dieser Code wurde bereits von 12 Freunden verwendet.",
   "inviteErrorFailed": "Server nicht erreichbar. Versuche es erneut.",
   "inviteSignIn": "Melde dich an, um deinen Einladungscode zu erhalten.",
-  "inviteProUntil": "Pro durch Einladungen bis {date}"
+  "inviteProUntil": "Pro durch Einladungen bis {date}",
+  "inviteVerifyNeeded": "Einladungen brauchen eine bestätigte E-Mail-Adresse, für dich und deinen Freund.",
+  "inviteSendVerification": "Bestätigungs-E-Mail senden",
+  "inviteVerificationSent": "Sieh in deinem Postfach nach, tippe auf den Link und komm zurück.",
+  "inviteIVerified": "Ich habe bestätigt",
+  "inviteErrorUnverified": "Bestätige zuerst deine E-Mail-Adresse und versuche es erneut.",
+  "inviteErrorInviterUnverified": "Dieser Code ist noch nicht nutzbar: Sein Besitzer hat seine E-Mail nicht bestätigt."
 }

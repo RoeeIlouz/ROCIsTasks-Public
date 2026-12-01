@@ -2532,4 +2532,26 @@ class AppLocalizationsHi extends AppLocalizations {
   String inviteProUntil(String date) {
     return 'आमंत्रण से Pro $date तक';
   }
+
+  @override
+  String get inviteVerifyNeeded =>
+      'आमंत्रण के लिए आपका और आपके दोस्त का ईमेल सत्यापित होना चाहिए।';
+
+  @override
+  String get inviteSendVerification => 'सत्यापन ईमेल भेजें';
+
+  @override
+  String get inviteVerificationSent =>
+      'अपना इनबॉक्स देखें, लिंक पर टैप करें और वापस आएँ।';
+
+  @override
+  String get inviteIVerified => 'मैंने सत्यापित कर लिया';
+
+  @override
+  String get inviteErrorUnverified =>
+      'पहले अपना ईमेल सत्यापित करें, फिर कोशिश करें।';
+
+  @override
+  String get inviteErrorInviterUnverified =>
+      'यह कोड अभी इस्तेमाल नहीं हो सकता: इसके मालिक ने अपना ईमेल सत्यापित नहीं किया है।';
 }

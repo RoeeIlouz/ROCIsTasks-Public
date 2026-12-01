@@ -50,6 +50,14 @@ void main() {
       InviteService.resultFor(400, body('inviter_full')),
       InviteClaimResult.inviterFull,
     );
+    expect(
+      InviteService.resultFor(400, body('unverified')),
+      InviteClaimResult.unverified,
+    );
+    expect(
+      InviteService.resultFor(400, body('inviter_unverified')),
+      InviteClaimResult.inviterUnverified,
+    );
     expect(InviteService.resultFor(500, ''), InviteClaimResult.failed);
     expect(InviteService.resultFor(400, 'nope'), InviteClaimResult.failed);
   });

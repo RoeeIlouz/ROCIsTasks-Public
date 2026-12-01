@@ -2501,4 +2501,25 @@ class AppLocalizationsHe extends AppLocalizations {
   String inviteProUntil(String date) {
     return 'Pro מהזמנות עד $date';
   }
+
+  @override
+  String get inviteVerifyNeeded =>
+      'הזמנות דורשות כתובת אימייל מאומתת, גם לך וגם לחבר.';
+
+  @override
+  String get inviteSendVerification => 'שליחת אימייל אימות';
+
+  @override
+  String get inviteVerificationSent =>
+      'בדוק את תיבת הדואר, הקש על הקישור וחזור לכאן.';
+
+  @override
+  String get inviteIVerified => 'אימתתי';
+
+  @override
+  String get inviteErrorUnverified => 'אמת קודם את כתובת האימייל שלך ונסה שוב.';
+
+  @override
+  String get inviteErrorInviterUnverified =>
+      'אי אפשר להשתמש בקוד הזה עדיין: הבעלים שלו לא אימת את האימייל.';
 }

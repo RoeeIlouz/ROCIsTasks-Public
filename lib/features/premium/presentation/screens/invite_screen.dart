@@ -89,6 +89,9 @@ class _InviteScreenState extends State<InviteScreen> {
         InviteClaimResult.alreadyClaimed => l10n.inviteErrorUsed,
         InviteClaimResult.notNew => l10n.inviteErrorNotNew,
         InviteClaimResult.inviterFull => l10n.inviteErrorFull,
+        InviteClaimResult.unverified => l10n.inviteErrorUnverified,
+        InviteClaimResult.inviterUnverified =>
+          l10n.inviteErrorInviterUnverified,
         InviteClaimResult.failed => l10n.inviteErrorFailed,
       };
 
@@ -113,6 +116,67 @@ class _InviteScreenState extends State<InviteScreen> {
     );
   }
 
+  bool _verificationSent = false;
+
+  /// Invites count only between verified email addresses (the server checks
+  /// this too), so unverified accounts get a way to verify here.
+  Widget _verifyCard(AppLocalizations l10n, ThemeData theme, User user) {
+    return GlassContainer(
+      tintColor: theme.colorScheme.tertiary,
+      borderRadius: BorderRadius.circular(20),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.mark_email_unread_rounded,
+                color: theme.colorScheme.tertiary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text(l10n.inviteVerifyNeeded)),
+            ],
+          ),
+          if (_verificationSent) ...[
+            const SizedBox(height: 8),
+            Text(l10n.inviteVerificationSent, style: theme.textTheme.bodySmall),
+          ],
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.tonal(
+                onPressed: () async {
+                  try {
+                    await user.sendEmailVerification();
+                    if (mounted) setState(() => _verificationSent = true);
+                  } catch (_) {
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.inviteErrorFailed)),
+                    );
+                  }
+                },
+                child: Text(l10n.inviteSendVerification),
+              ),
+              TextButton(
+                onPressed: () async {
+                  try {
+                    await user.reload();
+                  } catch (_) {}
+                  if (mounted) setState(() {});
+                },
+                child: Text(l10n.inviteIVerified),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -127,6 +191,10 @@ class _InviteScreenState extends State<InviteScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (user != null && !user.emailVerified) ...[
+            _verifyCard(l10n, theme, user),
+            const SizedBox(height: 16),
+          ],
           GlassContainer(
             tintColor: primary,
             borderRadius: BorderRadius.circular(20),

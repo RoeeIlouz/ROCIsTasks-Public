@@ -1116,5 +1116,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "inviteVerifyNeeded": "Invites need a verified email address, for you and your friend.",
+  "inviteSendVerification": "Send verification email",
+  "inviteVerificationSent": "Check your inbox and tap the link, then come back.",
+  "inviteIVerified": "I've verified",
+  "inviteErrorUnverified": "Verify your email address first, then try again.",
+  "inviteErrorInviterUnverified": "This code can't be used yet: its owner hasn't verified their email."
 }

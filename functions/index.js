@@ -277,11 +277,37 @@ function extendReward(currentUntilMs, nowMs) {
   return Math.max(currentUntilMs || 0, nowMs) + INVITE_REWARD_MS;
 }
 
+/**
+ * One key per real mailbox: lower case, "+tag" dropped, and for Gmail the
+ * dots dropped and googlemail.com folded in, so aliases of one inbox match.
+ */
+function normalizeEmail(email) {
+  const at = String(email || '').trim().toLowerCase().lastIndexOf('@');
+  if (at <= 0) return null;
+  const raw = String(email).trim().toLowerCase();
+  let local = raw.slice(0, at).split('+')[0];
+  let domain = raw.slice(at + 1);
+  if (domain === 'googlemail.com') domain = 'gmail.com';
+  if (domain === 'gmail.com') local = local.replace(/\./g, '');
+  if (!local || !domain) return null;
+  return `${local}@${domain}`;
+}
+
+function emailKey(normalizedEmail) {
+  return crypto.createHash('sha256').update(normalizedEmail).digest('hex');
+}
+
 /** Why a claim is refused, or null when it is allowed. */
-function inviteClaimError({ callerUid, inviterUid, callerData, accountCreatedMs, nowMs, inviterCount }) {
+function inviteClaimError({
+  callerUid, inviterUid, callerData, accountCreatedMs, nowMs, inviterCount,
+  callerVerified, inviterVerified, callerEmail, inviterEmail, mailboxClaimed,
+}) {
   if (!inviterUid) return 'invalid_code';
   if (inviterUid === callerUid) return 'self';
-  if (callerData && callerData.referred_by) return 'already_claimed';
+  if (!callerVerified || !callerEmail) return 'unverified';
+  if (!inviterVerified || !inviterEmail) return 'inviter_unverified';
+  if (callerEmail === inviterEmail) return 'self';
+  if ((callerData && callerData.referred_by) || mailboxClaimed) return 'already_claimed';
   if (!accountCreatedMs || nowMs - accountCreatedMs > INVITE_NEW_ACCOUNT_MS) return 'not_new';
   if ((inviterCount || 0) >= INVITE_MAX_CLAIMS) return 'inviter_full';
   return null;
@@ -318,15 +344,27 @@ async function claimInvite(uid, rawCode) {
   if (!code) return { error: 'invalid_code' };
   const authUser = await admin.auth().getUser(uid);
   const accountCreatedMs = Date.parse(authUser.metadata.creationTime);
+  const callerEmail = normalizeEmail(authUser.email);
+  const codeOwner = await db.collection('invite_codes').doc(code).get();
+  const ownerUid = codeOwner.exists ? codeOwner.data().uid : null;
+  let inviterAuth = null;
+  if (ownerUid && ownerUid !== uid) {
+    inviterAuth = await admin.auth().getUser(ownerUid).catch(() => null);
+  }
+  // Every mailbox is invited at most once, even after deleting the account.
+  const mailboxRef = callerEmail
+    ? db.collection('invite_claims').doc(emailKey(callerEmail))
+    : null;
   const codeRef = db.collection('invite_codes').doc(code);
   const callerRef = db.collection('users').doc(uid);
   return db.runTransaction(async (tx) => {
     const codeSnap = await tx.get(codeRef);
     const inviterUid = codeSnap.exists ? codeSnap.data().uid : null;
     const inviterRef = inviterUid ? db.collection('users').doc(inviterUid) : null;
-    const [callerSnap, inviterSnap] = await Promise.all([
+    const [callerSnap, inviterSnap, mailboxSnap] = await Promise.all([
       tx.get(callerRef),
       inviterRef ? tx.get(inviterRef) : Promise.resolve(null),
+      mailboxRef ? tx.get(mailboxRef) : Promise.resolve(null),
     ]);
     const callerData = callerSnap.data() || {};
     const inviterData = (inviterSnap && inviterSnap.data()) || {};
@@ -338,6 +376,12 @@ async function claimInvite(uid, rawCode) {
       accountCreatedMs,
       nowMs,
       inviterCount: inviterData.invite_count,
+      callerVerified: authUser.emailVerified === true,
+      inviterVerified: !!inviterAuth && inviterAuth.emailVerified === true &&
+        inviterAuth.uid === inviterUid,
+      callerEmail,
+      inviterEmail: inviterAuth ? normalizeEmail(inviterAuth.email) : null,
+      mailboxClaimed: !!(mailboxSnap && mailboxSnap.exists),
     });
     if (error) return { error };
     const callerUntil = extendReward(millisOf(callerData.referral_pro_until), nowMs);
@@ -348,6 +392,10 @@ async function claimInvite(uid, rawCode) {
       referred_at: admin.firestore.FieldValue.serverTimestamp(),
       referral_pro_until: ts(callerUntil),
     }, { merge: true });
+    tx.set(mailboxRef, {
+      inviter: inviterUid,
+      claimed_at: admin.firestore.FieldValue.serverTimestamp(),
+    });
     tx.set(inviterRef, {
       invite_count: (inviterData.invite_count || 0) + 1,
       referral_pro_until: ts(inviterUntil),
@@ -414,5 +462,6 @@ module.exports._test = {
   normalizeInviteCode,
   extendReward,
   inviteClaimError,
+  normalizeEmail,
   INVITE_MAX_CLAIMS,
 };

@@ -832,5 +832,11 @@
   "inviteErrorFull": "Este código ya lo han usado 12 amigos.",
   "inviteErrorFailed": "No se pudo conectar con el servidor. Inténtalo de nuevo.",
   "inviteSignIn": "Inicia sesión para obtener tu código de invitación.",
-  "inviteProUntil": "Pro por invitaciones hasta el {date}"
+  "inviteProUntil": "Pro por invitaciones hasta el {date}",
+  "inviteVerifyNeeded": "Las invitaciones necesitan un correo verificado, tanto el tuyo como el de tu amigo.",
+  "inviteSendVerification": "Enviar correo de verificación",
+  "inviteVerificationSent": "Revisa tu bandeja de entrada, toca el enlace y vuelve.",
+  "inviteIVerified": "Ya lo verifiqué",
+  "inviteErrorUnverified": "Primero verifica tu correo y vuelve a intentarlo.",
+  "inviteErrorInviterUnverified": "Este código aún no se puede usar: su dueño no ha verificado su correo."
 }

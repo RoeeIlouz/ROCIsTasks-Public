@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { normalizeInviteCode, extendReward, inviteClaimError, INVITE_MAX_CLAIMS } =
+const { normalizeInviteCode, extendReward, inviteClaimError, normalizeEmail, INVITE_MAX_CLAIMS } =
   require('../index.js')._test;
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -13,6 +13,11 @@ const allowed = {
   accountCreatedMs: now - DAY,
   nowMs: now,
   inviterCount: 0,
+  callerVerified: true,
+  inviterVerified: true,
+  callerEmail: 'new@example.com',
+  inviterEmail: 'friend@example.com',
+  mailboxClaimed: false,
 };
 
 test('codes are read case- and dash-insensitively', () => {
@@ -51,4 +56,26 @@ test('a reward adds a month to the remaining time, or starts from now', () => {
   assert.equal(extendReward(0, now), now + 30 * DAY);
   assert.equal(extendReward(now - DAY, now), now + 30 * DAY);
   assert.equal(extendReward(now + 10 * DAY, now), now + 40 * DAY);
+});
+
+test('both people need a verified email', () => {
+  assert.equal(inviteClaimError({ ...allowed, callerVerified: false }), 'unverified');
+  assert.equal(inviteClaimError({ ...allowed, callerEmail: null }), 'unverified');
+  assert.equal(inviteClaimError({ ...allowed, inviterVerified: false }), 'inviter_unverified');
+});
+
+test('one mailbox cannot invite itself or be invited twice', () => {
+  assert.equal(
+    inviteClaimError({ ...allowed, callerEmail: 'friend@example.com' }),
+    'self',
+  );
+  assert.equal(inviteClaimError({ ...allowed, mailboxClaimed: true }), 'already_claimed');
+});
+
+test('aliases of one mailbox share a key', () => {
+  assert.equal(normalizeEmail('John.Smith+promo@Gmail.com'), 'johnsmith@gmail.com');
+  assert.equal(normalizeEmail('johnsmith@googlemail.com'), 'johnsmith@gmail.com');
+  assert.equal(normalizeEmail('j.smith+x@work.org'), 'j.smith@work.org');
+  assert.equal(normalizeEmail(''), null);
+  assert.equal(normalizeEmail('no-at-sign'), null);
 });
