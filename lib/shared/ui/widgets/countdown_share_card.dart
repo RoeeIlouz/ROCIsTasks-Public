@@ -22,6 +22,7 @@ class CountdownLabels {
     required this.today,
     required this.madeWith,
     required this.share,
+    this.link = '',
   });
 
   final String daysUntil;
@@ -29,6 +30,10 @@ class CountdownLabels {
   final String today;
   final String madeWith;
   final String share;
+
+  /// Where the app can be found, without the scheme (rocisapps.com/tasks).
+  /// Printed under [madeWith] and sent with the image. Empty to leave out.
+  final String link;
 }
 
 /// A story-sized (9:16) countdown image ("3 days until the move") that
@@ -95,6 +100,9 @@ class CountdownShareCard extends StatelessWidget {
                   if (png == null) return;
                   await SharePlus.instance.share(
                     ShareParams(
+                      text: labels.link.isEmpty
+                          ? null
+                          : 'https://${labels.link}',
                       files: [
                         XFile.fromData(
                           png,
@@ -197,6 +205,15 @@ class CountdownShareCard extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
+              if (labels.link.isNotEmpty)
+                Text(
+                  labels.link,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    color: white.withValues(alpha: 0.6),
+                    fontSize: 10,
+                  ),
+                ),
             ],
           ),
         ),

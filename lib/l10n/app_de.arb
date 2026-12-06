@@ -839,5 +839,9 @@
   "inviteVerificationSent": "Sieh in deinem Postfach nach, tippe auf den Link und komm zurück.",
   "inviteIVerified": "Ich habe bestätigt",
   "inviteErrorUnverified": "Bestätige zuerst deine E-Mail-Adresse und versuche es erneut.",
-  "inviteErrorInviterUnverified": "Dieser Code ist noch nicht nutzbar: Sein Besitzer hat seine E-Mail nicht bestätigt."
+  "inviteErrorInviterUnverified": "Dieser Code ist noch nicht nutzbar: Sein Besitzer hat seine E-Mail nicht bestätigt.",
+  "onboardingStudentQuestion": "Bist du Student oder Schüler?",
+  "onboardingStudentYes": "Ja",
+  "onboardingStudentNo": "Nein",
+  "onboardingGetSchedule": "Hol dir ROCIs Schedule für Stundenplan, Prüfungen und Noten"
 }

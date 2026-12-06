@@ -2572,4 +2572,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get inviteErrorInviterUnverified =>
       'Este código aún no se puede usar: su dueño no ha verificado su correo.';
+
+  @override
+  String get onboardingStudentQuestion => '¿Eres estudiante?';
+
+  @override
+  String get onboardingStudentYes => 'Sí';
+
+  @override
+  String get onboardingStudentNo => 'No';
+
+  @override
+  String get onboardingGetSchedule =>
+      'Consigue ROCIs Schedule para tu horario, exámenes y notas';
 }

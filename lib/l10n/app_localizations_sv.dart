@@ -2558,4 +2558,17 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get inviteErrorInviterUnverified =>
       'Koden kan inte användas än: ägaren har inte verifierat sin e-post.';
+
+  @override
+  String get onboardingStudentQuestion => 'Studerar du?';
+
+  @override
+  String get onboardingStudentYes => 'Ja';
+
+  @override
+  String get onboardingStudentNo => 'Nej';
+
+  @override
+  String get onboardingGetSchedule =>
+      'Skaffa ROCIs Schedule för schema, tentor och betyg';
 }

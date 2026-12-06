@@ -4752,6 +4752,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This code can\'t be used yet: its owner hasn\'t verified their email.'**
   String get inviteErrorInviterUnverified;
+
+  /// Onboarding setup page: asks whether to suggest the ROCIs Schedule app.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you a student?'**
+  String get onboardingStudentQuestion;
+
+  /// No description provided for @onboardingStudentYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get onboardingStudentYes;
+
+  /// No description provided for @onboardingStudentNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get onboardingStudentNo;
+
+  /// No description provided for @onboardingGetSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ROCIs Schedule for your timetable, exams and grades'**
+  String get onboardingGetSchedule;
 }
 
 class _AppLocalizationsDelegate

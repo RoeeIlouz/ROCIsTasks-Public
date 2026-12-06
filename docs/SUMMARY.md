@@ -2,6 +2,17 @@
 
 This file summarizes errors encountered and changes made to the codebase, ensuring new sessions can quickly align on the project's state.
 
+## Student Question In Setup, Countdown Link - 2026-12-02 (Patch 1 on 1.0.1+124)
+
+#### Problems & User Requirements
+* Cross-promote ROCIs Schedule to students without making Tasks a student app; shared countdown images didn't say where they came from.
+
+#### Solutions Applied
+* **Onboarding**: "Are you a student?" in `onboarding_setup_page.dart`; Yes picks the Student template (if none chosen) and shows a "Get ROCIs Schedule" tile (opens the app if installed, else the Play testing opt-in; the web app on web).
+* **Countdown image**: `CountdownLabels.link` prints `rocisapps.com/tasks` under the app name and adds the URL to the share text.
+* **Web (not in the patch)**: offline service worker `web/rocis_sw.js` with a custom `flutter_bootstrap.js`; manifest with screenshots and a general description for PWA stores.
+* New strings in all 8 languages. Dart-only.
+
 ## List Sharing, Countdown Images, Invites, Schedule Integration - 2026-12-01 (1.0.1+124, Internal Testing)
 
 #### Problems & User Requirements

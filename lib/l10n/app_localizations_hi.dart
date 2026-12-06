@@ -2554,4 +2554,17 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get inviteErrorInviterUnverified =>
       'यह कोड अभी इस्तेमाल नहीं हो सकता: इसके मालिक ने अपना ईमेल सत्यापित नहीं किया है।';
+
+  @override
+  String get onboardingStudentQuestion => 'क्या आप छात्र हैं?';
+
+  @override
+  String get onboardingStudentYes => 'हाँ';
+
+  @override
+  String get onboardingStudentNo => 'नहीं';
+
+  @override
+  String get onboardingGetSchedule =>
+      'अपनी समय-सारणी, परीक्षाओं और ग्रेड के लिए ROCIs Schedule पाएँ';
 }

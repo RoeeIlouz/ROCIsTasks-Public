@@ -839,5 +839,9 @@
   "inviteVerificationSent": "تحقق من بريدك واضغط على الرابط، ثم عُد إلى هنا.",
   "inviteIVerified": "لقد وثّقت بريدي",
   "inviteErrorUnverified": "وثّق بريدك الإلكتروني أولًا ثم حاول مرة أخرى.",
-  "inviteErrorInviterUnverified": "لا يمكن استخدام هذا الرمز بعد: لم يوثّق صاحبه بريده الإلكتروني."
+  "inviteErrorInviterUnverified": "لا يمكن استخدام هذا الرمز بعد: لم يوثّق صاحبه بريده الإلكتروني.",
+  "onboardingStudentQuestion": "هل أنت طالب؟",
+  "onboardingStudentYes": "نعم",
+  "onboardingStudentNo": "لا",
+  "onboardingGetSchedule": "احصل على ROCIs Schedule لجدولك الدراسي واختباراتك ودرجاتك"
 }

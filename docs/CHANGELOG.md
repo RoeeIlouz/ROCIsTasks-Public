@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1+124] - 2026-12-02 (Patch 1)
+
+### Added
+- Setup asks whether you're a student and, if so, suggests the Student template and offers ROCIs Schedule.
+- Countdown images show the app's link.
+
 ## [1.0.1+124] - 2026-12-01
 
 ### Added

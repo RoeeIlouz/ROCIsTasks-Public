@@ -1122,5 +1122,12 @@
   "inviteVerificationSent": "Check your inbox and tap the link, then come back.",
   "inviteIVerified": "I've verified",
   "inviteErrorUnverified": "Verify your email address first, then try again.",
-  "inviteErrorInviterUnverified": "This code can't be used yet: its owner hasn't verified their email."
+  "inviteErrorInviterUnverified": "This code can't be used yet: its owner hasn't verified their email.",
+  "onboardingStudentQuestion": "Are you a student?",
+  "onboardingStudentYes": "Yes",
+  "onboardingStudentNo": "No",
+  "onboardingGetSchedule": "Get ROCIs Schedule for your timetable, exams and grades",
+  "@onboardingStudentQuestion": {
+    "description": "Onboarding setup page: asks whether to suggest the ROCIs Schedule app."
+  }
 }
