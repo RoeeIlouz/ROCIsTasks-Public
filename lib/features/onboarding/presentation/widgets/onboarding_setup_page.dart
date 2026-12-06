@@ -5,9 +5,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:rocis_tasks/core/services/logger_service.dart';
+import 'package:rocis_tasks/core/services/schedule_bridge_service.dart';
 import 'package:rocis_tasks/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:rocis_tasks/features/onboarding/data/services/starter_templates.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Last onboarding page: a starter template, one-tap calendar import and a
 /// home screen widget. Every step is optional.
@@ -35,6 +37,36 @@ class _OnboardingSetupPageState extends State<OnboardingSetupPage> {
   bool _calendarConnected = false;
   bool _connecting = false;
   bool _canPinWidget = false;
+
+  /// Answer to "Are you a student?": null until the user picks one.
+  bool? _isStudent;
+
+  /// ROCIs Schedule is in open testing on Google Play; this link opts the
+  /// user in and leads to the store listing.
+  static const _scheduleTestingUrl =
+      'https://play.google.com/apps/testing/com.rocisapps.schedule';
+
+  void _answerStudent(bool value) {
+    setState(() => _isStudent = value);
+    if (value && widget.template == StarterTemplate.none) {
+      widget.onTemplateChanged(StarterTemplate.student);
+    }
+  }
+
+  Future<void> _getSchedule() async {
+    try {
+      if (await ScheduleBridgeService.isScheduleInstalled()) {
+        await ScheduleBridgeService.openScheduleApp();
+        return;
+      }
+      final url = kIsWeb
+          ? ScheduleBridgeService.scheduleWebUrl
+          : _scheduleTestingUrl;
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (e) {
+      AppLogger.warning('Opening ROCIs Schedule failed', error: e);
+    }
+  }
 
   @override
   void initState() {
@@ -124,6 +156,43 @@ class _OnboardingSetupPageState extends State<OnboardingSetupPage> {
             ),
           ),
           const SizedBox(height: 28),
+          Text(
+            l10n.onboardingStudentQuestion,
+            style: GoogleFonts.outfit(
+              color: Colors.grey[300],
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _TemplatePill(
+                label: l10n.onboardingStudentYes,
+                selected: _isStudent == true,
+                accent: widget.accent,
+                onTap: () => _answerStudent(true),
+              ),
+              _TemplatePill(
+                label: l10n.onboardingStudentNo,
+                selected: _isStudent == false,
+                accent: widget.accent,
+                onTap: () => _answerStudent(false),
+              ),
+            ],
+          ),
+          if (_isStudent == true) ...[
+            const SizedBox(height: 12),
+            _ActionTile(
+              icon: Icons.event_available_rounded,
+              label: l10n.onboardingGetSchedule,
+              color: widget.accent,
+              onTap: _getSchedule,
+            ),
+          ],
+          const SizedBox(height: 24),
           Text(
             l10n.onboardingTemplateLabel,
             style: GoogleFonts.outfit(

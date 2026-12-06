@@ -838,5 +838,9 @@
   "inviteVerificationSent": "בדוק את תיבת הדואר, הקש על הקישור וחזור לכאן.",
   "inviteIVerified": "אימתתי",
   "inviteErrorUnverified": "אמת קודם את כתובת האימייל שלך ונסה שוב.",
-  "inviteErrorInviterUnverified": "אי אפשר להשתמש בקוד הזה עדיין: הבעלים שלו לא אימת את האימייל."
+  "inviteErrorInviterUnverified": "אי אפשר להשתמש בקוד הזה עדיין: הבעלים שלו לא אימת את האימייל.",
+  "onboardingStudentQuestion": "את/ה סטודנט/ית?",
+  "onboardingStudentYes": "כן",
+  "onboardingStudentNo": "לא",
+  "onboardingGetSchedule": "להורדת ROCIs Schedule למערכת שעות, מבחנים וציונים"
 }

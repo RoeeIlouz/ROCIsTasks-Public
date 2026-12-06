@@ -2522,4 +2522,17 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get inviteErrorInviterUnverified =>
       'אי אפשר להשתמש בקוד הזה עדיין: הבעלים שלו לא אימת את האימייל.';
+
+  @override
+  String get onboardingStudentQuestion => 'את/ה סטודנט/ית?';
+
+  @override
+  String get onboardingStudentYes => 'כן';
+
+  @override
+  String get onboardingStudentNo => 'לא';
+
+  @override
+  String get onboardingGetSchedule =>
+      'להורדת ROCIs Schedule למערכת שעות, מבחנים וציונים';
 }

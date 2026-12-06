@@ -839,5 +839,9 @@
   "inviteVerificationSent": "अपना इनबॉक्स देखें, लिंक पर टैप करें और वापस आएँ।",
   "inviteIVerified": "मैंने सत्यापित कर लिया",
   "inviteErrorUnverified": "पहले अपना ईमेल सत्यापित करें, फिर कोशिश करें।",
-  "inviteErrorInviterUnverified": "यह कोड अभी इस्तेमाल नहीं हो सकता: इसके मालिक ने अपना ईमेल सत्यापित नहीं किया है।"
+  "inviteErrorInviterUnverified": "यह कोड अभी इस्तेमाल नहीं हो सकता: इसके मालिक ने अपना ईमेल सत्यापित नहीं किया है।",
+  "onboardingStudentQuestion": "क्या आप छात्र हैं?",
+  "onboardingStudentYes": "हाँ",
+  "onboardingStudentNo": "नहीं",
+  "onboardingGetSchedule": "अपनी समय-सारणी, परीक्षाओं और ग्रेड के लिए ROCIs Schedule पाएँ"
 }

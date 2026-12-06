@@ -838,5 +838,9 @@
   "inviteVerificationSent": "Revisa tu bandeja de entrada, toca el enlace y vuelve.",
   "inviteIVerified": "Ya lo verifiqué",
   "inviteErrorUnverified": "Primero verifica tu correo y vuelve a intentarlo.",
-  "inviteErrorInviterUnverified": "Este código aún no se puede usar: su dueño no ha verificado su correo."
+  "inviteErrorInviterUnverified": "Este código aún no se puede usar: su dueño no ha verificado su correo.",
+  "onboardingStudentQuestion": "¿Eres estudiante?",
+  "onboardingStudentYes": "Sí",
+  "onboardingStudentNo": "No",
+  "onboardingGetSchedule": "Consigue ROCIs Schedule para tu horario, exámenes y notas"
 }

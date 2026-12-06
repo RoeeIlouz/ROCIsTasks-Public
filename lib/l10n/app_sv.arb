@@ -839,5 +839,9 @@
   "inviteVerificationSent": "Kolla din inkorg, tryck på länken och kom sedan tillbaka.",
   "inviteIVerified": "Jag har verifierat",
   "inviteErrorUnverified": "Verifiera din e-postadress först och försök sedan igen.",
-  "inviteErrorInviterUnverified": "Koden kan inte användas än: ägaren har inte verifierat sin e-post."
+  "inviteErrorInviterUnverified": "Koden kan inte användas än: ägaren har inte verifierat sin e-post.",
+  "onboardingStudentQuestion": "Studerar du?",
+  "onboardingStudentYes": "Ja",
+  "onboardingStudentNo": "Nej",
+  "onboardingGetSchedule": "Skaffa ROCIs Schedule för schema, tentor och betyg"
 }

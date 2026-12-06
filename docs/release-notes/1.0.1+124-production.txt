@@ -1,0 +1,72 @@
+<en-US>
+New in ROCIs Tasks 1.0.1:
+• Share a whole list by link. Friends add a copy in one tap.
+• Share a countdown image for any upcoming deadline.
+• Invite friends: when a friend joins with your code, you both get a month of Pro.
+• Using ROCIs Schedule? Today's class and assignments due appear above your tasks.
+• Lecture links now open the lecture in ROCIs Schedule, and tasks sent from a course land in its list without duplicates.
+</en-US>
+<iw-IL>
+חדש ב-ROCIs Tasks 1.0.1:
+• שיתוף רשימה שלמה בקישור. חברים מוסיפים עותק בהקשה אחת.
+• שיתוף תמונת ספירה לאחור לכל דדליין קרוב.
+• הזמנת חברים: כשחבר מצטרף עם הקוד שלך, שניכם מקבלים חודש Pro.
+• משתמשים ב-ROCIs Schedule? השיעור של היום והמטלות להגשה מופיעים מעל המשימות.
+• קישורי הרצאות נפתחים עכשיו ב-ROCIs Schedule, ומשימות שנשלחות מקורס נכנסות לרשימה שלו בלי כפילויות.
+</iw-IL>
+<ar>
+الجديد في ROCIs Tasks 1.0.1:
+• شارك قائمة كاملة برابط، ويضيف أصدقاؤك نسخة منها بنقرة واحدة.
+• شارك صورة عدّ تنازلي لأي موعد نهائي قادم.
+• ادعُ أصدقاءك: عندما ينضم صديق برمزك، يحصل كلاكما على شهر من Pro.
+• تستخدم ROCIs Schedule؟ تظهر حصة اليوم والواجبات المستحقة فوق مهامك.
+• روابط المحاضرات تفتح الآن المحاضرة في ROCIs Schedule، والمهام المرسلة من مقرر تصل إلى قائمته دون تكرار.
+</ar>
+<de-DE>
+Neu in ROCIs Tasks 1.0.1:
+• Ganze Listen per Link teilen. Freunde fügen mit einem Tippen eine Kopie hinzu.
+• Ein Countdown-Bild für jede anstehende Frist teilen.
+• Freunde einladen: Tritt jemand mit deinem Code bei, bekommt ihr beide einen Monat Pro.
+• Du nutzt ROCIs Schedule? Die heutige Stunde und fällige Aufgaben stehen über deinen Aufgaben.
+• Vorlesungslinks öffnen die Vorlesung in ROCIs Schedule, und Aufgaben aus einem Kurs landen ohne Duplikate in seiner Liste.
+</de-DE>
+<es-ES>
+Novedades de ROCIs Tasks 1.0.1:
+• Comparte una lista completa con un enlace. Tus amigos añaden una copia con un toque.
+• Comparte una imagen de cuenta atrás para cualquier fecha límite próxima.
+• Invita a amigos: cuando alguien se une con tu código, ambos recibís un mes de Pro.
+• ¿Usas ROCIs Schedule? La clase de hoy y las tareas pendientes aparecen sobre tu lista.
+• Los enlaces de clases abren la clase en ROCIs Schedule y las tareas de un curso llegan a su lista sin duplicados.
+</es-ES>
+<es-419>
+Novedades de ROCIs Tasks 1.0.1:
+• Comparte una lista completa con un enlace. Tus amigos agregan una copia con un toque.
+• Comparte una imagen de cuenta regresiva para cualquier fecha límite próxima.
+• Invita a amigos: cuando alguien se une con tu código, ambos reciben un mes de Pro.
+• ¿Usas ROCIs Schedule? La clase de hoy y las tareas pendientes aparecen sobre tu lista.
+• Los enlaces de clases abren la clase en ROCIs Schedule y las tareas de un curso llegan a su lista sin duplicados.
+</es-419>
+<fr-FR>
+Nouveautés de ROCIs Tasks 1.0.1 :
+• Partage une liste entière par lien, tes amis l'ajoutent d'un geste.
+• Partage un compte à rebours en image pour une échéance proche.
+• Invite tes amis : quand un ami s'inscrit avec ton code, vous gagnez tous les deux un mois de Pro.
+• Avec ROCIs Schedule, le cours du jour et les devoirs à rendre s'affichent au-dessus de tes tâches.
+• Les liens de cours s'ouvrent dans ROCIs Schedule, et les tâches envoyées depuis un cours arrivent dans sa liste sans doublons.
+</fr-FR>
+<hi-IN>
+ROCIs Tasks 1.0.1 में नया:
+• पूरी सूची लिंक से साझा करें। दोस्त एक टैप में उसकी कॉपी जोड़ लेते हैं।
+• किसी भी आने वाली डेडलाइन की काउंटडाउन इमेज साझा करें।
+• दोस्तों को आमंत्रित करें: जब कोई दोस्त आपके कोड से जुड़ता है, तो आप दोनों को एक महीने का Pro मिलता है।
+• ROCIs Schedule इस्तेमाल करते हैं? आज की क्लास और देय असाइनमेंट आपके कार्यों के ऊपर दिखते हैं।
+• लेक्चर लिंक अब ROCIs Schedule में लेक्चर खोलते हैं, और कोर्स से भेजे गए कार्य बिना दोहराव के उसकी सूची में आते हैं।
+</hi-IN>
+<sv-SE>
+Nytt i ROCIs Tasks 1.0.1:
+• Dela en hel lista med en länk. Vänner lägger till en kopia med ett tryck.
+• Dela en nedräkningsbild för en kommande deadline.
+• Bjud in vänner: när en vän går med med din kod får ni båda en månad Pro.
+• Använder du ROCIs Schedule? Dagens lektion och uppgifter som ska lämnas in visas ovanför dina uppgifter.
+• Föreläsningslänkar öppnar föreläsningen i ROCIs Schedule, och uppgifter från en kurs hamnar i dess lista utan dubbletter.
+</sv-SE>

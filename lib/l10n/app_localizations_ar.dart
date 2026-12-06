@@ -2525,4 +2525,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get inviteErrorInviterUnverified =>
       'لا يمكن استخدام هذا الرمز بعد: لم يوثّق صاحبه بريده الإلكتروني.';
+
+  @override
+  String get onboardingStudentQuestion => 'هل أنت طالب؟';
+
+  @override
+  String get onboardingStudentYes => 'نعم';
+
+  @override
+  String get onboardingStudentNo => 'لا';
+
+  @override
+  String get onboardingGetSchedule =>
+      'احصل على ROCIs Schedule لجدولك الدراسي واختباراتك ودرجاتك';
 }

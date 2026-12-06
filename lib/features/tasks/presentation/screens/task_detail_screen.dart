@@ -195,6 +195,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       today: l10n.countdownToday,
                       madeWith: l10n.countdownMadeWith,
                       share: l10n.countdownShare,
+                      link: 'rocisapps.com/tasks',
                     ),
                   ),
                 ),
