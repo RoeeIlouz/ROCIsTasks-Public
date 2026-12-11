@@ -4,11 +4,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:rocis_tasks/core/models/schedule_assignment.dart';
 import 'package:rocis_tasks/core/utils/app_date_formats.dart';
+import 'package:rocis_tasks/core/utils/drawer_state_store.dart';
 import 'package:rocis_tasks/core/utils/bidi_utils.dart';
 import 'package:rocis_tasks/features/calendar/presentation/providers/schedule_assignments_provider.dart';
 import 'package:rocis_tasks/features/calendar/presentation/screens/schedule_assignments_screen.dart';
 import 'package:rocis_tasks/features/tasks/domain/models/task.dart';
 import 'package:rocis_tasks/features/tasks/presentation/providers/task_provider.dart';
+import 'package:rocis_tasks/features/tasks/utils/schedule_assignments_view.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
 import 'package:rocis_tasks/shared/ui/ui_kit.dart';
 
@@ -36,10 +38,18 @@ Future<void> setScheduleAssignmentDone(
 }
 
 /// The unfinished ROCIs Schedule assignments, as their own collapsible
-/// section above the task list, each drawn as a task card. They have no swipe or delete: an assignment only leaves this
-/// list once it is marked done.
+/// section of the task list, each drawn as a task card. They have no swipe
+/// or delete: an assignment only leaves this list once it is marked done.
+///
+/// It follows the task list's date filter and search, and is hidden when the
+/// user turns it off in Sort & Filter. With [embedded] it is drawn as an item
+/// of the task list itself (below the active tasks), so it grows with its
+/// content instead of scrolling inside a capped box. Whether it was left open
+/// is remembered across launches.
 class ScheduleAssignmentsSection extends StatefulWidget {
-  const ScheduleAssignmentsSection({super.key});
+  const ScheduleAssignmentsSection({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<ScheduleAssignmentsSection> createState() =>
@@ -49,58 +59,126 @@ class ScheduleAssignmentsSection extends StatefulWidget {
 class _ScheduleAssignmentsSectionState
     extends State<ScheduleAssignmentsSection> {
   bool _expanded = true;
+  bool _restored = false;
+
+  @override
+  void initState() {
+    super.initState();
+    DrawerStateStore.load(DrawerStateStore.assignments).then((saved) {
+      if (!mounted) return;
+      setState(() {
+        _expanded = saved ?? _expanded;
+        _restored = true;
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final filters = context
+        .select<
+          TaskProvider,
+          ({bool visible, DateTimeFilterOption date, String search})
+        >(
+          (p) => (
+            visible: p.showScheduleAssignments,
+            date: p.currentDateFilter,
+            search: p.searchQuery,
+          ),
+        );
     final provider = context.watch<ScheduleAssignmentsProvider>();
-    final pending = provider.pending;
-    if (pending.isEmpty) return const SizedBox.shrink();
+    if (!filters.visible) return const SizedBox.shrink();
+    final now = DateTime.now();
+    final shown = visibleScheduleAssignments(
+      provider.pending,
+      dateFilter: filters.date,
+      searchQuery: filters.search,
+      now: now,
+    );
+    if (shown.isEmpty) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    // Soonest due first, like tasks sorted by date.
-    final sorted = [...pending]
-      ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.4;
+    final overdue = shown.where((a) => a.isOverdue(now)).length;
+    final tiles = Column(
+      children: [
+        for (final a in shown)
+          ScheduleAssignmentTaskTile(
+            key: ValueKey('assignment-${a.id}'),
+            assignment: a,
+          ),
+      ],
+    );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      padding: widget.embedded
+          ? const EdgeInsets.only(top: 8)
+          : const EdgeInsets.fromLTRB(8, 8, 8, 0),
       child: GlassContainer(
         borderRadius: BorderRadius.circular(16),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
         child: Theme(
           data: theme.copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
+            // Rebuilt once the saved open/closed state has loaded.
+            key: ValueKey('assignments-drawer-$_restored'),
             initiallyExpanded: _expanded,
-            onExpansionChanged: (v) => setState(() => _expanded = v),
+            onExpansionChanged: (v) {
+              HapticFeedback.lightImpact();
+              setState(() => _expanded = v);
+              DrawerStateStore.save(DrawerStateStore.assignments, v);
+            },
             leading: Icon(
               Icons.assignment_outlined,
               color: theme.colorScheme.primary,
               size: 20,
             ),
-            title: Text(
-              l10n.scheduleAssignmentsSection('${pending.length}'),
-              style: GoogleFonts.outfit(
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxHeight),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      for (final a in sorted)
-                        ScheduleAssignmentTaskTile(
-                          key: ValueKey('assignment-${a.id}'),
-                          assignment: a,
-                        ),
-                    ],
+            title: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    l10n.scheduleAssignmentsSection('${shown.length}'),
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
                 ),
-              ),
+                if (overdue > 0) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.error.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      l10n.scheduleAssignmentsOverdueCount(overdue),
+                      style: GoogleFonts.outfit(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            children: [
+              if (widget.embedded)
+                tiles
+              else
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+                  ),
+                  child: SingleChildScrollView(child: tiles),
+                ),
             ],
           ),
         ),
@@ -124,9 +202,9 @@ class ScheduleAssignmentTaskTile extends StatelessWidget {
     Colors.redAccent,
   ];
 
-  void _open(BuildContext context) => Navigator.of(context).push(
-    MaterialPageRoute(builder: (_) => const ScheduleAssignmentsScreen()),
-  );
+  void _open(BuildContext context) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => const ScheduleAssignmentsScreen()));
 
   Widget _chip({
     required IconData icon,
@@ -178,8 +256,8 @@ class ScheduleAssignmentTaskTile extends StatelessWidget {
           use24h: themeService.use24HourFormat,
         ).format(a.dueDate),
     ].join(' ');
-    final priority =
-        TaskPriority.values[a.priority.clamp(0, TaskPriority.values.length - 1)];
+    final priority = TaskPriority
+        .values[a.priority.clamp(0, TaskPriority.values.length - 1)];
     final priorityColor = _priorityColors[priority.index];
     final feedback = themeService.taskCompletionFeedback;
 

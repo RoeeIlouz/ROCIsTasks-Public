@@ -627,7 +627,13 @@ class _HomeScreenState extends State<HomeScreen> {
               actions: [
                 if (_currentIndex == 0) ...[
                   IconButton(
-                    icon: const Icon(Icons.filter_alt_outlined),
+                    // A dot says some setting is off its default, so tasks
+                    // or assignments may be hidden.
+                    icon: Badge(
+                      smallSize: 8,
+                      isLabelVisible: hasActiveTaskFilters(taskProvider),
+                      child: const Icon(Icons.filter_alt_outlined),
+                    ),
                     tooltip: l10n.sortAndFilter,
                     onPressed: () {
                       showModalBottomSheet(

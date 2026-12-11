@@ -97,6 +97,14 @@ void main() {
       () => mockTaskProvider.getCategoryById(any(that: isNot('cat-1'))),
     ).thenReturn(null);
     when(() => mockTaskProvider.isLoading).thenReturn(false);
+    when(() => mockTaskProvider.showScheduleAssignments).thenReturn(true);
+    when(
+      () => mockTaskProvider.scheduleAssignmentsPlacement,
+    ).thenReturn(ScheduleAssignmentsPlacement.top);
+    when(() => mockTaskProvider.searchQuery).thenReturn('');
+    when(
+      () => mockTaskProvider.currentDateFilter,
+    ).thenReturn(DateTimeFilterOption.all);
     when(() => mockTaskProvider.errorMessage).thenReturn(null);
     when(
       () => mockTaskProvider.toggleTaskCompletion(any()),

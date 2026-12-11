@@ -616,6 +616,40 @@
   "taskCompletionFeedback": "Task Completion Feedback",
   "taskCompletionFeedbackSubtitle": "Haptic pulse when ticking off a task",
   "showUpcomingRecurring": "Show upcoming recurring tasks",
+  "showScheduleAssignments": "Show ROCIs Schedule assignments",
+  "@showScheduleAssignments": {
+    "description": "Sort & Filter switch that shows or hides the ROCIs Schedule assignments drawer on My Tasks"
+  },
+  "scheduleAssignmentsAbove": "Above",
+  "@scheduleAssignmentsAbove": {
+    "description": "Sort & Filter choice (short, one of three segments): assignments drawer above the task list"
+  },
+  "scheduleAssignmentsBelow": "Below",
+  "@scheduleAssignmentsBelow": {
+    "description": "Sort & Filter choice (short, one of three segments): assignments drawer below the active tasks"
+  },
+  "scheduleAssignmentsMixed": "Mixed in",
+  "@scheduleAssignmentsMixed": {
+    "description": "Sort & Filter choice: show assignments one by one among the tasks, in the list's sort order"
+  },
+  "scheduleAssignmentsOverdueCount": "{count} overdue",
+  "@scheduleAssignmentsOverdueCount": {
+    "description": "Red badge on the assignments drawer header",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templateTaskCreated": "{title} created!",
+  "@templateTaskCreated": {
+    "description": "Snackbar after creating a task from a starter template",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "cookiePreferences": "Cookie Preferences",
   "cookiePreferencesSubtitle": "Reset cookie & storage consent",
   "scheduleSynergyTitle": "ROCIs Schedule",

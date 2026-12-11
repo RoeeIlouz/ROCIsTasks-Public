@@ -3073,6 +3073,42 @@ abstract class AppLocalizations {
   /// **'Show upcoming recurring tasks'**
   String get showUpcomingRecurring;
 
+  /// Sort & Filter switch that shows or hides the ROCIs Schedule assignments drawer on My Tasks
+  ///
+  /// In en, this message translates to:
+  /// **'Show ROCIs Schedule assignments'**
+  String get showScheduleAssignments;
+
+  /// Sort & Filter choice (short, one of three segments): assignments drawer above the task list
+  ///
+  /// In en, this message translates to:
+  /// **'Above'**
+  String get scheduleAssignmentsAbove;
+
+  /// Sort & Filter choice (short, one of three segments): assignments drawer below the active tasks
+  ///
+  /// In en, this message translates to:
+  /// **'Below'**
+  String get scheduleAssignmentsBelow;
+
+  /// Sort & Filter choice: show assignments one by one among the tasks, in the list's sort order
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed in'**
+  String get scheduleAssignmentsMixed;
+
+  /// Red badge on the assignments drawer header
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String scheduleAssignmentsOverdueCount(int count);
+
+  /// Snackbar after creating a task from a starter template
+  ///
+  /// In en, this message translates to:
+  /// **'{title} created!'**
+  String templateTaskCreated(String title);
+
   /// No description provided for @cookiePreferences.
   ///
   /// In en, this message translates to:

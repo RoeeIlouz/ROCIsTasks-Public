@@ -8,6 +8,7 @@ import 'package:rocis_tasks/core/utils/app_date_formats.dart';
 import 'package:rocis_tasks/core/utils/bidi_utils.dart';
 import 'package:rocis_tasks/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:rocis_tasks/features/calendar/presentation/providers/schedule_assignments_provider.dart';
+import 'package:rocis_tasks/features/calendar/presentation/screens/schedule_assignments_screen.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
 import 'package:rocis_tasks/shared/ui/theme/theme_service.dart';
 import 'package:rocis_tasks/shared/ui/widgets/glass_container.dart';
@@ -15,8 +16,13 @@ import 'package:rocis_tasks/shared/ui/widgets/glass_container.dart';
 /// Today's class and what is due, from ROCIs Schedule.
 @immutable
 class TodayPlan {
-  const TodayPlan({this.lecture, this.lectureStart, this.lectureEnd,
-      this.isNow = false, this.dueToday = 0});
+  const TodayPlan({
+    this.lecture,
+    this.lectureStart,
+    this.lectureEnd,
+    this.isNow = false,
+    this.dueToday = 0,
+  });
 
   /// The class going on now, else the next one today.
   final SyncedScheduleEvent? lecture;
@@ -100,8 +106,7 @@ class TodayScheduleStrip extends StatelessWidget {
 
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final use24h =
-        context.watch<ThemeService?>()?.use24HourFormat ?? false;
+    final use24h = context.watch<ThemeService?>()?.use24HourFormat ?? false;
     final time = AppDateFormats.time(context, use24h: use24h);
     final lecture = plan.lecture;
     final color = lecture?.color ?? theme.colorScheme.primary;
@@ -117,6 +122,13 @@ class TodayScheduleStrip extends StatelessWidget {
           : l10n.todayClassNext(title, time.format(plan.lectureStart!));
     }
 
+    void openAssignments() {
+      HapticFeedback.lightImpact();
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const ScheduleAssignmentsScreen()),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
       child: GlassContainer(
@@ -125,8 +137,9 @@ class TodayScheduleStrip extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
+          // Without a class to open, the strip leads to what is due.
           onTap: lecture == null
-              ? null
+              ? (plan.dueToday > 0 ? openAssignments : null)
               : () {
                   HapticFeedback.lightImpact();
                   ScheduleBridgeService.openScheduleEvent(
@@ -180,20 +193,26 @@ class TodayScheduleStrip extends StatelessWidget {
                 ),
                 if (plan.dueToday > 0) ...[
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.error.withValues(alpha: 0.12),
+                  // Its own tap target, so it opens the assignments even
+                  // when the rest of the strip opens the class.
+                  Material(
+                    color: theme.colorScheme.error.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                    child: InkWell(
                       borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      l10n.todayAssignmentsDue(plan.dueToday),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.error,
-                        fontWeight: FontWeight.w600,
+                      onTap: openAssignments,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          l10n.todayAssignmentsDue(plan.dueToday),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.error,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),

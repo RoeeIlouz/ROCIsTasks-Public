@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'package:rocis_tasks/features/tasks/utils/schedule_assignments_view.dart'
+    show ScheduleAssignmentsPlacement;
+export 'package:rocis_tasks/features/tasks/utils/schedule_assignments_view.dart'
+    show ScheduleAssignmentsPlacement;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:flutter/material.dart';
@@ -192,6 +196,15 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
         prefs.getStringList('category_filters') ?? [];
     _filterService.showCompleted = prefs.getBool('show_completed') ?? true;
     _showUpcomingRecurring = prefs.getBool('show_upcoming_recurring') ?? true;
+    _showScheduleAssignments =
+        prefs.getBool('show_schedule_assignments') ?? true;
+    final placementIndex = prefs.getInt('schedule_assignments_placement');
+    _scheduleAssignmentsPlacement =
+        placementIndex != null &&
+            placementIndex >= 0 &&
+            placementIndex < ScheduleAssignmentsPlacement.values.length
+        ? ScheduleAssignmentsPlacement.values[placementIndex]
+        : ScheduleAssignmentsPlacement.top;
     _advancedRemindersEnabled =
         prefs.getBool('advanced_reminders_enabled') ?? false;
     _nagRemindersEnabled = prefs.getBool('nag_reminders_enabled') ?? false;
@@ -532,6 +545,19 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Whether My Tasks shows the "Upcoming Recurring" drawer.
   bool get showUpcomingRecurring => _showUpcomingRecurring;
+
+  bool _showScheduleAssignments = true;
+
+  /// Whether My Tasks shows the ROCIs Schedule assignments drawer.
+  bool get showScheduleAssignments => _showScheduleAssignments;
+
+  ScheduleAssignmentsPlacement _scheduleAssignmentsPlacement =
+      ScheduleAssignmentsPlacement.top;
+
+  /// Where My Tasks shows the assignments: in a drawer above or below the
+  /// active tasks, or mixed in among them.
+  ScheduleAssignmentsPlacement get scheduleAssignmentsPlacement =>
+      _scheduleAssignmentsPlacement;
   bool get advancedRemindersEnabled =>
       _subscriptionService.isPremium && _advancedRemindersEnabled;
   bool get nagRemindersEnabled =>
@@ -666,6 +692,8 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
     _filterService.clearCategoryFilters();
     _filterService.showCompleted = true;
     _showUpcomingRecurring = true;
+    _showScheduleAssignments = true;
+    _scheduleAssignmentsPlacement = ScheduleAssignmentsPlacement.top;
     _refreshPagination();
     notifyListeners();
     _saveCategoryFilters();
@@ -675,6 +703,11 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
           prefs.setInt('date_filter', DateTimeFilterOption.all.index);
           prefs.setBool('show_completed', true);
           prefs.setBool('show_upcoming_recurring', true);
+          prefs.setBool('show_schedule_assignments', true);
+          prefs.setInt(
+            'schedule_assignments_placement',
+            ScheduleAssignmentsPlacement.top.index,
+          );
         })
         .catchError((e, s) {
           _errorHandlingService.logError(e, s, reason: 'Resetting filters');
@@ -704,6 +737,39 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
     _filterService.setSearchQuery(query);
     _refreshPagination();
     notifyListeners();
+  }
+
+  void toggleShowScheduleAssignments(bool value) {
+    _showScheduleAssignments = value;
+    notifyListeners();
+    _saveBoolPref('show_schedule_assignments', value);
+  }
+
+  void setScheduleAssignmentsPlacement(ScheduleAssignmentsPlacement value) {
+    _scheduleAssignmentsPlacement = value;
+    notifyListeners();
+    SharedPreferences.getInstance()
+        .then(
+          (prefs) =>
+              prefs.setInt('schedule_assignments_placement', value.index),
+        )
+        .catchError((e, s) {
+          _errorHandlingService.logError(
+            e,
+            s,
+            reason: 'Saving assignments placement',
+          );
+          return false;
+        });
+  }
+
+  void _saveBoolPref(String key, bool value) {
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.setBool(key, value))
+        .catchError((e, s) {
+          _errorHandlingService.logError(e, s, reason: 'Saving $key');
+          return false;
+        });
   }
 
   void toggleShowUpcomingRecurring(bool value) {
