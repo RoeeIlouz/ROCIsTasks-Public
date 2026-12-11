@@ -1597,6 +1597,28 @@ class AppLocalizationsSv extends AppLocalizations {
   String get showUpcomingRecurring => 'Visa kommande återkommande uppgifter';
 
   @override
+  String get showScheduleAssignments => 'Visa uppgifter från ROCIs Schedule';
+
+  @override
+  String get scheduleAssignmentsAbove => 'Ovanför';
+
+  @override
+  String get scheduleAssignmentsBelow => 'Nedanför';
+
+  @override
+  String get scheduleAssignmentsMixed => 'Blandat';
+
+  @override
+  String scheduleAssignmentsOverdueCount(int count) {
+    return '$count försenade';
+  }
+
+  @override
+  String templateTaskCreated(String title) {
+    return '$title skapad!';
+  }
+
+  @override
   String get cookiePreferences => 'Cookie-inställningar';
 
   @override

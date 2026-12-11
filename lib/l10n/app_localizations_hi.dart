@@ -1591,6 +1591,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get showUpcomingRecurring => 'आगामी दोहराए जाने वाले कार्य दिखाएं';
 
   @override
+  String get showScheduleAssignments => 'ROCIs Schedule असाइनमेंट दिखाएं';
+
+  @override
+  String get scheduleAssignmentsAbove => 'ऊपर';
+
+  @override
+  String get scheduleAssignmentsBelow => 'नीचे';
+
+  @override
+  String get scheduleAssignmentsMixed => 'मिश्रित';
+
+  @override
+  String scheduleAssignmentsOverdueCount(int count) {
+    return '$count अतिदेय';
+  }
+
+  @override
+  String templateTaskCreated(String title) {
+    return '$title बनाया गया!';
+  }
+
+  @override
   String get cookiePreferences => 'कुकी प्राथमिकताएं';
 
   @override

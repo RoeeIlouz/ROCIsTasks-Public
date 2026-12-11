@@ -6,6 +6,17 @@ import 'package:rocis_tasks/features/tasks/presentation/providers/task_provider.
 import 'package:rocis_tasks/l10n/app_localizations.dart';
 import 'package:rocis_tasks/shared/ui/widgets/glass_container.dart';
 
+/// Whether any Sort & Filter setting differs from its default, which is
+/// when the sheet offers Reset All and the toolbar button shows a dot.
+bool hasActiveTaskFilters(TaskProvider provider) =>
+    provider.selectedCategoryIds.isNotEmpty ||
+    provider.currentDateFilter != DateTimeFilterOption.all ||
+    provider.currentSortOption != TaskSortOption.dueDate ||
+    !provider.showCompleted ||
+    !provider.showUpcomingRecurring ||
+    !provider.showScheduleAssignments ||
+    provider.scheduleAssignmentsPlacement != ScheduleAssignmentsPlacement.top;
+
 class TaskSortFilterSheet extends StatelessWidget {
   const TaskSortFilterSheet({super.key});
 
@@ -17,12 +28,7 @@ class TaskSortFilterSheet extends StatelessWidget {
         final l10n = AppLocalizations.of(context)!;
         final theme = Theme.of(context);
 
-        final hasActiveFilters =
-            provider.selectedCategoryIds.isNotEmpty ||
-            provider.currentDateFilter != DateTimeFilterOption.all ||
-            provider.currentSortOption != TaskSortOption.dueDate ||
-            !provider.showCompleted ||
-            !provider.showUpcomingRecurring;
+        final hasActiveFilters = hasActiveTaskFilters(provider);
 
         return DraggableScrollableSheet(
           initialChildSize: 0.65,
@@ -272,6 +278,71 @@ class TaskSortFilterSheet extends StatelessWidget {
                       secondary: const Icon(Icons.update_rounded),
                     ),
                   ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        l10n.showScheduleAssignments,
+                        style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                      ),
+                      value: provider.showScheduleAssignments,
+                      onChanged: (value) {
+                        HapticFeedback.lightImpact();
+                        provider.toggleShowScheduleAssignments(value);
+                      },
+                      secondary: const Icon(Icons.assignment_outlined),
+                    ),
+                  ),
+                  if (provider.showScheduleAssignments)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 40,
+                        top: 4,
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ScheduleAssignmentsPlacement>(
+                          showSelectedIcon: false,
+                          segments: [
+                            for (final (value, icon, label) in [
+                              (
+                                ScheduleAssignmentsPlacement.top,
+                                Icons.vertical_align_top_rounded,
+                                l10n.scheduleAssignmentsAbove,
+                              ),
+                              (
+                                ScheduleAssignmentsPlacement.bottom,
+                                Icons.vertical_align_bottom_rounded,
+                                l10n.scheduleAssignmentsBelow,
+                              ),
+                              (
+                                ScheduleAssignmentsPlacement.mixed,
+                                Icons.merge_type_rounded,
+                                l10n.scheduleAssignmentsMixed,
+                              ),
+                            ])
+                              ButtonSegment(
+                                value: value,
+                                icon: Icon(icon, size: 18),
+                                label: Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.outfit(fontSize: 13),
+                                ),
+                              ),
+                          ],
+                          selected: {provider.scheduleAssignmentsPlacement},
+                          onSelectionChanged: (selection) {
+                            HapticFeedback.lightImpact();
+                            provider.setScheduleAssignmentsPlacement(
+                              selection.first,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
 
                   const SizedBox(height: 20),
                   SizedBox(

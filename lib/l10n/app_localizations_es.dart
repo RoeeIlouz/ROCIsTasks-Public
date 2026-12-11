@@ -1607,6 +1607,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showUpcomingRecurring => 'Mostrar tareas recurrentes próximas';
 
   @override
+  String get showScheduleAssignments => 'Mostrar tareas de ROCIs Schedule';
+
+  @override
+  String get scheduleAssignmentsAbove => 'Arriba';
+
+  @override
+  String get scheduleAssignmentsBelow => 'Abajo';
+
+  @override
+  String get scheduleAssignmentsMixed => 'Mezcladas';
+
+  @override
+  String scheduleAssignmentsOverdueCount(int count) {
+    return '$count vencidas';
+  }
+
+  @override
+  String templateTaskCreated(String title) {
+    return '¡$title creada!';
+  }
+
+  @override
   String get cookiePreferences => 'Preferencias de cookies';
 
   @override

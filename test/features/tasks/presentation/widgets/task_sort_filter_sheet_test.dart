@@ -45,6 +45,11 @@ void main() {
     when(() => mockTaskProvider.selectedCategoryIds).thenReturn([]);
     when(() => mockTaskProvider.showCompleted).thenReturn(true);
     when(() => mockTaskProvider.showUpcomingRecurring).thenReturn(true);
+    when(() => mockTaskProvider.showScheduleAssignments).thenReturn(true);
+    when(
+      () => mockTaskProvider.scheduleAssignmentsPlacement,
+    ).thenReturn(ScheduleAssignmentsPlacement.top);
+    when(() => mockTaskProvider.searchQuery).thenReturn('');
     when(() => mockThemeService.useGlassmorphism).thenReturn(false);
     when(() => mockThemeService.glassPreviewActive).thenReturn(false);
     when(() => mockThemeService.glassActive(any())).thenReturn(false);
@@ -129,4 +134,53 @@ void main() {
       verify(() => mockTaskProvider.resetAllFilters()).called(1);
     },
   );
+
+  testWidgets('assignments switch and position call the provider', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pumpAndSettle();
+
+    Future<void> tapText(String text) async {
+      final finder = find.text(text);
+      await tester.scrollUntilVisible(
+        finder,
+        80,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tapText('Below');
+    verify(
+      () => mockTaskProvider.setScheduleAssignmentsPlacement(
+        ScheduleAssignmentsPlacement.bottom,
+      ),
+    ).called(1);
+
+    await tapText('Mixed in');
+    verify(
+      () => mockTaskProvider.setScheduleAssignmentsPlacement(
+        ScheduleAssignmentsPlacement.mixed,
+      ),
+    ).called(1);
+
+    await tapText('Show ROCIs Schedule assignments');
+    verify(
+      () => mockTaskProvider.toggleShowScheduleAssignments(false),
+    ).called(1);
+  });
+
+  testWidgets('position choice is hidden while assignments are off', (
+    tester,
+  ) async {
+    when(() => mockTaskProvider.showScheduleAssignments).thenReturn(false);
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Below'), findsNothing);
+    expect(find.text('Reset All'), findsOneWidget);
+  });
 }

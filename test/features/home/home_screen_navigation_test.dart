@@ -57,6 +57,16 @@ void main() {
     when(() => mockTaskProvider.categories).thenReturn([]);
     when(() => mockTaskProvider.isLoading).thenReturn(false);
     when(() => mockTaskProvider.showUpcomingRecurring).thenReturn(true);
+    when(() => mockTaskProvider.showScheduleAssignments).thenReturn(true);
+    when(() => mockTaskProvider.scheduleAssignmentsPlacement)
+        .thenReturn(ScheduleAssignmentsPlacement.top);
+    when(() => mockTaskProvider.searchQuery).thenReturn('');
+    when(() => mockTaskProvider.showCompleted).thenReturn(true);
+    when(() => mockTaskProvider.selectedCategoryIds).thenReturn(<String>[]);
+    when(() => mockTaskProvider.currentSortOption)
+        .thenReturn(TaskSortOption.dueDate);
+    when(() => mockTaskProvider.currentDateFilter)
+        .thenReturn(DateTimeFilterOption.all);
     when(() => mockTaskProvider.errorMessage).thenReturn(null);
     when(() => mockTaskProvider.selectedCount).thenReturn(0);
     when(() => mockTaskProvider.isSelectionMode).thenReturn(false);

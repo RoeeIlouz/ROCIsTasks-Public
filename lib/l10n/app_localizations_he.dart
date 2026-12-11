@@ -1575,6 +1575,28 @@ class AppLocalizationsHe extends AppLocalizations {
   String get showUpcomingRecurring => 'הצג משימות חוזרות קרובות';
 
   @override
+  String get showScheduleAssignments => 'הצג מטלות מ-ROCIs Schedule';
+
+  @override
+  String get scheduleAssignmentsAbove => 'למעלה';
+
+  @override
+  String get scheduleAssignmentsBelow => 'למטה';
+
+  @override
+  String get scheduleAssignmentsMixed => 'משולב';
+
+  @override
+  String scheduleAssignmentsOverdueCount(int count) {
+    return '$count באיחור';
+  }
+
+  @override
+  String templateTaskCreated(String title) {
+    return '$title נוצרה!';
+  }
+
+  @override
   String get cookiePreferences => 'העדפות עוגיות';
 
   @override

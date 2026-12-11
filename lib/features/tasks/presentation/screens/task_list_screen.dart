@@ -3,6 +3,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:rocis_tasks/core/services/auth_service.dart';
+import 'package:rocis_tasks/core/models/schedule_assignment.dart';
+import 'package:rocis_tasks/core/utils/drawer_state_store.dart';
+import 'package:rocis_tasks/features/calendar/presentation/providers/schedule_assignments_provider.dart';
+import 'package:rocis_tasks/features/tasks/utils/schedule_assignments_view.dart';
 import 'package:rocis_tasks/features/tasks/presentation/providers/task_provider.dart';
 import 'package:rocis_tasks/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:rocis_tasks/features/tasks/presentation/widgets/task_tile.dart';
@@ -30,18 +34,34 @@ class TaskListView extends StatefulWidget {
 class _TaskListViewState extends State<TaskListView> {
   bool _isCompletedExpanded = false;
   bool _isUpcomingExpanded = false;
+  bool _drawersRestored = false;
   bool _hasInitiallyAnimated = false;
   bool _dismissedGoogleTasksWarning = false;
 
   @override
   void initState() {
     super.initState();
+    _restoreDrawers();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
           _hasInitiallyAnimated = true;
         });
       }
+    });
+  }
+
+  /// Opens the Upcoming and Completed drawers the way they were left.
+  Future<void> _restoreDrawers() async {
+    final upcoming = await DrawerStateStore.load(
+      DrawerStateStore.upcomingRecurring,
+    );
+    final completed = await DrawerStateStore.load(DrawerStateStore.completed);
+    if (!mounted) return;
+    setState(() {
+      _isUpcomingExpanded = upcoming ?? _isUpcomingExpanded;
+      _isCompletedExpanded = completed ?? _isCompletedExpanded;
+      _drawersRestored = true;
     });
   }
 
@@ -69,7 +89,9 @@ class _TaskListViewState extends State<TaskListView> {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('$title created!'),
+          content: Text(
+            AppLocalizations.of(context)!.templateTaskCreated(title),
+          ),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
         ),
@@ -384,6 +406,37 @@ class _TaskListViewState extends State<TaskListView> {
     final showUpcomingSetting = context.select<TaskProvider, bool>(
       (p) => p.showUpcomingRecurring,
     );
+    final assignmentPrefs = context
+        .select<
+          TaskProvider,
+          ({
+            bool visible,
+            ScheduleAssignmentsPlacement placement,
+            DateTimeFilterOption date,
+            String search,
+            TaskSortOption sort,
+          })
+        >(
+          (p) => (
+            visible: p.showScheduleAssignments,
+            placement: p.scheduleAssignmentsPlacement,
+            date: p.currentDateFilter,
+            search: p.searchQuery,
+            sort: p.currentSortOption,
+          ),
+        );
+    // Only needed to mix assignments in among the tasks; the drawer watches
+    // the provider itself.
+    final mixedAssignments =
+        assignmentPrefs.visible &&
+            assignmentPrefs.placement == ScheduleAssignmentsPlacement.mixed
+        ? visibleScheduleAssignments(
+            context.watch<ScheduleAssignmentsProvider?>()?.pending ?? const [],
+            dateFilter: assignmentPrefs.date,
+            searchQuery: assignmentPrefs.search,
+            now: DateTime.now(),
+          )
+        : const <ScheduleAssignment>[];
 
     return Selector<TaskProvider, ({List tasks, bool isLoading})>(
       selector: (_, provider) =>
@@ -409,6 +462,10 @@ class _TaskListViewState extends State<TaskListView> {
         }
 
         Widget mainContent;
+        // Assignments go below or among the active tasks only when there is
+        // a task list to sit in; otherwise their drawer stays above.
+        var drawerOnTop = true;
+        var drawerInList = false;
 
         if (isLoading) {
           mainContent = const Expanded(child: TaskListSkeleton());
@@ -585,18 +642,33 @@ class _TaskListViewState extends State<TaskListView> {
               .where((t) => t.isCompleted as bool)
               .toList();
           final upcomingRecurringTasks = taskProvider.upcomingRecurringTasks;
+          final placement = assignmentPrefs.placement;
+          drawerOnTop = placement == ScheduleAssignmentsPlacement.top;
+          drawerInList = placement == ScheduleAssignmentsPlacement.bottom;
+          final activeItems = placement == ScheduleAssignmentsPlacement.mixed
+              ? mixScheduleAssignments(
+                  activeTasks.cast<Task>(),
+                  mixedAssignments,
+                  assignmentPrefs.sort,
+                )
+              : activeTasks.cast<Object>();
           final isAllCaughtUp =
-              activeTasks.isEmpty && completedTasks.isNotEmpty;
+              activeItems.isEmpty && completedTasks.isNotEmpty;
 
           final showUpcomingTile =
               showUpcomingSetting && upcomingRecurringTasks.isNotEmpty;
           final showCompletedTile = completedTasks.isNotEmpty;
           final headerCount = isAllCaughtUp ? 1 : 0;
-          final activeCount = activeTasks.length;
+          final activeCount = activeItems.length;
+          final assignmentsCount = drawerInList ? 1 : 0;
           final upcomingCount = showUpcomingTile ? 1 : 0;
           final completedCount = showCompletedTile ? 1 : 0;
           final totalItems =
-              headerCount + activeCount + upcomingCount + completedCount;
+              headerCount +
+              activeCount +
+              assignmentsCount +
+              upcomingCount +
+              completedCount;
 
           mainContent = Expanded(
             child: ListView.builder(
@@ -611,7 +683,14 @@ class _TaskListViewState extends State<TaskListView> {
 
                 final taskIndex = index - headerCount;
                 if (taskIndex < activeCount) {
-                  final task = activeTasks[taskIndex];
+                  final item = activeItems[taskIndex];
+                  if (item is ScheduleAssignment) {
+                    return ScheduleAssignmentTaskTile(
+                      key: ValueKey('mixed-assignment-${item.id}'),
+                      assignment: item,
+                    );
+                  }
+                  final task = item as Task;
                   final shouldAnimate = !_hasInitiallyAnimated && !kIsWeb;
                   return _buildTaskItem(
                     context,
@@ -622,7 +701,13 @@ class _TaskListViewState extends State<TaskListView> {
                   );
                 }
 
-                final footerIndex = taskIndex - activeCount;
+                var footerIndex = taskIndex - activeCount;
+                if (drawerInList) {
+                  if (footerIndex == 0) {
+                    return const ScheduleAssignmentsSection(embedded: true);
+                  }
+                  footerIndex -= 1;
+                }
                 if (showUpcomingTile && footerIndex == 0) {
                   return Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -635,12 +720,17 @@ class _TaskListViewState extends State<TaskListView> {
                       child: Theme(
                         data: theme.copyWith(dividerColor: Colors.transparent),
                         child: ExpansionTile(
+                          key: ValueKey('upcoming-drawer-$_drawersRestored'),
                           initiallyExpanded: _isUpcomingExpanded,
                           onExpansionChanged: (expanded) {
                             HapticFeedback.lightImpact();
                             setState(() {
                               _isUpcomingExpanded = expanded;
                             });
+                            DrawerStateStore.save(
+                              DrawerStateStore.upcomingRecurring,
+                              expanded,
+                            );
                           },
                           leading: Icon(
                             Icons.update_rounded,
@@ -684,12 +774,17 @@ class _TaskListViewState extends State<TaskListView> {
                     child: Theme(
                       data: theme.copyWith(dividerColor: Colors.transparent),
                       child: ExpansionTile(
+                        key: ValueKey('completed-drawer-$_drawersRestored'),
                         initiallyExpanded: _isCompletedExpanded,
                         onExpansionChanged: (expanded) {
                           HapticFeedback.lightImpact();
                           setState(() {
                             _isCompletedExpanded = expanded;
                           });
+                          DrawerStateStore.save(
+                            DrawerStateStore.completed,
+                            expanded,
+                          );
                         },
                         leading: Icon(
                           Icons.check_circle_rounded,
@@ -723,7 +818,7 @@ class _TaskListViewState extends State<TaskListView> {
             if (isGoogleTasksExpired)
               _buildGoogleTasksWarning(context, l10n, authService),
             if (!isLoading) const TodayScheduleStrip(),
-            if (!isLoading) const ScheduleAssignmentsSection(),
+            if (!isLoading && drawerOnTop) const ScheduleAssignmentsSection(),
             mainContent,
           ],
         );

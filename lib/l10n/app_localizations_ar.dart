@@ -1575,6 +1575,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showUpcomingRecurring => 'إظهار المهام المتكررة القادمة';
 
   @override
+  String get showScheduleAssignments => 'إظهار واجبات ROCIs Schedule';
+
+  @override
+  String get scheduleAssignmentsAbove => 'في الأعلى';
+
+  @override
+  String get scheduleAssignmentsBelow => 'في الأسفل';
+
+  @override
+  String get scheduleAssignmentsMixed => 'مدمجة';
+
+  @override
+  String scheduleAssignmentsOverdueCount(int count) {
+    return '$count متأخرة';
+  }
+
+  @override
+  String templateTaskCreated(String title) {
+    return 'تم إنشاء $title!';
+  }
+
+  @override
   String get cookiePreferences => 'تفضيلات ملفات تعريف الارتباط';
 
   @override

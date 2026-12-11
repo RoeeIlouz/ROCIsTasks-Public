@@ -1610,6 +1610,28 @@ class AppLocalizationsDe extends AppLocalizations {
       'Anstehende wiederkehrende Aufgaben anzeigen';
 
   @override
+  String get showScheduleAssignments => 'ROCIs Schedule-Aufgaben anzeigen';
+
+  @override
+  String get scheduleAssignmentsAbove => 'Oben';
+
+  @override
+  String get scheduleAssignmentsBelow => 'Unten';
+
+  @override
+  String get scheduleAssignmentsMixed => 'Gemischt';
+
+  @override
+  String scheduleAssignmentsOverdueCount(int count) {
+    return '$count überfällig';
+  }
+
+  @override
+  String templateTaskCreated(String title) {
+    return '$title erstellt!';
+  }
+
+  @override
   String get cookiePreferences => 'Cookie-Einstellungen';
 
   @override
