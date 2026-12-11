@@ -2,6 +2,20 @@
 
 This file summarizes errors encountered and changes made to the codebase, ensuring new sessions can quickly align on the project's state.
 
+## Assignments Placement, Filters, Drawer Memory - 2026-12-11 (Patch 2 on 1.0.1+124)
+
+#### Problems & User Requirements
+* Hide the ROCIs Schedule assignments from the task filters and choose where their drawer sits; plus follow-up UX fixes.
+
+#### Solutions Applied
+* **Sort & Filter**: "Show ROCIs Schedule assignments" switch and Above / Below / Mixed in (`ScheduleAssignmentsPlacement`, prefs `show_schedule_assignments`, `schedule_assignments_placement`). Kanban keeps the drawer on top.
+* **Mixed in**: `mixScheduleAssignments` places assignments among active tasks by the current sort (date, date & time, priority; after tasks for title/created).
+* **Filters**: `visibleScheduleAssignments` applies the date filter and search to assignments.
+* **Drawers**: open/closed state saved (`DrawerStateStore`); assignments header shows a red overdue count.
+* **Today strip**: the "due today" chip opens the assignments screen.
+* **Toolbar**: filter button dot via `hasActiveTaskFilters`.
+* Template snackbar localized; new strings in all 8 languages. Dart-only.
+
 ## Student Question In Setup, Countdown Link - 2026-12-02 (Patch 1 on 1.0.1+124)
 
 #### Problems & User Requirements
