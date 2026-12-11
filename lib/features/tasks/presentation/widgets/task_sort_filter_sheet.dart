@@ -308,17 +308,17 @@ class TaskSortFilterSheet extends StatelessWidget {
                             for (final (value, icon, label) in [
                               (
                                 ScheduleAssignmentsPlacement.top,
-                                Icons.vertical_align_top_rounded,
+                                Icons.arrow_upward_rounded,
                                 l10n.scheduleAssignmentsAbove,
                               ),
                               (
                                 ScheduleAssignmentsPlacement.bottom,
-                                Icons.vertical_align_bottom_rounded,
+                                Icons.arrow_downward_rounded,
                                 l10n.scheduleAssignmentsBelow,
                               ),
                               (
                                 ScheduleAssignmentsPlacement.mixed,
-                                Icons.merge_type_rounded,
+                                Icons.view_list_rounded,
                                 l10n.scheduleAssignmentsMixed,
                               ),
                             ])
