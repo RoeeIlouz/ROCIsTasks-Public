@@ -60,11 +60,11 @@
         ]
       },
       {
-        "source": "**/*.@(js|html|json)",
+        "source": "**/*.@(js|mjs|wasm|html|json)",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache, no-store, must-revalidate"
+            "value": "public, max-age=0, must-revalidate, s-maxage=31536000"
           }
         ]
       }

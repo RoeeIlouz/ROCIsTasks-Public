@@ -1633,7 +1633,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'לוח השנה מנותק. הקש כדי להתחבר מחדש';
 
   @override
-  String get webSearchHint => 'חפש משימות או עבור אל... (⌘K)';
+  String get webSearchHint => 'חפש משימות או עבור אל...';
 
   @override
   String get allCategories => 'כל הקטגוריות';
@@ -1853,11 +1853,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String helloUser(String name) {
-    return 'שלום, $name 👋';
+    return 'שלום, $name';
   }
 
   @override
-  String get helloThere => 'שלום 👋';
+  String get helloThere => 'שלום';
 
   @override
   String get webDashboardSubtitle =>

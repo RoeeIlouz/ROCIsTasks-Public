@@ -16,13 +16,47 @@ extension _WebHomeDashboard on _WebHomeScreenState {
       case 'calendar':
         return const CalendarScreen();
       case 'settings':
-        return const SettingsScreen();
+        return const MaxWidthBody(child: SettingsScreen());
       case 'categories':
-        return const CategoriesScreen();
+        return const MaxWidthBody(child: CategoriesScreen());
       case 'tasks':
       default:
         return _buildTasksDashboard(context, taskProvider, user, l10n);
     }
+  }
+
+  /// The greeting ends in a waving-hand icon, not the emoji: an emoji makes
+  /// the web renderer download the Noto Color Emoji font (about 800 KB).
+  Widget _buildGreeting(BuildContext context, dynamic user, double fontSize) {
+    final l10n = AppLocalizations.of(context)!;
+    final String? name = user?.displayName;
+    return Text.rich(
+      TextSpan(
+        text: (name?.isNotEmpty ?? false)
+            ? l10n.helloUser(name!)
+            : l10n.helloThere,
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: Icon(
+                Icons.waving_hand_rounded,
+                size: fontSize * 0.9,
+                color: const Color(0xFFFFB74D),
+              ),
+            ),
+          ),
+        ],
+      ),
+      style: GoogleFonts.outfit(
+        fontSize: fontSize,
+        fontWeight: FontWeight.bold,
+        letterSpacing: -0.5,
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
   }
 
   Widget _buildTasksDashboard(
@@ -91,20 +125,8 @@ extension _WebHomeDashboard on _WebHomeScreenState {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          (user?.displayName?.isNotEmpty ?? false)
-                              ? AppLocalizations.of(
-                                  context,
-                                )!.helloUser(user!.displayName!)
-                              : AppLocalizations.of(context)!.helloThere,
-                          style: GoogleFonts.outfit(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.5,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        _buildGreeting(context, user, 24),
+
                         const SizedBox(height: 4),
                         Text(
                           AppLocalizations.of(context)!.webDashboardSubtitle,
@@ -153,20 +175,8 @@ extension _WebHomeDashboard on _WebHomeScreenState {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          (user?.displayName?.isNotEmpty ?? false)
-                              ? AppLocalizations.of(
-                                  context,
-                                )!.helloUser(user!.displayName!)
-                              : AppLocalizations.of(context)!.helloThere,
-                          style: GoogleFonts.outfit(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.5,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        _buildGreeting(context, user, 26),
+
                         const SizedBox(height: 4),
                         Text(
                           AppLocalizations.of(context)!.webDashboardSubtitle,
@@ -319,7 +329,9 @@ extension _WebHomeDashboard on _WebHomeScreenState {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                '⌘K',
+                                defaultTargetPlatform == TargetPlatform.macOS
+                                    ? '⌘K'
+                                    : 'Ctrl K',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
@@ -479,7 +491,7 @@ extension _WebHomeDashboard on _WebHomeScreenState {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      '↵ Enter',
+                      'Enter',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,

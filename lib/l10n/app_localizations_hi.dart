@@ -1650,7 +1650,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'कैलेंडर डिस्कनेक्ट है। फिर से जोड़ने के लिए टैप करें';
 
   @override
-  String get webSearchHint => 'कार्य खोजें या यहां जाएं... (⌘K)';
+  String get webSearchHint => 'कार्य खोजें या यहां जाएं...';
 
   @override
   String get allCategories => 'सभी श्रेणियां';
@@ -1875,11 +1875,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String helloUser(String name) {
-    return 'नमस्ते, $name 👋';
+    return 'नमस्ते, $name';
   }
 
   @override
-  String get helloThere => 'नमस्ते 👋';
+  String get helloThere => 'नमस्ते';
 
   @override
   String get webDashboardSubtitle =>

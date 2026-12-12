@@ -54,6 +54,12 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: const [Locale('en', '')],
+        // Phone width: the form tests run on the phone layout. Wider screens
+        // put the form on a GlassContainer card, which needs theme providers.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(size: const Size(400, 800)),
+          child: child!,
+        ),
         home: const Scaffold(body: LoginScreen()),
       ),
     );

@@ -1635,7 +1635,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'التقويم غير متصل. اضغط لإعادة الاتصال';
 
   @override
-  String get webSearchHint => 'ابحث في المهام أو انتقل إلى... (⌘K)';
+  String get webSearchHint => 'ابحث في المهام أو انتقل إلى...';
 
   @override
   String get allCategories => 'كل الفئات';
@@ -1855,11 +1855,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String helloUser(String name) {
-    return 'مرحبًا، $name 👋';
+    return 'مرحبًا، $name';
   }
 
   @override
-  String get helloThere => 'مرحبًا 👋';
+  String get helloThere => 'مرحبًا';
 
   @override
   String get webDashboardSubtitle => 'نظّم أولوياتك وحافظ على المزامنة.';

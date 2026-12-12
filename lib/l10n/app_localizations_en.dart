@@ -1643,7 +1643,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Calendar disconnected. Tap to reconnect';
 
   @override
-  String get webSearchHint => 'Search tasks or jump to... (⌘K)';
+  String get webSearchHint => 'Search tasks or jump to...';
 
   @override
   String get allCategories => 'All Categories';
@@ -1866,11 +1866,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String helloUser(String name) {
-    return 'Hello, $name 👋';
+    return 'Hello, $name';
   }
 
   @override
-  String get helloThere => 'Hello 👋';
+  String get helloThere => 'Hello';
 
   @override
   String get webDashboardSubtitle =>

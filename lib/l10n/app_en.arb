@@ -668,7 +668,7 @@
   "taskDeleted": "Task deleted",
   "backToTasks": "Back to tasks",
   "calendarDisconnectedReconnect": "Calendar disconnected. Tap to reconnect",
-  "webSearchHint": "Search tasks or jump to... (⌘K)",
+  "webSearchHint": "Search tasks or jump to...",
   "allCategories": "All Categories",
   "quickAddTodayHint": "Quick add task to Today... (Press Enter)",
   "todayAndOverdue": "Today & Overdue",
@@ -771,7 +771,7 @@
   "onGooglePlay": "On Google Play",
   "userProfile": "User profile",
   "userFallbackName": "User",
-  "helloUser": "Hello, {name} 👋",
+  "helloUser": "Hello, {name}",
   "@helloUser": {
     "placeholders": {
       "name": {
@@ -779,7 +779,7 @@
       }
     }
   },
-  "helloThere": "Hello 👋",
+  "helloThere": "Hello",
   "webDashboardSubtitle": "Organize your priorities and keep your sync healthy.",
   "totalActive": "Total active",
   "upcomingSection": "Upcoming",

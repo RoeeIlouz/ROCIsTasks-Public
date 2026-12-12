@@ -3178,7 +3178,7 @@ abstract class AppLocalizations {
   /// No description provided for @webSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search tasks or jump to... (⌘K)'**
+  /// **'Search tasks or jump to...'**
   String get webSearchHint;
 
   /// No description provided for @allCategories.
@@ -3586,13 +3586,13 @@ abstract class AppLocalizations {
   /// No description provided for @helloUser.
   ///
   /// In en, this message translates to:
-  /// **'Hello, {name} 👋'**
+  /// **'Hello, {name}'**
   String helloUser(String name);
 
   /// No description provided for @helloThere.
   ///
   /// In en, this message translates to:
-  /// **'Hello 👋'**
+  /// **'Hello'**
   String get helloThere;
 
   /// No description provided for @webDashboardSubtitle.

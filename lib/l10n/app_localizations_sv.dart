@@ -1656,7 +1656,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kalendern är frånkopplad. Tryck för att ansluta igen';
 
   @override
-  String get webSearchHint => 'Sök uppgifter eller gå till... (⌘K)';
+  String get webSearchHint => 'Sök uppgifter eller gå till...';
 
   @override
   String get allCategories => 'Alla kategorier';
@@ -1881,11 +1881,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String helloUser(String name) {
-    return 'Hej, $name 👋';
+    return 'Hej, $name';
   }
 
   @override
-  String get helloThere => 'Hej 👋';
+  String get helloThere => 'Hej';
 
   @override
   String get webDashboardSubtitle =>

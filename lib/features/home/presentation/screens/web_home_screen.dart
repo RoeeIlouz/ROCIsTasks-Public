@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +26,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:rocis_tasks/shared/ui/widgets/sync_status_badge.dart';
 import 'package:rocis_tasks/features/home/presentation/widgets/command_palette_dialog.dart';
 import 'package:rocis_tasks/shared/ui/theme/theme_service.dart';
+import 'package:rocis_tasks/shared/ui/widgets/max_width_body.dart';
 
 part 'web_home_sidebar.dart';
 part 'web_home_dashboard.dart';

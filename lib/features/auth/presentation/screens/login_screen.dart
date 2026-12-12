@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rocis_tasks/shared/ui/widgets/auth_card.dart';
 import 'package:provider/provider.dart';
 import 'package:rocis_tasks/core/services/auth_service.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
@@ -148,9 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.all(24.0),
           child: Form(
             key: _formKey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: AuthCard(
               children: [
                 const Image(
                   image: AssetImage('assets/images/logo.png'),

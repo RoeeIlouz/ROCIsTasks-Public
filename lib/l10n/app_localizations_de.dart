@@ -1670,7 +1670,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kalender getrennt. Zum erneuten Verbinden tippen';
 
   @override
-  String get webSearchHint => 'Aufgaben suchen oder springen zu... (⌘K)';
+  String get webSearchHint => 'Aufgaben suchen oder springen zu...';
 
   @override
   String get allCategories => 'Alle Kategorien';
@@ -1898,11 +1898,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String helloUser(String name) {
-    return 'Hallo, $name 👋';
+    return 'Hallo, $name';
   }
 
   @override
-  String get helloThere => 'Hallo 👋';
+  String get helloThere => 'Hallo';
 
   @override
   String get webDashboardSubtitle =>
