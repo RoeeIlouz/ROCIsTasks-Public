@@ -2,6 +2,7 @@ import 'package:device_calendar/device_calendar.dart';
 import 'package:flutter/painting.dart' show Color;
 import 'package:rocis_tasks/core/services/calendar_color_service.dart';
 import 'package:rocis_tasks/core/services/logger_service.dart';
+import 'package:rocis_tasks/core/services/timezone_data.dart';
 import 'package:rocis_tasks/core/services/schedule_firestore_service.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:flutter/foundation.dart';
@@ -14,7 +15,16 @@ import 'package:rocis_tasks/core/services/auth/google_oauth_manager.dart';
 import 'package:rocis_tasks/core/services/error_handling_service.dart';
 
 class CalendarService {
-  final DeviceCalendarPlugin _deviceCalendarPlugin = DeviceCalendarPlugin();
+  // device_calendar would reload the time zone database on every
+  // construction, dropping the aliases from initializeTimeZoneData() and
+  // resetting tz.local to UTC; load it only when nothing has yet.
+  final DeviceCalendarPlugin _deviceCalendarPlugin = _createDeviceCalendar();
+
+  static DeviceCalendarPlugin _createDeviceCalendar() {
+    ensureTimeZoneData();
+    return DeviceCalendarPlugin(shouldInitTimezone: false);
+  }
+
   AuthService? _authService;
   GoogleOAuthManager? _oauthManager;
   static const String _keyCachedEvents = 'cached_calendar_events_v2';
@@ -758,7 +768,9 @@ class CalendarService {
                   final displayName = m['displayName'] as String?;
                   final name = displayName?.isNotEmpty == true
                       ? displayName
-                      : (email?.isNotEmpty == true ? email!.split('@').first : null);
+                      : (email?.isNotEmpty == true
+                            ? email!.split('@').first
+                            : null);
                   return Attendee(
                     name: name,
                     emailAddress: email,

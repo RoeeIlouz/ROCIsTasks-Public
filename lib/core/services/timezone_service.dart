@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:rocis_tasks/core/services/timezone_data.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:rocis_tasks/core/services/logger_service.dart';
 
@@ -13,7 +13,7 @@ class TimezoneService extends ChangeNotifier {
   static void _ensureInitialized() {
     if (!_tzDataInitialized) {
       try {
-        tz_data.initializeTimeZones();
+        initializeTimeZoneData();
         _tzDataInitialized = true;
       } catch (_) {}
     }

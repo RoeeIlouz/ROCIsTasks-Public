@@ -25,7 +25,7 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 
 import 'package:rocis_tasks/core/services/encryption_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:rocis_tasks/core/services/timezone_data.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
 
@@ -276,7 +276,7 @@ class AppInitializer {
 
   static Future<void> _initTimezone({bool isBackground = false}) async {
     try {
-      tz_data.initializeTimeZones();
+      initializeTimeZoneData();
       String timeZoneName = 'UTC';
       try {
         final prefs = await SharedPreferences.getInstance();
