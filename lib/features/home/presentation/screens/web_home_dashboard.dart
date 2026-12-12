@@ -41,7 +41,7 @@ extension _WebHomeDashboard on _WebHomeScreenState {
             child: Padding(
               padding: const EdgeInsetsDirectional.only(start: 8),
               child: Icon(
-                Icons.waving_hand_rounded,
+                Icons.wb_sunny_rounded,
                 size: fontSize * 0.9,
                 color: const Color(0xFFFFB74D),
               ),
