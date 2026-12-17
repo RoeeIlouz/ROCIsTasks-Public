@@ -1,16 +1,22 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
+/// One arc of a ring: [value] items drawn in [color].
+class ChartSlice {
+  final int value;
+  final Color color;
+
+  const ChartSlice(this.value, this.color);
+}
+
 /// Two concentric rings. The outer ring is the tasks by priority (red, orange,
-/// green). The inner ring is the ROCIs Schedule assignments by priority, in
-/// blues, so they stand apart from the tasks at a glance.
+/// green). The inner ring is the ROCIs Schedule assignments, one arc per course
+/// in that course's color.
 class CircularTaskChart extends StatelessWidget {
   final int high;
   final int medium;
   final int low;
-  final int assignmentHigh;
-  final int assignmentMedium;
-  final int assignmentLow;
+  final List<ChartSlice> assignmentSlices;
   final double size;
 
   const CircularTaskChart({
@@ -18,9 +24,7 @@ class CircularTaskChart extends StatelessWidget {
     required this.high,
     required this.medium,
     required this.low,
-    this.assignmentHigh = 0,
-    this.assignmentMedium = 0,
-    this.assignmentLow = 0,
+    this.assignmentSlices = const [],
     this.size = 100,
   });
 
@@ -37,9 +41,7 @@ class CircularTaskChart extends StatelessWidget {
             _ChartSegment(high, _colorHigh),
           ],
           assignments: [
-            _ChartSegment(assignmentLow, _colorAssignmentLow),
-            _ChartSegment(assignmentMedium, _colorAssignmentMedium),
-            _ChartSegment(assignmentHigh, _colorAssignmentHigh),
+            for (final s in assignmentSlices) _ChartSegment(s.value, s.color),
           ],
         ),
       ),
@@ -51,11 +53,6 @@ class CircularTaskChart extends StatelessWidget {
 const _colorHigh = Color(0xFFFF5252); // Red Accent
 const _colorMedium = Color(0xFFFFAB40); // Orange Accent
 const _colorLow = Color(0xFF69F0AE); // Green Accent
-
-// Assignment colors (blues, darkest = high priority)
-const _colorAssignmentHigh = Color(0xFF0D47A1);
-const _colorAssignmentMedium = Color(0xFF1E88E5);
-const _colorAssignmentLow = Color(0xFF64B5F6);
 
 class _CircularChartPainter extends CustomPainter {
   final List<_ChartSegment> tasks;

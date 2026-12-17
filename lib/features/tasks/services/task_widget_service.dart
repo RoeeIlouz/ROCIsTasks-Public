@@ -19,6 +19,26 @@ class TaskWidgetService {
     _cachedChartKey = null;
   }
 
+  /// The inner ring: one slice per course, sized by its open assignments and
+  /// drawn in the course's color. Largest course first.
+  @visibleForTesting
+  static List<ChartSlice> assignmentChartSlices(
+    List<ScheduleAssignment> assignments,
+  ) {
+    final counts = <String, int>{};
+    final colors = <String, Color>{};
+    for (final a in assignments) {
+      if (a.isCompleted) continue;
+      counts[a.courseId] = (counts[a.courseId] ?? 0) + 1;
+      colors.putIfAbsent(a.courseId, () => a.color);
+    }
+    final slices = [
+      for (final e in counts.entries) ChartSlice(e.value, colors[e.key]!),
+    ];
+    slices.sort((a, b) => b.value.compareTo(a.value));
+    return slices;
+  }
+
   /// Standardized task data structure for widget consumption
   static Map<String, dynamic> _serializeTaskForWidget(
     Task task,
@@ -137,26 +157,17 @@ class TaskWidgetService {
         }
       }
 
-      // Assignments are counted apart from tasks so the chart can color them.
-      int assignmentHigh = 0;
-      int assignmentMedium = 0;
-      int assignmentLow = 0;
-      for (final a in assignments) {
-        if (a.isCompleted) continue;
-        if (a.priority >= 2) {
-          assignmentHigh++;
-        } else if (a.priority <= 0) {
-          assignmentLow++;
-        } else {
-          assignmentMedium++;
-        }
-      }
-
-      final pendingCount =
-          high + medium + low + assignmentHigh + assignmentMedium + assignmentLow;
-      final chartKey =
-          '${high}_${medium}_${low}_'
-          '${assignmentHigh}_${assignmentMedium}_${assignmentLow}_$isDarkText';
+      // Assignments form the inner ring, one arc per course in its color.
+      final assignmentSlices = assignmentChartSlices(assignments);
+      final assignmentCount = assignmentSlices.fold<int>(
+        0,
+        (sum, s) => sum + s.value,
+      );
+      final pendingCount = high + medium + low + assignmentCount;
+      final sliceKey = assignmentSlices
+          .map((s) => '${s.value}:${s.color.toARGB32()}')
+          .join(',');
+      final chartKey = '${high}_${medium}_${low}_[$sliceKey]_$isDarkText';
 
       // Generate Progressive Circle Chart (cached to avoid redundant off-screen renders)
       if (_cachedChartPath != null && _cachedChartKey == chartKey) {
@@ -171,9 +182,7 @@ class TaskWidgetService {
                   high: high,
                   medium: medium,
                   low: low,
-                  assignmentHigh: assignmentHigh,
-                  assignmentMedium: assignmentMedium,
-                  assignmentLow: assignmentLow,
+                  assignmentSlices: assignmentSlices,
                   size: 200,
                 ),
                 Text(

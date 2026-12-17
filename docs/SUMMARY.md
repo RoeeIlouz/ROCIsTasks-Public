@@ -2,6 +2,21 @@
 
 This file summarizes errors encountered and changes made to the codebase, ensuring new sessions can quickly align on the project's state.
 
+## Counter Ring: Assignment Colors By Course - 2026-12-17 (Patch 1 on 1.0.1+125)
+
+#### Problems & User Requirements
+* The inner ring of the task counter showed all assignments in one blue; the user wants each assignment's ring color to follow its category.
+
+#### Solutions Applied
+* **Category** is the ROCIs Schedule course (`courseId`), since the widget already labels assignments by course. Each course gets one arc in its color (`ScheduleAssignment.color`, the event's own color or the course's).
+* `TaskWidgetService.assignmentChartSlices` groups open assignments per course, largest first. `CircularTaskChart` takes `assignmentSlices` instead of the priority counts; the chart cache key includes the slices.
+* Outer ring (tasks by priority), center number, and drawer text are unchanged.
+* Limitation: if one assignment in a course has its own color, the course's first assignment color is used for the whole arc.
+
+#### Verification
+* `flutter analyze`: no issues. `flutter test`: 512 passing, including 3 new in `test/features/tasks/services/task_widget_chart_test.dart`.
+* Not checked on the emulator for this patch (requires a ROCIs Schedule account for assignments).
+
 ## Counter Notification: Assignments And Ring - 2026-12-17 (1.0.1+125, Internal Testing)
 
 #### Problems & User Requirements
