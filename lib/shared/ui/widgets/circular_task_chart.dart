@@ -1,10 +1,16 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
+/// Two concentric rings. The outer ring is the tasks by priority (red, orange,
+/// green). The inner ring is the ROCIs Schedule assignments by priority, in
+/// blues, so they stand apart from the tasks at a glance.
 class CircularTaskChart extends StatelessWidget {
   final int high;
   final int medium;
   final int low;
+  final int assignmentHigh;
+  final int assignmentMedium;
+  final int assignmentLow;
   final double size;
 
   const CircularTaskChart({
@@ -12,6 +18,9 @@ class CircularTaskChart extends StatelessWidget {
     required this.high,
     required this.medium,
     required this.low,
+    this.assignmentHigh = 0,
+    this.assignmentMedium = 0,
+    this.assignmentLow = 0,
     this.size = 100,
   });
 
@@ -21,80 +30,103 @@ class CircularTaskChart extends StatelessWidget {
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _CircularChartPainter(high: high, medium: medium, low: low),
+        painter: _CircularChartPainter(
+          tasks: [
+            _ChartSegment(low, _colorLow),
+            _ChartSegment(medium, _colorMedium),
+            _ChartSegment(high, _colorHigh),
+          ],
+          assignments: [
+            _ChartSegment(assignmentLow, _colorAssignmentLow),
+            _ChartSegment(assignmentMedium, _colorAssignmentMedium),
+            _ChartSegment(assignmentHigh, _colorAssignmentHigh),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _CircularChartPainter extends CustomPainter {
-  final int high;
-  final int medium;
-  final int low;
+// Task colors
+const _colorHigh = Color(0xFFFF5252); // Red Accent
+const _colorMedium = Color(0xFFFFAB40); // Orange Accent
+const _colorLow = Color(0xFF69F0AE); // Green Accent
 
-  _CircularChartPainter({
-    required this.high,
-    required this.medium,
-    required this.low,
-  });
+// Assignment colors (blues, darkest = high priority)
+const _colorAssignmentHigh = Color(0xFF0D47A1);
+const _colorAssignmentMedium = Color(0xFF1E88E5);
+const _colorAssignmentLow = Color(0xFF64B5F6);
+
+class _CircularChartPainter extends CustomPainter {
+  final List<_ChartSegment> tasks;
+  final List<_ChartSegment> assignments;
+
+  _CircularChartPainter({required this.tasks, required this.assignments});
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
-    final strokeWidth = size.width * 0.12; // 12% thickness
+    final outerWidth = size.width * 0.12;
+    final innerWidth = size.width * 0.09;
+    final gap = size.width * 0.03;
 
-    final total = high + medium + low;
-    if (total == 0) {
-      // Draw empty circle
-      final paint = Paint()
-        ..color = const Color(0xFFEEEEEE)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round;
+    final outerRadius = radius - outerWidth / 2;
+    final innerRadius = radius - outerWidth - gap - innerWidth / 2;
 
-      canvas.drawCircle(center, radius - strokeWidth / 2, paint);
-      return;
-    }
-
-    // Colors
-    const colorHigh = Color(0xFFFF5252); // Red Accent
-    const colorMedium = Color(0xFFFFAB40); // Orange Accent
-    const colorLow = Color(0xFF69F0AE); // Green Accent
-
-    final rect = Rect.fromCircle(
-      center: center,
-      radius: radius - strokeWidth / 2,
+    final tasksEmpty = _total(tasks) == 0;
+    _drawRing(
+      canvas,
+      center,
+      outerRadius,
+      outerWidth,
+      tasks,
+      // The grey empty circle only shows when there is nothing at all.
+      drawEmptyTrack: tasksEmpty && _total(assignments) == 0,
     );
+    _drawRing(canvas, center, innerRadius, innerWidth, assignments);
+  }
+
+  static int _total(List<_ChartSegment> segments) =>
+      segments.fold(0, (sum, s) => sum + s.value);
+
+  void _drawRing(
+    Canvas canvas,
+    Offset center,
+    double ringRadius,
+    double strokeWidth,
+    List<_ChartSegment> segments, {
+    bool drawEmptyTrack = false,
+  }) {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    double startAngle = -pi / 2; // Start from top
+    final total = _total(segments);
+    if (total == 0) {
+      if (drawEmptyTrack) {
+        paint.color = const Color(0xFFEEEEEE);
+        canvas.drawCircle(center, ringRadius, paint);
+      }
+      return;
+    }
 
-    final segments = [
-      _ChartSegment(low, colorLow),
-      _ChartSegment(medium, colorMedium),
-      _ChartSegment(high, colorHigh),
-    ];
-
-    // Filter empty segments
+    final rect = Rect.fromCircle(center: center, radius: ringRadius);
     final activeSegments = segments.where((s) => s.value > 0).toList();
 
     if (activeSegments.length == 1) {
       // Single full circle
       paint.color = activeSegments.first.color;
-      canvas.drawCircle(center, radius - strokeWidth / 2, paint);
+      canvas.drawCircle(center, ringRadius, paint);
       return;
     }
 
+    double startAngle = -pi / 2; // Start from top
     for (final segment in activeSegments) {
       final sweepAngle = (segment.value / total) * 2 * pi;
-
       paint.color = segment.color;
       canvas.drawArc(rect, startAngle, sweepAngle, false, paint);
-
       startAngle += sweepAngle;
     }
   }

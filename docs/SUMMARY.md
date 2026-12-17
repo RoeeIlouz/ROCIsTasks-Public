@@ -2,6 +2,31 @@
 
 This file summarizes errors encountered and changes made to the codebase, ensuring new sessions can quickly align on the project's state.
 
+## Counter Notification: Assignments And Ring - 2026-12-17 (1.0.1+125, Internal Testing)
+
+#### Problems & User Requirements
+* The task counter notification did not track the remaining tasks correctly and lost the colored circle on its icon (since `e74aebb`).
+* It must also track ROCIs Schedule assignments, color them differently in the circle, and separate them from tasks in the notification drawer.
+
+#### Root Causes
+* `NotificationHelper.kt` used the count-text bitmap as the status-bar icon, so the colored ring (passed only as large icon) never showed there.
+* Sync completion and `onDataChanged` called `updateHomeWidget()` (no notification), so the counter went stale until the next local action.
+* `_updateWidgets` counted private tasks that `allTasks` hides while private content is masked.
+
+#### Solutions Applied
+* **Ring** (`shared/ui/widgets/circular_task_chart.dart`): outer ring = tasks by priority (red/orange/green); inner ring = assignments by priority in blues. Center number = tasks + assignments.
+* **Counting** (`task_widget_service.dart`): assignments counted separately, chart key includes them.
+* **Drawer text** (new `features/tasks/services/task_counter_notification.dart`): `TaskCounterNotificationText.build` gives "N Tasks" header, task lines, blank line, "Assignments (N)" header, assignment lines (`priority • Course: Title`). Used by the app and by `background_handler.dart`.
+* **Native** (`NotificationHelper.kt`, `MainActivity.kt`): status icon = ring when present, else count bitmap; `summary` arg used as content text.
+* **Refresh**: sync, `onDataChanged` and private-mode changes now call `updateHomeWidgetWithNotification()`; counter list applies the same private masking as `allTasks`.
+* Assignment blue is fixed (not the user's Assignment Color setting). Private mode does not hide assignments (no private flag).
+* Strings reuse existing keys (`notificationTasksSummary`, `scheduleAssignmentsSection`, `noTitle`); no new ARB keys.
+
+#### Verification
+* `flutter analyze`: no issues. `flutter test`: 509 passing, including 6 new in `test/features/tasks/services/task_counter_notification_test.dart`.
+* Release APK (R8) installed on `rocis_shots`: ring shows red for a high-priority task, drawer shows "1 Tasks" and "High • Test Task".
+* **Not verified on device:** the assignment ring segments and assignment drawer section (needs a ROCIs Schedule account, not available on the emulator).
+
 ## Assignments Placement, Filters, Drawer Memory - 2026-12-11 (Patch 2 on 1.0.1+124)
 
 #### Problems & User Requirements

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1+125] - 2026-12-17 (Internal Testing)
+
+### Added
+- The task counter notification and its icon count your ROCIs Schedule assignments as well as your tasks.
+- The counter's colored ring shows both: the outer ring is your tasks by priority, the inner blue ring is your assignments by priority.
+- The notification lists tasks and assignments in separate sections, with a summary such as "3 Tasks · Assignments (2)".
+
+### Fixed
+- The colored progress ring is back on the notification icon.
+- The counter updates after a sync and when private mode changes, and it no longer counts private tasks while they are hidden.
+
 ## [1.0.1+124] - 2026-12-11 (Patch 2)
 
 ### Added

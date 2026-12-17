@@ -12,6 +12,7 @@ import 'package:rocis_tasks/features/home/services/full_calendar_widget_service.
 import 'package:rocis_tasks/features/tasks/data/datasources/local_task_source.dart';
 import 'package:rocis_tasks/features/tasks/domain/models/task.dart';
 import 'package:rocis_tasks/features/tasks/domain/services/task_recurrence_service.dart';
+import 'package:rocis_tasks/features/tasks/services/task_counter_notification.dart';
 import 'package:rocis_tasks/features/tasks/services/task_widget_service.dart';
 import 'package:rocis_tasks/core/services/logger_service.dart';
 import 'package:rocis_tasks/l10n/l10n_helper.dart';
@@ -394,13 +395,14 @@ class BackgroundHandler {
       final calendarService = _createCalendarService();
       await calendarService.init();
       final widgetDataService = WidgetDataService(calendarService);
+      final assignments = await widgetDataService.pendingAssignments(
+        userId: currentUser?.uid,
+      );
       final chartPath = await TaskWidgetService.updateTaskWidget(
         box.values.toList(),
         getCategoryById,
         isDarkText: isDarkText,
-        assignments: await widgetDataService.pendingAssignments(
-          userId: currentUser?.uid,
-        ),
+        assignments: assignments,
       );
 
       // Update all new Android widgets in background
@@ -437,16 +439,26 @@ class BackgroundHandler {
         return parts.join(' • ');
       }
 
+      final counterText = TaskCounterNotificationText.build(
+        taskLines: pendingTasks.map(formatTitle).toList(),
+        assignmentLines: [
+          for (final a in assignments)
+            if (!a.isCompleted) assignmentCounterLine(a, l10n),
+        ],
+        l10n: l10n,
+      );
+
       await notificationService.showTaskCountNotification(
-        pendingTasks.length,
-        pendingTasks.map(formatTitle).toList(),
+        counterText.total,
+        counterText.lines,
         largeIconPath: chartPath,
         isDarkText: isDarkText,
+        summary: counterText.summary,
         uncompletedTasksLabel: l10n.notificationUncompletedTasks(
-          pendingTasks.length,
+          counterText.total,
         ),
         tasksRemainingLabel: l10n.notificationTasksRemaining,
-        tasksSummaryLabel: l10n.notificationTasksSummary(pendingTasks.length),
+        tasksSummaryLabel: counterText.summary,
         addTaskLabel: l10n.notificationActionAddTask,
       );
     } catch (e) {

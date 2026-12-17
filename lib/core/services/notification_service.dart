@@ -293,6 +293,7 @@ class NotificationService {
     String? tasksRemainingLabel,
     String? tasksSummaryLabel,
     String? addTaskLabel,
+    String? summary,
   }) async {
     if (kIsWeb) return;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
@@ -312,6 +313,7 @@ class NotificationService {
         'titles': titles,
         'largeIconPath': largeIconPath,
         'isDarkText': isDarkText,
+        'summary': summary,
       });
     } catch (e) {
       AppLogger.warning(

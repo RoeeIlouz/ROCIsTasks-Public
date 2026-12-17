@@ -137,19 +137,26 @@ class TaskWidgetService {
         }
       }
 
+      // Assignments are counted apart from tasks so the chart can color them.
+      int assignmentHigh = 0;
+      int assignmentMedium = 0;
+      int assignmentLow = 0;
       for (final a in assignments) {
         if (a.isCompleted) continue;
         if (a.priority >= 2) {
-          high++;
+          assignmentHigh++;
         } else if (a.priority <= 0) {
-          low++;
+          assignmentLow++;
         } else {
-          medium++;
+          assignmentMedium++;
         }
       }
 
-      final pendingCount = high + medium + low;
-      final chartKey = '${high}_${medium}_${low}_$isDarkText';
+      final pendingCount =
+          high + medium + low + assignmentHigh + assignmentMedium + assignmentLow;
+      final chartKey =
+          '${high}_${medium}_${low}_'
+          '${assignmentHigh}_${assignmentMedium}_${assignmentLow}_$isDarkText';
 
       // Generate Progressive Circle Chart (cached to avoid redundant off-screen renders)
       if (_cachedChartPath != null && _cachedChartKey == chartKey) {
@@ -164,6 +171,9 @@ class TaskWidgetService {
                   high: high,
                   medium: medium,
                   low: low,
+                  assignmentHigh: assignmentHigh,
+                  assignmentMedium: assignmentMedium,
+                  assignmentLow: assignmentLow,
                   size: 200,
                 ),
                 Text(

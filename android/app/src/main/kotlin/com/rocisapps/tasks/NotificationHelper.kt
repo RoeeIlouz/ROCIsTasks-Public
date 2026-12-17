@@ -54,8 +54,11 @@ class NotificationHelper(private val context: Context) {
         count: Int,
         titles: List<String>,
         largeIconPath: String?,
-        isDarkText: Boolean = false
+        isDarkText: Boolean = false,
+        summary: String? = null
     ): Boolean {
+        // Localized one-line summary from Dart, e.g. "3 Tasks · Assignments (2)".
+        val contentText = summary ?: "$count uncompleted tasks"
         // On Android 13+ (API 33), check runtime notification permission
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(
@@ -109,13 +112,14 @@ class NotificationHelper(private val context: Context) {
             }
         }
 
-        // Always create a dedicated small status bar bitmap icon with the count number
-        val countBitmap = createCountBitmap(count, isDarkText)
+        // Status bar icon: the colored progress ring when available (restores the
+        // colored circle), otherwise a bitmap with the count number.
+        val statusBitmap = largeBitmap ?: createCountBitmap(count, isDarkText)
 
         // Attempt primary path: Native Notification.Builder with dynamic count icon
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             try {
-                val countIcon = Icon.createWithBitmap(countBitmap)
+                val countIcon = Icon.createWithBitmap(statusBitmap)
                 val nativeBuilder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     android.app.Notification.Builder(context, channelId)
                 } else {
@@ -125,7 +129,7 @@ class NotificationHelper(private val context: Context) {
 
                 nativeBuilder
                     .setContentTitle("Tasks Remaining")
-                    .setContentText("$count uncompleted tasks")
+                    .setContentText(contentText)
                     .setSmallIcon(countIcon)
                     .setOngoing(true)
                     .setAutoCancel(false)
@@ -159,7 +163,7 @@ class NotificationHelper(private val context: Context) {
         try {
             val fallbackBuilder = NotificationCompat.Builder(context, channelId)
                 .setContentTitle("Tasks Remaining")
-                .setContentText("$count uncompleted tasks")
+                .setContentText(contentText)
                 .setSmallIcon(R.mipmap.launcher_icon)
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)

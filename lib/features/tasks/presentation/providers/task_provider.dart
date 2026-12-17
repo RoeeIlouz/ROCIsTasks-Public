@@ -324,7 +324,7 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
       uploadLocalDataToCloud().catchError((e, s) {
         _errorHandlingService.logError(e, s, reason: 'Initial upload');
       });
-      syncWithCloud().then((_) => updateHomeWidget()).catchError((e, s) {
+      syncWithCloud().then((_) => updateHomeWidgetWithNotification()).catchError((e, s) {
         _errorHandlingService.logError(e, s, reason: 'Initial sync');
       });
       unawaited(_prefetchCompletedTasksIfNeeded());
@@ -463,7 +463,7 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
   void _onPrivateModeChanged() {
     _refreshPagination();
     notifyListeners();
-    updateHomeWidget();
+    updateHomeWidgetWithNotification();
   }
 
   @override
@@ -508,7 +508,7 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
       onDataChanged: () {
         _refreshPagination();
         notifyListeners();
-        updateHomeWidget();
+        updateHomeWidgetWithNotification();
       },
     );
   }
@@ -523,7 +523,7 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
         onDataChanged: () {
           _refreshPagination();
           notifyListeners();
-          updateHomeWidget();
+          updateHomeWidgetWithNotification();
         },
       );
       await updateHomeWidgetWithNotification();
@@ -950,8 +950,16 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
           );
 
           if (showNotification) {
+            // Same rules as the in-app counters (allTasks): deleted tasks and,
+            // while private content is hidden, private tasks are not counted.
+            final masking = _shouldMaskPrivateContent();
             final uncompletedTasks = tasksForTaskWidgetAndCounter
-                .where((t) => !t.isCompleted && !(t.isDeleted ?? false))
+                .where(
+                  (t) =>
+                      !t.isCompleted &&
+                      !(t.isDeleted ?? false) &&
+                      !(masking && _isPrivateTask(t)),
+                )
                 .toList();
 
             await _notificationManager.updateTaskCounterNotification(
@@ -962,6 +970,7 @@ class TaskProvider extends ChangeNotifier with WidgetsBindingObserver {
               formattedTitles: uncompletedTasks
                   .map(_formatTaskTitleForCounter)
                   .toList(),
+              assignments: assignments,
             );
           }
 

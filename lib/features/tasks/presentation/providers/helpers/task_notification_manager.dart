@@ -1,5 +1,7 @@
+import 'package:rocis_tasks/core/models/schedule_assignment.dart';
 import 'package:rocis_tasks/core/services/notification_service.dart';
 import 'package:rocis_tasks/features/tasks/domain/models/task.dart';
+import 'package:rocis_tasks/features/tasks/services/task_counter_notification.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
 
 class TaskNotificationManager {
@@ -211,23 +213,27 @@ class TaskNotificationManager {
     required AppLocalizations l10n,
     String? largeIconPath,
     List<String>? formattedTitles,
+    List<ScheduleAssignment> assignments = const [],
   }) async {
     try {
-      final titles =
-          formattedTitles ?? uncompletedTasks.map((t) => t.title).toList();
+      final text = TaskCounterNotificationText.build(
+        taskLines:
+            formattedTitles ?? uncompletedTasks.map((t) => t.title).toList(),
+        assignmentLines: [
+          for (final a in assignments) assignmentCounterLine(a, l10n),
+        ],
+        l10n: l10n,
+      );
 
       await _notificationService.showTaskCountNotification(
-        uncompletedTasks.length,
-        titles,
+        text.total,
+        text.lines,
         largeIconPath: largeIconPath,
         isDarkText: !isDarkMode,
-        uncompletedTasksLabel: l10n.notificationUncompletedTasks(
-          uncompletedTasks.length,
-        ),
+        summary: text.summary,
+        uncompletedTasksLabel: l10n.notificationUncompletedTasks(text.total),
         tasksRemainingLabel: l10n.notificationTasksRemaining,
-        tasksSummaryLabel: l10n.notificationTasksSummary(
-          uncompletedTasks.length,
-        ),
+        tasksSummaryLabel: text.summary,
         addTaskLabel: l10n.notificationActionAddTask,
       );
     } catch (_) {}

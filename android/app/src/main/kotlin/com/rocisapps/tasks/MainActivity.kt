@@ -28,7 +28,8 @@ class MainActivity : FlutterFragmentActivity() {
                 val titles = call.argument<List<String>>("titles") ?: emptyList()
                 val largeIconPath = call.argument<String>("largeIconPath")
                 val isDarkText = call.argument<Boolean>("isDarkText") ?: false
-                val success = notificationHelper.showTaskCountNotification(count, titles, largeIconPath, isDarkText)
+                val summary = call.argument<String>("summary")
+                val success = notificationHelper.showTaskCountNotification(count, titles, largeIconPath, isDarkText, summary)
                 if (success) {
                     result.success(null)
                 } else {
