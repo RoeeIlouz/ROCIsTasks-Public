@@ -577,6 +577,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
               color: theme.colorScheme.primary,
             ),
             title: Text(l10n.showWeekNumbers),
+            subtitle: Text(l10n.showWeekNumbersHint),
             value: _showWeekNumbers,
             onChanged: (val) {
               HapticFeedback.selectionClick();

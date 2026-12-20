@@ -391,6 +391,7 @@
   "widgetThemeDark": "Oscuro sólido",
   "widgetThemeGlassmorphic": "Glassmorphism",
   "showWeekNumbers": "Mostrar números de semana",
+  "showWeekNumbersHint": "Toca un número de semana en el widget Calendario para ver esa semana",
   "weekendHighlights": "Destacar fines de semana",
   "startOfWeek": "Inicio de la semana",
   "sunday": "Domingo",

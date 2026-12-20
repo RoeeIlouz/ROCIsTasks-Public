@@ -387,6 +387,7 @@
   "monday": "Lundi",
   "saturday": "Samedi",
   "showWeekNumbers": "Afficher les numéros de semaine",
+  "showWeekNumbersHint": "Touchez un numéro de semaine dans le widget Calendrier pour voir cette semaine",
   "startOfWeek": "Début de la semaine",
   "sunday": "Dimanche",
   "weekendHighlights": "Mettre en évidence les week-ends",

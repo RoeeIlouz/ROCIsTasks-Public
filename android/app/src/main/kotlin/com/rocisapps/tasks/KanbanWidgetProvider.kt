@@ -32,6 +32,11 @@ class KanbanWidgetProvider : HomeWidgetProvider() {
         private const val REQ_TAB_DONE = 605
     }
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetLimitHelper.onWidgetsRemoved(context, appWidgetIds)
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,

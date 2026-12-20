@@ -387,6 +387,7 @@
   "monday": "Måndag",
   "saturday": "Lördag",
   "showWeekNumbers": "Visa veckonummer",
+  "showWeekNumbersHint": "Tryck på ett veckonummer i kalenderwidgeten för att se den veckan",
   "startOfWeek": "Start på veckan",
   "sunday": "Söndag",
   "weekendHighlights": "Markera helger",

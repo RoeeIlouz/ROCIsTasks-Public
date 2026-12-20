@@ -103,6 +103,11 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         R.id.widget_month_agenda_wd_6
     )
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetLimitHelper.onWidgetsRemoved(context, appWidgetIds)
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,

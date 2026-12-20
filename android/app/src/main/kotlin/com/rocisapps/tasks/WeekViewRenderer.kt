@@ -21,6 +21,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -77,6 +78,19 @@ object WeekViewRenderer {
         return cal
     }
 
+    /** How many weeks from this one the day [dateKey] (yyyy-MM-dd) falls in, or null if it isn't a date. */
+    fun weekOffset(dateKey: String, startOfWeek: Int): Int? {
+        val parts = dateKey.split("-").map { it.toIntOrNull() ?: return null }
+        if (parts.size != 3) return null
+        val day = Calendar.getInstance().apply {
+            clear()
+            set(parts[0], parts[1] - 1, parts[2])
+        }
+        // Rounded: a DST change makes one of the days 23 or 25 hours long.
+        val days = ((day.timeInMillis - weekStart(0, startOfWeek).timeInMillis) / 86_400_000.0).roundToInt()
+        return Math.floorDiv(days, 7)
+    }
+
     /**
      * The week's items from `today_agenda_data` (tasks, calendar events split per day,
      * Schedule classes). Items without an `end` (tasks) get the minimum block length.
@@ -86,6 +100,8 @@ object WeekViewRenderer {
         val array = try { JSONArray(json) } catch (_: Exception) { return items }
         for (i in 0 until array.length()) {
             val obj = array.optJSONObject(i) ?: continue
+            // Like the in-app calendar: tasks without a due date have no day to sit on.
+            if (obj.optBoolean("undated", false)) continue
             val dateOnly = obj.optString("dateOnly")
             val day = dayKeys.indexOf(dateOnly)
             if (day < 0) continue

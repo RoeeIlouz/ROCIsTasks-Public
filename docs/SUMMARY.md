@@ -2,6 +2,26 @@
 
 This file summarizes errors encountered and changes made to the codebase, ensuring new sessions can quickly align on the project's state.
 
+## Calendar Widget Week Mode And Widget Fixes - 2026-12-20 (1.0.1+126, Internal Testing)
+
+#### Problems & User Requirements
+* Tapping a week number on the Full Calendar widget should show that week inside the widget, with a way back to the month.
+* Follow-ups the user approved: per-widget paging, unlock the next widget on removal, a settings hint, and consistent handling of undated tasks.
+
+#### Solutions Applied
+* **Week mode:** `WeekViewPanel` (extracted from `WeekViewWidgetProvider`) draws the week timetable in either widget. Full Calendar stores `full_calendar_week_mode_<id>`; a back button returns to the month. Week numbers are tappable only within the saved data window (-8 to +16 weeks).
+* **Per-widget paging:** `full_calendar_offset_<id>` and `week_view_offset_<id>`, falling back to the shared value. PendingIntents carry a per-widget data URI.
+* **Free tier:** every provider's `onDeleted` calls `WidgetLimitHelper.onWidgetsRemoved`, which frees the slot and redraws the other widgets, so none keeps a stale "Free 1-Widget Limit".
+* **Undated tasks:** flagged `undated` in `today_agenda_data`; both week timetables skip them (like the in-app calendar), Month & Agenda still lists them.
+* Settings: hint under Show Week Numbers (`showWeekNumbersHint`, 8 languages). Cross-year week titles format each end separately.
+
+#### Errors Encountered
+* `auto_cycle.py` step 4: Shorebird defaulted to Flutter 3.50.2, which needs Gradle 9.3.1 (project has 9.1.0). Rebuilt with `shorebird release android --flutter-version=3.44.9` (same as 1.0.1+125), then ran `publish_internal.py`.
+
+#### Verification
+* Kotlin `WeekOffsetTest` and widget Dart tests pass; full `flutter analyze` and `flutter test` passed in the cycle.
+* Emulator (rocis_shots, release build): week mode, back, clamping, filters, per-widget Week View paging, settings hint, and Week View unlocking right after the Calendar widget was removed.
+
 ## Counter Ring: Assignment Colors By Course - 2026-12-17 (Patch 1 on 1.0.1+125)
 
 #### Problems & User Requirements

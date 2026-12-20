@@ -1082,6 +1082,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showWeekNumbers => 'Show Week Numbers';
 
   @override
+  String get showWeekNumbersHint =>
+      'Tap a week number on the Calendar widget to see that week';
+
+  @override
   String get weekendHighlights => 'Highlight Weekends';
 
   @override

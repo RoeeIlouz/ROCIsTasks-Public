@@ -1105,6 +1105,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showWeekNumbers => 'Wochennummern anzeigen';
 
   @override
+  String get showWeekNumbersHint =>
+      'Tippe im Kalender-Widget auf eine Wochennummer, um diese Woche zu sehen';
+
+  @override
   String get weekendHighlights => 'Wochenenden hervorheben';
 
   @override

@@ -1,8 +1,12 @@
 package com.rocisapps.tasks
 
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
+import android.net.Uri
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
@@ -24,12 +28,20 @@ object FullCalendarWidgetUtils {
     const val ACTION_PREV_MONTH = "com.rocisapps.tasks.ACTION_PREV_MONTH"
     const val ACTION_NEXT_MONTH = "com.rocisapps.tasks.ACTION_NEXT_MONTH"
     const val ACTION_TODAY = "com.rocisapps.tasks.ACTION_TODAY"
+    const val ACTION_OPEN_WEEK = "com.rocisapps.tasks.ACTION_FULL_OPEN_WEEK"
+    const val ACTION_BACK_TO_MONTH = "com.rocisapps.tasks.ACTION_FULL_BACK_TO_MONTH"
+    const val EXTRA_WEEK_DATE = "week_date"
 
     // SharedPreferences keys
     const val PREF_SHOW_TASKS = "full_calendar_show_tasks"
     const val PREF_SHOW_GOOGLE = "full_calendar_show_google"
     const val PREF_SHOW_SCHEDULE = "full_calendar_show_schedule"
     const val PREF_OFFSET = "full_calendar_offset"
+    // + widget id: the week that widget shows, as an offset from this one; absent = month view.
+    const val PREF_WEEK_MODE_PREFIX = "full_calendar_week_mode_"
+    // + widget id: that widget's month offset; falls back to PREF_OFFSET (the last month
+    // any widget paged to, which the app also uses to centre the event data it saves).
+    const val PREF_OFFSET_PREFIX = "full_calendar_offset_"
     const val PREF_THEME = "full_calendar_theme"
     const val PREF_SHOW_WEEK_NUMBERS = "full_calendar_show_week_numbers"
     const val PREF_WEEKEND_HIGHLIGHT = "full_calendar_weekend_highlight"
@@ -65,6 +77,27 @@ object FullCalendarWidgetUtils {
     const val REQUEST_CODE_PREV_MONTH = 304
     const val REQUEST_CODE_NEXT_MONTH = 305
     const val REQUEST_CODE_TODAY = 306
+
+    /** The month widget [appWidgetId] shows, as an offset from the current one. */
+    fun monthOffset(widgetData: SharedPreferences, appWidgetId: Int): Int =
+        widgetData.getInt(PREF_OFFSET_PREFIX + appWidgetId, widgetData.getInt(PREF_OFFSET, 0))
+
+    /**
+     * Switches widget [appWidgetId] to the week containing [date] (yyyy-MM-dd). The data URI
+     * keeps each widget's and week's PendingIntent distinct; a date, unlike an offset, stays
+     * right when the widget was last drawn on an earlier day.
+     */
+    fun openWeekIntent(context: Context, appWidgetId: Int, date: String): PendingIntent {
+        val intent = Intent(context, FullCalendarWidgetProvider::class.java).apply {
+            action = ACTION_OPEN_WEEK
+            data = Uri.parse("rocistasks://full_calendar_week/$appWidgetId/$date")
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            putExtra(EXTRA_WEEK_DATE, date)
+        }
+        return PendingIntent.getBroadcast(
+            context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
 
     /**
      * Parse highlight color safely from SharedPreferences with fallback to [DEFAULT_HIGHLIGHT_COLOR].

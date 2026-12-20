@@ -26,6 +26,11 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
         private const val MINUTE = 60_000L
     }
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetLimitHelper.onWidgetsRemoved(context, appWidgetIds)
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,

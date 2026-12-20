@@ -1074,6 +1074,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get showWeekNumbers => 'הצג מספרי שבועות';
 
   @override
+  String get showWeekNumbersHint =>
+      'הקישו על מספר שבוע בווידג׳ט היומן כדי לראות את אותו שבוע';
+
+  @override
   String get weekendHighlights => 'הדגש סופי שבוע';
 
   @override

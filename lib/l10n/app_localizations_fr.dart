@@ -1105,6 +1105,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get showWeekNumbers => 'Afficher les numéros de semaine';
 
   @override
+  String get showWeekNumbersHint =>
+      'Touchez un numéro de semaine dans le widget Calendrier pour voir cette semaine';
+
+  @override
   String get weekendHighlights => 'Mettre en évidence les week-ends';
 
   @override

@@ -154,6 +154,34 @@ object WidgetLocaleHelper {
         }
     }
 
+    /** Screen reader label of the week mode's back button. */
+    fun getBackToMonthText(locale: Locale): String {
+        return when (getNormalizedLanguage(locale)) {
+            "he" -> "חזרה לתצוגת חודש"
+            "es" -> "Volver al mes"
+            "de" -> "Zurück zum Monat"
+            "fr" -> "Retour au mois"
+            "ar" -> "العودة إلى الشهر"
+            "sv" -> "Tillbaka till månaden"
+            "hi" -> "महीने पर वापस जाएं"
+            else -> "Back to month"
+        }
+    }
+
+    /** Screen reader label of a tappable week number. */
+    fun getOpenWeekText(week: Int, locale: Locale): String {
+        return when (getNormalizedLanguage(locale)) {
+            "he" -> "פתיחת שבוע $week"
+            "es" -> "Abrir la semana $week"
+            "de" -> "Woche $week öffnen"
+            "fr" -> "Ouvrir la semaine $week"
+            "ar" -> "فتح الأسبوع $week"
+            "sv" -> "Öppna vecka $week"
+            "hi" -> "सप्ताह $week खोलें"
+            else -> "Open week $week"
+        }
+    }
+
     fun getThisWeekText(locale: Locale): String {
         return when (getNormalizedLanguage(locale)) {
             "he" -> "השבוע"

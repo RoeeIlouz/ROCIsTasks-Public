@@ -387,6 +387,7 @@
   "monday": "الإثنين",
   "saturday": "السبت",
   "showWeekNumbers": "عرض أرقام الأسابيع",
+  "showWeekNumbersHint": "اضغط على رقم أسبوع في أداة التقويم لعرض ذلك الأسبوع",
   "startOfWeek": "بداية الأسبوع",
   "sunday": "الأحد",
   "weekendHighlights": "تمييز عطلة نهاية الأسبوع",

@@ -391,6 +391,7 @@
   "widgetThemeDark": "כהה",
   "widgetThemeGlassmorphic": "אפקט זכוכית",
   "showWeekNumbers": "הצג מספרי שבועות",
+  "showWeekNumbersHint": "הקישו על מספר שבוע בווידג׳ט היומן כדי לראות את אותו שבוע",
   "weekendHighlights": "הדגש סופי שבוע",
   "startOfWeek": "תחילת השבוע",
   "sunday": "יום ראשון",

@@ -392,6 +392,10 @@
   "widgetThemeDark": "Solid Dark",
   "widgetThemeGlassmorphic": "Glassmorphism",
   "showWeekNumbers": "Show Week Numbers",
+  "showWeekNumbersHint": "Tap a week number on the Calendar widget to see that week",
+  "@showWeekNumbersHint": {
+    "description": "Subtitle of the Show Week Numbers switch in widget settings"
+  },
   "weekendHighlights": "Highlight Weekends",
   "startOfWeek": "Start of Week",
   "sunday": "Sunday",

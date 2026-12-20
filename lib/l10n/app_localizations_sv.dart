@@ -1093,6 +1093,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get showWeekNumbers => 'Visa veckonummer';
 
   @override
+  String get showWeekNumbersHint =>
+      'Tryck på ett veckonummer i kalenderwidgeten för att se den veckan';
+
+  @override
   String get weekendHighlights => 'Markera helger';
 
   @override

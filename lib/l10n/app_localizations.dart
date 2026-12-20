@@ -2149,6 +2149,12 @@ abstract class AppLocalizations {
   /// **'Show Week Numbers'**
   String get showWeekNumbers;
 
+  /// Subtitle of the Show Week Numbers switch in widget settings
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a week number on the Calendar widget to see that week'**
+  String get showWeekNumbersHint;
+
   /// No description provided for @weekendHighlights.
   ///
   /// In en, this message translates to:

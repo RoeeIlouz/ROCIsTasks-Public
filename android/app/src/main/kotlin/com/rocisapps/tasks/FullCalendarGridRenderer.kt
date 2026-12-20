@@ -164,9 +164,10 @@ object FullCalendarGridRenderer {
         context: Context,
         widgetData: SharedPreferences,
         palette: FullCalendarWidgetUtils.Palette,
-        isRtl: Boolean
+        isRtl: Boolean,
+        appWidgetId: Int
     ): List<RemoteViews> {
-        val offset = widgetData.getInt(FullCalendarWidgetUtils.PREF_OFFSET, 0)
+        val offset = FullCalendarWidgetUtils.monthOffset(widgetData, appWidgetId)
         val startOfWeek = widgetData.getInt(
             FullCalendarWidgetUtils.PREF_START_OF_WEEK, FullCalendarWidgetUtils.DEFAULT_START_OF_WEEK
         )
@@ -196,8 +197,24 @@ object FullCalendarGridRenderer {
                 if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             )
             views.setViewVisibility(R.id.widget_full_week_num_root, if (showWeekNumbers) View.VISIBLE else View.GONE)
-            views.setTextViewText(R.id.widget_full_week_num_text, week[0].optInt("weekNumber", 0).toString())
-            views.setTextColor(R.id.widget_full_week_num_text, palette.onSurfaceFaded)
+            val weekNumber = week[0].optInt("weekNumber", 0)
+            views.setTextViewText(R.id.widget_full_week_num_text, weekNumber.toString())
+            // Tapping the number shows that week's timetable in this widget, as long as
+            // the agenda data covers it; those numbers read in the accent.
+            val firstDay = days[0].optString("date", "")
+            val weekOffset = WeekViewRenderer.weekOffset(firstDay, startOfWeek)
+            val opensWeek = weekOffset != null && weekOffset in WeekViewPanel.MIN_OFFSET..WeekViewPanel.MAX_OFFSET
+            views.setTextColor(R.id.widget_full_week_num_text, if (opensWeek) palette.primary else palette.onSurfaceFaded)
+            if (showWeekNumbers && opensWeek) {
+                views.setOnClickPendingIntent(
+                    R.id.widget_full_week_num_root,
+                    FullCalendarWidgetUtils.openWeekIntent(context, appWidgetId, firstDay)
+                )
+                views.setContentDescription(
+                    R.id.widget_full_week_num_root,
+                    WidgetLocaleHelper.getOpenWeekText(weekNumber, WidgetLocaleHelper.getWidgetLocale(widgetData))
+                )
+            }
 
             days.forEachIndexed { col, day ->
                 renderCell(context, views, dayIds[col], day, palette, todayStr, selectedDate, weekendHighlight)

@@ -540,6 +540,9 @@ class WidgetDataService {
         'dateDisplay': dateOnlyFormatted,
         'timeDisplay': isAllDay ? allDayLabel : clock.format(taskDate),
         'isAllDay': isAllDay,
+        // Shown on today in Month & Agenda's list; the week timetables skip it,
+        // like the in-app calendar.
+        'undated': t.dueDate == null,
         'sortMinutes': _sortMinutes(t.dueDate, allDay: isAllDay),
         'isCompleted': false,
         'priority': t.priority.name,

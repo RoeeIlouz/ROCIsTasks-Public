@@ -392,6 +392,7 @@
   "widgetThemeDark": "सॉलिड डार्क",
   "widgetThemeGlassmorphic": "ग्लासमॉर्फिज़्म",
   "showWeekNumbers": "सप्ताह संख्या दिखाएं",
+  "showWeekNumbersHint": "उस सप्ताह को देखने के लिए कैलेंडर विजेट पर सप्ताह संख्या पर टैप करें",
   "weekendHighlights": "वीकेंड हाइलाइट करें",
   "startOfWeek": "सप्ताह की शुरुआत",
   "sunday": "रविवार",

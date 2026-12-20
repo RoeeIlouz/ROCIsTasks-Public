@@ -1075,6 +1075,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showWeekNumbers => 'عرض أرقام الأسابيع';
 
   @override
+  String get showWeekNumbersHint =>
+      'اضغط على رقم أسبوع في أداة التقويم لعرض ذلك الأسبوع';
+
+  @override
   String get weekendHighlights => 'تمييز عطلة نهاية الأسبوع';
 
   @override

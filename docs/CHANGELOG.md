@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1+126] - 2026-12-20
+
+### Added
+- Tap a week number on the Calendar widget to see that week as a timetable in the widget, with a button back to the month. Each Calendar and Week View widget now pages on its own. Removing a widget on the free plan unlocks the next one right away. Week timetables skip tasks without a due date, like the in-app calendar. Week titles across New Year fit the header.
+
 ## [1.0.1+125] - 2026-12-17 (Patch 1)
 
 ### Changed

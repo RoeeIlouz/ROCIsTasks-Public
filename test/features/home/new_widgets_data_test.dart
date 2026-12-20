@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:device_calendar/device_calendar.dart';
@@ -62,6 +63,19 @@ void main() {
         completes,
       );
       expect(savedWidgetData.containsKey('today_agenda_data'), isTrue);
+    });
+
+    test('updateWeekViewWidget marks only undated tasks as undated', () async {
+      final tasks = [
+        Task(id: 'dated', title: 'Dated', dueDate: DateTime.now()),
+        Task(id: 'undated', title: 'Undated'),
+      ];
+      await service.updateWeekViewWidget(tasks, (id) => null);
+      final items = (jsonDecode(savedWidgetData['today_agenda_data'] as String) as List)
+          .cast<Map<String, dynamic>>();
+      final byId = {for (final i in items) i['id']: i};
+      expect(byId['dated']!['undated'], isFalse);
+      expect(byId['undated']!['undated'], isTrue);
     });
 
     test('updateMonthAgendaWidget handles tasks without errors', () async {

@@ -387,6 +387,7 @@
   "monday": "Montag",
   "saturday": "Samstag",
   "showWeekNumbers": "Wochennummern anzeigen",
+  "showWeekNumbersHint": "Tippe im Kalender-Widget auf eine Wochennummer, um diese Woche zu sehen",
   "startOfWeek": "Wochenbeginn",
   "sunday": "Sonntag",
   "weekendHighlights": "Wochenenden hervorheben",

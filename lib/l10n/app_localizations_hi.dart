@@ -1090,6 +1090,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get showWeekNumbers => 'सप्ताह संख्या दिखाएं';
 
   @override
+  String get showWeekNumbersHint =>
+      'उस सप्ताह को देखने के लिए कैलेंडर विजेट पर सप्ताह संख्या पर टैप करें';
+
+  @override
   String get weekendHighlights => 'वीकेंड हाइलाइट करें';
 
   @override

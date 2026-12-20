@@ -22,6 +22,11 @@ class TaskWidgetProvider : HomeWidgetProvider() {
         const val PREF_FILTER_KEY = "widget_filter_mode" // 0: All, 1: Today, 2: High, 3: Overdue (Pro), 4: Pinned (Pro)
     }
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetLimitHelper.onWidgetsRemoved(context, appWidgetIds)
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,

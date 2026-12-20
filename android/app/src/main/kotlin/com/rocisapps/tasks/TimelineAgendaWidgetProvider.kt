@@ -15,6 +15,11 @@ import java.util.Locale
 
 class TimelineAgendaWidgetProvider : HomeWidgetProvider() {
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetLimitHelper.onWidgetsRemoved(context, appWidgetIds)
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
