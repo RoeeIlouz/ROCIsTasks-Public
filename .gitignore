@@ -122,3 +122,6 @@ assets/design-tokens.css
 assets/design-tokens.json
 # Archived one-off reports
 docs/archive/
+
+# Marketing build QA credentials (see marketing_qa.example.json)
+marketing_qa.json
