@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
+import 'package:rocis_tasks/shared/ui/widgets/pdf_viewer_screen.dart';
 
 /// Utility for parsing, previewing, and opening task file attachments.
 class AttachmentUtils {
@@ -58,6 +59,11 @@ class AttachmentUtils {
     return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].contains(ext);
   }
 
+  /// Check if the attachment is a PDF, by extension.
+  static bool isPdfFile(String path) {
+    return getFilename(path).toLowerCase().endsWith('.pdf');
+  }
+
   /// Open or preview attachment file.
   static Future<void> openAttachment(BuildContext context, String path) async {
     if (path.trim().isEmpty) return;
@@ -83,6 +89,34 @@ class AttachmentUtils {
         _showImagePreviewDialog(context, filename, Image.network(path));
         return;
       }
+    }
+
+    if (isPdfFile(path)) {
+      if (isWebUrl) {
+        final uri = Uri.parse(path);
+        _showPdfViewer(
+          context,
+          PdfViewerScreen.uri(
+            title: filename,
+            uri: uri,
+            onOpenExternally: () => _launchExternally(context, uri, filename),
+          ),
+        );
+        return;
+      } else if (!kIsWeb && File(path).existsSync()) {
+        _showPdfViewer(
+          context,
+          PdfViewerScreen.file(
+            title: filename,
+            path: path,
+            onOpenExternally: () =>
+                _launchExternally(context, Uri.file(path), filename),
+          ),
+        );
+        return;
+      }
+      // Missing local file or local path on web: fall through to the
+      // existing error handling below.
     }
 
     // For non-images or remote files
@@ -113,29 +147,7 @@ class AttachmentUtils {
         return;
       }
 
-      final uri = Uri.file(path);
-      bool launched = false;
-
-      try {
-        launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } catch (_) {
-        launched = false;
-      }
-
-      if (!launched) {
-        try {
-          launched = await launchUrl(uri, mode: LaunchMode.platformDefault);
-        } catch (_) {
-          launched = false;
-        }
-      }
-
-      if (!launched && context.mounted) {
-        _showErrorSnackBar(
-          context,
-          AppLocalizations.of(context)!.noAppToOpen(filename),
-        );
-      }
+      await _launchExternally(context, Uri.file(path), filename);
     } else {
       _showErrorSnackBar(
         context,
@@ -145,8 +157,9 @@ class AttachmentUtils {
   }
 
   /// Open an attachment that only exists in memory (downloaded from the cloud
-  /// rather than stored on this device). Images preview in a zoomable dialog;
-  /// anything else goes to the system share sheet so another app can open it.
+  /// rather than stored on this device). Images preview in a zoomable dialog
+  /// and PDFs open in the in-app viewer; anything else goes to the system
+  /// share sheet so another app can open it.
   static Future<void> openBytes(
     BuildContext context, {
     required String name,
@@ -157,6 +170,25 @@ class AttachmentUtils {
       _showImagePreviewDialog(context, name, Image.memory(bytes));
       return;
     }
+    if (mime == 'application/pdf' || isPdfFile(name)) {
+      _showPdfViewer(
+        context,
+        PdfViewerScreen.data(
+          title: name,
+          data: bytes,
+          onOpenExternally: () => _shareBytes(name, mime, bytes),
+        ),
+      );
+      return;
+    }
+    await _shareBytes(name, mime, bytes);
+  }
+
+  static Future<void> _shareBytes(
+    String name,
+    String mime,
+    Uint8List bytes,
+  ) async {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(bytes, mimeType: mime)],
@@ -164,6 +196,46 @@ class AttachmentUtils {
         title: name,
       ),
     );
+  }
+
+  static bool get _isMobile =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  static void _showPdfViewer(BuildContext context, PdfViewerScreen screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  /// Hand a file or link to another app. On Android and iOS a local file goes
+  /// through the share sheet: Android 7+ refuses to pass `file://` URIs to
+  /// other apps, so launching one always fails there.
+  static Future<void> _launchExternally(
+    BuildContext context,
+    Uri uri,
+    String filename,
+  ) async {
+    if (uri.isScheme('file') && _isMobile) {
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(uri.toFilePath())], title: filename),
+      );
+      return;
+    }
+    var launched = false;
+    try {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!launched) {
+      try {
+        launched = await launchUrl(uri, mode: LaunchMode.platformDefault);
+      } catch (_) {}
+    }
+    if (!launched && context.mounted) {
+      _showErrorSnackBar(
+        context,
+        AppLocalizations.of(context)!.noAppToOpen(filename),
+      );
+    }
   }
 
   static void _showImagePreviewDialog(
@@ -206,22 +278,11 @@ class AttachmentUtils {
                     IconButton(
                       icon: const Icon(Icons.open_in_new_rounded, size: 20),
                       tooltip: AppLocalizations.of(context)!.openExternally,
-                      onPressed: () async {
-                        final uri = Uri.file(localPath);
-                        try {
-                          await launchUrl(
-                            uri,
-                            mode: LaunchMode.externalApplication,
-                          );
-                        } catch (_) {
-                          try {
-                            await launchUrl(
-                              uri,
-                              mode: LaunchMode.platformDefault,
-                            );
-                          } catch (_) {}
-                        }
-                      },
+                      onPressed: () => _launchExternally(
+                        context,
+                        Uri.file(localPath),
+                        filename,
+                      ),
                     ),
                   IconButton(
                     tooltip: MaterialLocalizations.of(

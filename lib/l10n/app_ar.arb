@@ -547,6 +547,8 @@
   "pinSaved": "تم حفظ رقم PIN",
   "orDivider": "أو",
   "openExternally": "فتح خارجيًا",
+  "pdfPageIndicator": "الصفحة {page} من {count}",
+  "pdfCouldNotDisplay": "تعذّر عرض ملف PDF هذا",
   "syncDeviceCalendar": "مزامنة تقويم الجهاز",
   "openInRocisSchedule": "فتح في ROCIs Schedule",
   "syncCalendars": "مزامنة التقويمات",

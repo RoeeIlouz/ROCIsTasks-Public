@@ -2995,6 +2995,18 @@ abstract class AppLocalizations {
   /// **'Open externally'**
   String get openExternally;
 
+  /// No description provided for @pdfPageIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String pdfPageIndicator(int page, int count);
+
+  /// No description provided for @pdfCouldNotDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t display this PDF'**
+  String get pdfCouldNotDisplay;
+
   /// No description provided for @syncDeviceCalendar.
   ///
   /// In en, this message translates to:

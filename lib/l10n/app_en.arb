@@ -578,6 +578,18 @@
   "pinSaved": "PIN saved",
   "orDivider": "OR",
   "openExternally": "Open externally",
+  "pdfPageIndicator": "Page {page} of {count}",
+  "@pdfPageIndicator": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfCouldNotDisplay": "Couldn't display this PDF",
   "syncDeviceCalendar": "Sync Device Calendar",
   "openInRocisSchedule": "Open in ROCIs Schedule",
   "syncCalendars": "Sync Calendars",

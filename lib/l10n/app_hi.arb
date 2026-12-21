@@ -547,6 +547,8 @@
   "pinSaved": "PIN सहेजा गया",
   "orDivider": "या",
   "openExternally": "बाहर खोलें",
+  "pdfPageIndicator": "पृष्ठ {page} / {count}",
+  "pdfCouldNotDisplay": "यह PDF नहीं दिखाया जा सका",
   "syncDeviceCalendar": "डिवाइस कैलेंडर सिंक करें",
   "openInRocisSchedule": "ROCIs Schedule में खोलें",
   "syncCalendars": "कैलेंडर सिंक करें",

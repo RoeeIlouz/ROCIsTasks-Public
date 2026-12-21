@@ -1560,6 +1560,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openExternally => 'Abrir externamente';
 
   @override
+  String pdfPageIndicator(int page, int count) {
+    return 'Página $page de $count';
+  }
+
+  @override
+  String get pdfCouldNotDisplay => 'No se pudo mostrar este PDF';
+
+  @override
   String get syncDeviceCalendar => 'Sincronizar calendario del dispositivo';
 
   @override

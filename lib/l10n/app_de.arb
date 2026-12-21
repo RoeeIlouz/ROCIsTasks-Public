@@ -547,6 +547,8 @@
   "pinSaved": "PIN gespeichert",
   "orDivider": "ODER",
   "openExternally": "Extern öffnen",
+  "pdfPageIndicator": "Seite {page} von {count}",
+  "pdfCouldNotDisplay": "Dieses PDF kann nicht angezeigt werden",
   "syncDeviceCalendar": "Gerätekalender synchronisieren",
   "openInRocisSchedule": "In ROCIs Schedule öffnen",
   "syncCalendars": "Kalender synchronisieren",

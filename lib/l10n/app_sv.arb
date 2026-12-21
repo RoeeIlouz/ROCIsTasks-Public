@@ -547,6 +547,8 @@
   "pinSaved": "PIN sparad",
   "orDivider": "ELLER",
   "openExternally": "Öppna externt",
+  "pdfPageIndicator": "Sida {page} av {count}",
+  "pdfCouldNotDisplay": "Det gick inte att visa denna PDF",
   "syncDeviceCalendar": "Synka enhetens kalender",
   "openInRocisSchedule": "Öppna i ROCIs Schedule",
   "syncCalendars": "Synka kalendrar",

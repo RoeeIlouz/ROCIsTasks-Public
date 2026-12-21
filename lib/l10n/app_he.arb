@@ -546,6 +546,8 @@
   "pinSaved": "ה-PIN נשמר",
   "orDivider": "או",
   "openExternally": "פתח באפליקציה חיצונית",
+  "pdfPageIndicator": "עמוד {page} מתוך {count}",
+  "pdfCouldNotDisplay": "לא ניתן להציג את קובץ ה-PDF",
   "syncDeviceCalendar": "סנכרן את לוח השנה במכשיר",
   "openInRocisSchedule": "פתח ב-ROCIs Schedule",
   "syncCalendars": "סנכרן לוחות שנה",

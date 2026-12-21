@@ -1529,6 +1529,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get openExternally => 'פתח באפליקציה חיצונית';
 
   @override
+  String pdfPageIndicator(int page, int count) {
+    return 'עמוד $page מתוך $count';
+  }
+
+  @override
+  String get pdfCouldNotDisplay => 'לא ניתן להציג את קובץ ה-PDF';
+
+  @override
   String get syncDeviceCalendar => 'סנכרן את לוח השנה במכשיר';
 
   @override

@@ -1545,6 +1545,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get openExternally => 'बाहर खोलें';
 
   @override
+  String pdfPageIndicator(int page, int count) {
+    return 'पृष्ठ $page / $count';
+  }
+
+  @override
+  String get pdfCouldNotDisplay => 'यह PDF नहीं दिखाया जा सका';
+
+  @override
   String get syncDeviceCalendar => 'डिवाइस कैलेंडर सिंक करें';
 
   @override
