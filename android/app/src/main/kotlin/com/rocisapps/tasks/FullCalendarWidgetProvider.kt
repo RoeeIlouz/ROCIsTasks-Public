@@ -81,7 +81,7 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
                 val views = if (weekOffset != null && showWeek) {
                     buildWeekViews(context, appWidgetManager, appWidgetId, widgetData, weekOffset)
                 } else {
-                    buildViews(context, appWidgetId, widgetData)
+                    buildViews(context, appWidgetManager, appWidgetId, widgetData)
                 }
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             } catch (e: Exception) {
@@ -90,7 +90,10 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
         }
     }
 
-    /** The timetable is drawn to the widget's size, so week mode redraws on resize. */
+    /**
+     * Both modes are drawn to the widget's size (the week timetable, and the
+     * number of event pills per day in the month), so redraw on resize.
+     */
     override fun onAppWidgetOptionsChanged(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -99,9 +102,7 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
         val widgetData = es.antonborri.home_widget.HomeWidgetPlugin.getData(context)
-        if (weekModeOffset(widgetData, appWidgetId) != null) {
-            onUpdate(context, appWidgetManager, intArrayOf(appWidgetId), widgetData)
-        }
+        onUpdate(context, appWidgetManager, intArrayOf(appWidgetId), widgetData)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
@@ -167,7 +168,12 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
         )
     }
 
-    private fun buildViews(context: Context, appWidgetId: Int, widgetData: SharedPreferences): RemoteViews {
+    private fun buildViews(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        widgetData: SharedPreferences
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_full_calendar_layout)
         val theme = widgetData.getString(FullCalendarWidgetUtils.PREF_THEME, FullCalendarWidgetUtils.DEFAULT_THEME)
             ?: FullCalendarWidgetUtils.DEFAULT_THEME
@@ -256,7 +262,8 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
 
         // 5. Weeks of the month.
         views.removeAllViews(R.id.widget_full_calendar_grid)
-        FullCalendarGridRenderer.buildRows(context, widgetData, palette, isRtl, appWidgetId).forEach {
+        val (_, heightDp) = WeekViewPanel.widgetSizeDp(context, appWidgetManager, appWidgetId)
+        FullCalendarGridRenderer.buildRows(context, widgetData, palette, isRtl, appWidgetId, heightDp).forEach {
             views.addView(R.id.widget_full_calendar_grid, it)
         }
 

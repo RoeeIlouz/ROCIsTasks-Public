@@ -120,7 +120,7 @@ object WeekViewPanel {
         HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("rocistasks://calendar?date=$dateKey"))
 
     /** The widget's current size: portrait uses min width / max height, landscape the reverse. */
-    private fun widgetSizeDp(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int): Pair<Int, Int> {
+    fun widgetSizeDp(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int): Pair<Int, Int> {
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
         val landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val width = options?.getInt(

@@ -144,6 +144,80 @@
                     android:textSize="8sp" />
             </FrameLayout>
 
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_0_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_0_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_0_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_0_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_0_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_0_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_0_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_0_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
             <LinearLayout
                 android:id="@+id/widget_full_dots_0"
                 android:layout_width="wrap_content"
@@ -305,6 +379,80 @@
             android:tint="#596366F1" />
                 <TextView android:textColor="#FF1B1B21"
                     android:id="@+id/widget_full_event_text_1_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_1_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_1_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_1_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_1_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_1_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_1_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_1_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_1_4"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -496,6 +644,80 @@
                     android:textSize="8sp" />
             </FrameLayout>
 
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_2_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_2_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_2_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_2_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_2_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_2_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_2_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_2_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
             <LinearLayout
                 android:id="@+id/widget_full_dots_2"
                 android:layout_width="wrap_content"
@@ -657,6 +879,80 @@
             android:tint="#596366F1" />
                 <TextView android:textColor="#FF1B1B21"
                     android:id="@+id/widget_full_event_text_3_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_3_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_3_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_3_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_3_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_3_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_3_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_3_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_3_4"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -848,6 +1144,80 @@
                     android:textSize="8sp" />
             </FrameLayout>
 
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_4_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_4_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_4_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_4_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_4_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_4_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_4_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_4_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
             <LinearLayout
                 android:id="@+id/widget_full_dots_4"
                 android:layout_width="wrap_content"
@@ -1024,6 +1394,80 @@
                     android:textSize="8sp" />
             </FrameLayout>
 
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_5_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_5_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_5_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_5_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_5_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_5_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_5_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_5_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
             <LinearLayout
                 android:id="@+id/widget_full_dots_5"
                 android:layout_width="wrap_content"
@@ -1185,6 +1629,80 @@
             android:tint="#596366F1" />
                 <TextView android:textColor="#FF1B1B21"
                     android:id="@+id/widget_full_event_text_6_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_6_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_6_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_6_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_6_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:singleLine="true"
+                    android:textSize="8sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_full_event_box_6_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/widget_full_event_fill_6_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_fill"
+            android:tint="#266366F1" />
+                <ImageView
+                    android:id="@+id/widget_full_event_stroke_6_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_event_badge_stroke"
+            android:tint="#596366F1" />
+                <TextView android:textColor="#FF1B1B21"
+                    android:id="@+id/widget_full_event_text_6_4"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
