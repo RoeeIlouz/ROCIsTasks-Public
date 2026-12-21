@@ -2,6 +2,21 @@
 
 This file summarizes errors encountered and changes made to the codebase, ensuring new sessions can quickly align on the project's state.
 
+## In-App PDF Viewer And Quick-Add Drag To Expand - 2026-12-21 (1.0.1+127, Internal Testing + Patch 1)
+
+#### Problems & User Requirements
+* View PDF attachments on tasks and ROCIs Schedule assignments inside the app.
+* Drag the quick-add sheet's handle up to open the full New Task screen.
+
+#### Solutions Applied
+* **PDF viewer:** `pdfrx` 2.4.8 and `PdfViewerScreen` (`lib/shared/ui/widgets/`), opened from `AttachmentUtils.openAttachment` (local files, URLs) and `openBytes` (cloud assignment attachments). Glass page indicator, error view with an open-externally action. Strings in 8 languages. Needs a full release (native PDFium).
+* **Open externally:** on Android/iOS local files go through the share sheet; launching `file://` URIs always failed on Android 7+ (FileUriExposed), so local non-image attachments never opened in another app before.
+* **Quick-add drag to expand (Patch 1):** the handle in `QuickAddTaskBottomSheet` follows an upward drag; past 72 px or a fling it opens `AddTaskScreen`, passing the typed title, date, priority and category. Drag down dismisses, tap opens.
+
+#### Errors Encountered
+* `isPdfFile` first matched a bare file named `pdf`; now requires the `.pdf` extension.
+* Verified on the rocis_shots emulator (release R8 build with `SCREENSHOT_PREMIUM`): PDF renders, page counter, error view, share sheet. Cloud assignment PDFs and web not tested on a device. The drag-to-expand patch was not tested on a device (widget tests only).
+
 ## Calendar Widget Week Mode And Widget Fixes - 2026-12-20 (1.0.1+126, Internal Testing)
 
 #### Problems & User Requirements

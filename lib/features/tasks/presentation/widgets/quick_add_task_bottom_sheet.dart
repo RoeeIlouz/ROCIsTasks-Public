@@ -20,6 +20,9 @@ class QuickAddTaskBottomSheet extends StatefulWidget {
   final DateTime? initialDueDate;
   final String? initialCategoryId;
 
+  /// The drag handle: drag it up to open the full add task screen.
+  static const dragHandleKey = ValueKey('quickAddDragHandle');
+
   const QuickAddTaskBottomSheet({
     super.key,
     this.initialDueDate,
@@ -41,6 +44,14 @@ class _QuickAddTaskBottomSheetState extends State<QuickAddTaskBottomSheet> {
 
   NlpResult? _nlpResult;
   bool _isSubmitting = false;
+
+  /// How far the sheet has been dragged by its handle: negative is up.
+  double _dragOffset = 0;
+  bool _expanding = false;
+
+  /// Upward drag (logical px) or fling speed that opens the full screen.
+  static const double _expandDistance = 72;
+  static const double _expandVelocity = 600;
 
   @override
   void initState() {
@@ -144,12 +155,20 @@ class _QuickAddTaskBottomSheetState extends State<QuickAddTaskBottomSheet> {
   }
 
   void _openFullAddTaskScreen() {
-    Navigator.pop(context);
-    Navigator.push(
-      context,
+    if (_expanding) return;
+    _expanding = true;
+    final themeService = Provider.of<ThemeService>(context, listen: false);
+    final rawText = _textController.text.trim();
+    final title = (_nlpResult != null && themeService.autoRemoveNlpDates)
+        ? _nlpResult!.title
+        : rawText;
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.push(
       MaterialPageRoute(
         builder: (context) => AddTaskScreen(
           task: null,
+          initialTitle: title.isEmpty ? null : title,
           initialDueDate: _selectedDate,
           initialPriority: _priority,
           initialCategoryId: _selectedCategoryId,
@@ -157,6 +176,28 @@ class _QuickAddTaskBottomSheetState extends State<QuickAddTaskBottomSheet> {
         fullscreenDialog: true,
       ),
     );
+  }
+
+  void _onHandleDragUpdate(DragUpdateDetails details) {
+    setState(() {
+      // Follow the finger downward; resist upward so it feels like a pull.
+      final next = _dragOffset + details.delta.dy;
+      _dragOffset = next < 0 ? next.clamp(-_expandDistance * 1.6, 0) : next;
+    });
+  }
+
+  void _onHandleDragEnd(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (_dragOffset <= -_expandDistance || velocity <= -_expandVelocity) {
+      HapticFeedback.mediumImpact();
+      _openFullAddTaskScreen();
+      return;
+    }
+    if (_dragOffset >= _expandDistance || velocity >= _expandVelocity) {
+      Navigator.pop(context);
+      return;
+    }
+    setState(() => _dragOffset = 0);
   }
 
   Future<void> _pickCustomDate() async {
@@ -304,7 +345,14 @@ class _QuickAddTaskBottomSheetState extends State<QuickAddTaskBottomSheet> {
 
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Container(
+    final pullingUp = _dragOffset < 0;
+
+    return AnimatedContainer(
+      duration: _dragOffset == 0
+          ? const Duration(milliseconds: 180)
+          : Duration.zero,
+      curve: Curves.easeOut,
+      transform: Matrix4.translationValues(0, _dragOffset, 0),
       padding: EdgeInsets.only(bottom: bottomInset),
       child: SafeArea(
         top: false,
@@ -317,18 +365,40 @@ class _QuickAddTaskBottomSheetState extends State<QuickAddTaskBottomSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Drag handle pill
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(2),
+                // Drag handle pill: drag up to open the full add task
+                // screen, down to dismiss.
+                Semantics(
+                  button: true,
+                  label: l10n.moreOptions,
+                  onTap: _openFullAddTaskScreen,
+                  child: GestureDetector(
+                    key: QuickAddTaskBottomSheet.dragHandleKey,
+                    behavior: HitTestBehavior.opaque,
+                    onVerticalDragUpdate: _onHandleDragUpdate,
+                    onVerticalDragEnd: _onHandleDragEnd,
+                    onTap: _openFullAddTaskScreen,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 24,
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 150),
+                          width: pullingUp ? 56 : 36,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: pullingUp
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.2,
+                                  ),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
 
                 // Main Text Input Field
                 BidiTextFieldBuilder(
