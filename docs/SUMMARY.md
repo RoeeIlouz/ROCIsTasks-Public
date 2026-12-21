@@ -2,6 +2,8 @@
 
 This file summarizes errors encountered and changes made to the codebase, ensuring new sessions can quickly align on the project's state.
 
+Entries are in order, newest first. Each one says what the user saw, what changed, and what was or wasn't tested; file and function names are on the "Technical" line. Lines starting with "Story:" are open questions for the devlog, to be answered by the developer. Entries before 2026-07-17 were written afterwards from git history and the CHANGELOG; see "Before July 17, 2026: How These Entries Were Written" near the end.
+
 ## Full Calendar Widget: More Event Pills On Taller Widgets - 2026-12-21 (1.0.1+128, Internal Testing)
 
 #### Problems & User Requirements
@@ -41,2810 +43,2657 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 #### Errors Encountered
 * PDF detection first treated a file named just `pdf` (no extension) as a PDF; it now requires `.pdf`.
 * Verified on the rocis_shots emulator with a release build: pages render, the counter updates, a broken file shows the error view, and the share sheet opens. Cloud assignment PDFs and the web app were not tested on a device.
-
 ## Calendar Widget Week Mode And Widget Fixes - 2026-12-20 (1.0.1+126, Internal Testing)
 
 #### Problems & User Requirements
-* Tapping a week number on the Full Calendar widget should show that week inside the widget, with a way back to the month.
-* Follow-ups the user approved: per-widget paging, unlock the next widget on removal, a settings hint, and consistent handling of undated tasks.
+* On the Full Calendar widget, the week numbers did nothing when tapped. The request: tap a week number to see that week inside the widget, with a way back to the month.
+* Follow-ups the user approved: each widget should page through months on its own, removing a widget on the free plan should unlock the next one, a short hint in Settings, and the same handling of tasks without a due date everywhere.
 
 #### Solutions Applied
-* **Week mode:** `WeekViewPanel` (extracted from `WeekViewWidgetProvider`) draws the week timetable in either widget. Full Calendar stores `full_calendar_week_mode_<id>`; a back button returns to the month. Week numbers are tappable only within the saved data window (-8 to +16 weeks).
-* **Per-widget paging:** `full_calendar_offset_<id>` and `week_view_offset_<id>`, falling back to the shared value. PendingIntents carry a per-widget data URI.
-* **Free tier:** every provider's `onDeleted` calls `WidgetLimitHelper.onWidgetsRemoved`, which frees the slot and redraws the other widgets, so none keeps a stale "Free 1-Widget Limit".
-* **Undated tasks:** flagged `undated` in `today_agenda_data`; both week timetables skip them (like the in-app calendar), Month & Agenda still lists them.
-* Settings: hint under Show Week Numbers (`showWeekNumbersHint`, 8 languages). Cross-year week titles format each end separately.
+* Tapping a week number now shows that week as a timetable inside the widget, with a back button to the month. Week numbers can only be tapped for weeks the widget has data for (8 weeks back to 16 weeks ahead).
+* Each Full Calendar and Week View widget now remembers its own month or week, so paging one no longer moves the others.
+* On the free plan, removing a widget frees its slot and redraws the remaining widgets, so none of them stays stuck on the "Free 1-Widget Limit" message.
+* Both week timetables now skip tasks that have no due date, like the in-app calendar; the Month & Agenda widget still lists them.
+* Settings shows a hint under "Show Week Numbers" (8 languages). Week titles that cross New Year now fit the header.
+* **Technical:** `WeekViewPanel` (extracted from `WeekViewWidgetProvider`), prefs `full_calendar_week_mode_<id>`, `full_calendar_offset_<id>`, `week_view_offset_<id>`; `WidgetLimitHelper.onWidgetsRemoved` from every provider's `onDeleted`; `undated` flag in `today_agenda_data`; ARB key `showWeekNumbersHint`.
+
+#### Testing
+* Tested: Kotlin `WeekOffsetTest`, the widget Dart tests, and the full `flutter analyze` and `flutter test` run.
+* Tested on the rocis_shots emulator with a release build: week mode, back button, the week limits, filters, per-widget paging, the Settings hint, and the Week View widget unlocking right after the Calendar widget was removed.
 
 #### Errors Encountered
-* `auto_cycle.py` step 4: Shorebird defaulted to Flutter 3.50.2, which needs Gradle 9.3.1 (project has 9.1.0). Rebuilt with `shorebird release android --flutter-version=3.44.9` (same as 1.0.1+125), then ran `publish_internal.py`.
-
-#### Verification
-* Kotlin `WeekOffsetTest` and widget Dart tests pass; full `flutter analyze` and `flutter test` passed in the cycle.
-* Emulator (rocis_shots, release build): week mode, back, clamping, filters, per-widget Week View paging, settings hint, and Week View unlocking right after the Calendar widget was removed.
+* The release script's build step failed: Shorebird picked Flutter 3.50.2, which needs Gradle 9.3.1 while the project had 9.1.0. Rebuilt with Flutter 3.44.9 (the version used for 1.0.1+125) and then ran the Play upload by hand.
 
 ## Counter Ring: Assignment Colors By Course - 2026-12-17 (Patch 1 on 1.0.1+125)
 
 #### Problems & User Requirements
-* The inner ring of the task counter showed all assignments in one blue; the user wants each assignment's ring color to follow its category.
+* The inner ring of the task counter showed every ROCIs Schedule assignment in the same blue. The request: color each assignment by its category.
 
 #### Solutions Applied
-* **Category** is the ROCIs Schedule course (`courseId`), since the widget already labels assignments by course. Each course gets one arc in its color (`ScheduleAssignment.color`, the event's own color or the course's).
-* `TaskWidgetService.assignmentChartSlices` groups open assignments per course, largest first. `CircularTaskChart` takes `assignmentSlices` instead of the priority counts; the chart cache key includes the slices.
-* Outer ring (tasks by priority), center number, and drawer text are unchanged.
-* Limitation: if one assignment in a course has its own color, the course's first assignment color is used for the whole arc.
+* "Category" here means the ROCIs Schedule course, because the widget already labels assignments by course. Each course gets one arc of the inner ring, in that course's color, largest course first.
+* The outer ring (tasks by priority), the number in the middle and the notification text did not change.
+* Known limit: if one assignment in a course has its own color, the whole arc uses the color of that course's first assignment.
+* **Technical:** `TaskWidgetService.assignmentChartSlices`; `CircularTaskChart` takes `assignmentSlices`; the chart cache key includes the slices; colors from `ScheduleAssignment.color`.
 
-#### Verification
-* `flutter analyze`: no issues. `flutter test`: 512 passing, including 3 new in `test/features/tasks/services/task_widget_chart_test.dart`.
-* Not checked on the emulator for this patch (requires a ROCIs Schedule account for assignments).
+#### Testing
+* Tested: `flutter analyze` (no issues) and `flutter test` (512 passing, including 3 new tests in `test/features/tasks/services/task_widget_chart_test.dart`).
+* Not tested on the emulator: it needs a ROCIs Schedule account with assignments.
 
 ## Counter Notification: Assignments And Ring - 2026-12-17 (1.0.1+125, Internal Testing)
 
 #### Problems & User Requirements
-* The task counter notification did not track the remaining tasks correctly and lost the colored circle on its icon (since `e74aebb`).
-* It must also track ROCIs Schedule assignments, color them differently in the circle, and separate them from tasks in the notification drawer.
+* The task counter notification showed the wrong number of remaining tasks, and the colored ring had disappeared from its icon (since commit `e74aebb`).
+* Request: also count ROCIs Schedule assignments, give them their own color in the ring, and list them separately from tasks in the notification.
 
-#### Root Causes
-* `NotificationHelper.kt` used the count-text bitmap as the status-bar icon, so the colored ring (passed only as large icon) never showed there.
-* Sync completion and `onDataChanged` called `updateHomeWidget()` (no notification), so the counter went stale until the next local action.
-* `_updateWidgets` counted private tasks that `allTasks` hides while private content is masked.
+Story: How did you notice the counter was off and the ring was gone? What did you think it was at first? How long did it take to find the three causes?
 
 #### Solutions Applied
-* **Ring** (`shared/ui/widgets/circular_task_chart.dart`): outer ring = tasks by priority (red/orange/green); inner ring = assignments by priority in blues. Center number = tasks + assignments.
-* **Counting** (`task_widget_service.dart`): assignments counted separately, chart key includes them.
-* **Drawer text** (new `features/tasks/services/task_counter_notification.dart`): `TaskCounterNotificationText.build` gives "N Tasks" header, task lines, blank line, "Assignments (N)" header, assignment lines (`priority • Course: Title`). Used by the app and by `background_handler.dart`.
-* **Native** (`NotificationHelper.kt`, `MainActivity.kt`): status icon = ring when present, else count bitmap; `summary` arg used as content text.
-* **Refresh**: sync, `onDataChanged` and private-mode changes now call `updateHomeWidgetWithNotification()`; counter list applies the same private masking as `allTasks`.
-* Assignment blue is fixed (not the user's Assignment Color setting). Private mode does not hide assignments (no private flag).
-* Strings reuse existing keys (`notificationTasksSummary`, `scheduleAssignmentsSection`, `noTitle`); no new ARB keys.
+* Why it broke: the status-bar icon used the plain number picture, so the ring (passed only as the large icon) never appeared there. After a sync or a data change the app refreshed the widgets but not the notification, so the number went stale until the next local action. And the count included private tasks that the list hides while private mode is locked.
+* The ring now has two parts: the outer ring is tasks by priority (red, orange, green), the inner ring is assignments by priority in shades of blue. The number in the middle counts both.
+* The notification text has a tasks section and an "Assignments (N)" section, for example "High • Course: Title".
+* Syncs, data changes and private-mode changes now refresh the notification, and the count hides private tasks the same way the list does.
+* Limits: the assignment blue is fixed (it doesn't follow the Assignment Color setting), and private mode doesn't hide assignments (they have no private flag).
+* **Technical:** `circular_task_chart.dart`, `task_widget_service.dart`, new `task_counter_notification.dart` (`TaskCounterNotificationText.build`, also used by `background_handler.dart`), `NotificationHelper.kt` and `MainActivity.kt` (ring as status icon, `summary` as content text), `updateHomeWidgetWithNotification()`. No new translation keys.
 
-#### Verification
-* `flutter analyze`: no issues. `flutter test`: 509 passing, including 6 new in `test/features/tasks/services/task_counter_notification_test.dart`.
-* Release APK (R8) installed on `rocis_shots`: ring shows red for a high-priority task, drawer shows "1 Tasks" and "High • Test Task".
-* **Not verified on device:** the assignment ring segments and assignment drawer section (needs a ROCIs Schedule account, not available on the emulator).
+#### Testing
+* Tested: `flutter analyze` (no issues) and `flutter test` (509 passing, including 6 new tests in `task_counter_notification_test.dart`).
+* Tested on the rocis_shots emulator with a release build: a high-priority task shows a red ring, and the notification reads "1 Tasks" and "High • Test Task".
+* Not tested on a device: the assignment part of the ring and the assignments section (needs a ROCIs Schedule account).
 
 ## Assignments Placement, Filters, Drawer Memory - 2026-12-11 (Patch 2 on 1.0.1+124)
 
 #### Problems & User Requirements
-* Hide the ROCIs Schedule assignments from the task filters and choose where their drawer sits; plus follow-up UX fixes.
+* ROCIs Schedule assignments always appeared in a drawer above the tasks. The request: a way to hide them from the task filters, a choice of where the drawer sits, plus some smaller fixes.
 
 #### Solutions Applied
-* **Sort & Filter**: "Show ROCIs Schedule assignments" switch and Above / Below / Mixed in (`ScheduleAssignmentsPlacement`, prefs `show_schedule_assignments`, `schedule_assignments_placement`). Kanban keeps the drawer on top.
-* **Mixed in**: `mixScheduleAssignments` places assignments among active tasks by the current sort (date, date & time, priority; after tasks for title/created).
-* **Filters**: `visibleScheduleAssignments` applies the date filter and search to assignments.
-* **Drawers**: open/closed state saved (`DrawerStateStore`); assignments header shows a red overdue count.
-* **Today strip**: the "due today" chip opens the assignments screen.
-* **Toolbar**: filter button dot via `hasActiveTaskFilters`.
-* Template snackbar localized; new strings in all 8 languages. Dart-only.
+* Sort & Filter has a "Show ROCIs Schedule assignments" switch and a choice of Above, Below or Mixed in. "Mixed in" places assignments among your tasks by the current sort (date, date and time, or priority; after the tasks when sorting by title or creation date). The board view keeps the drawer on top.
+* Assignments now follow the date filter and the search.
+* Drawers remember whether they were open, and the assignments header shows a red overdue count.
+* The "due today" chip in the Today strip opens the assignments screen, and the filter button shows a dot when filters are on.
+* The template snackbar is translated; new strings in all 8 languages. Shipped as a Shorebird patch (Dart only).
+* **Technical:** `ScheduleAssignmentsPlacement`, prefs `show_schedule_assignments` and `schedule_assignments_placement`, `mixScheduleAssignments`, `visibleScheduleAssignments`, `DrawerStateStore`, `hasActiveTaskFilters`.
+
+#### Testing
+* Not recorded.
 
 ## Student Question In Setup, Countdown Link - 2026-12-02 (Patch 1 on 1.0.1+124)
 
 #### Problems & User Requirements
-* Cross-promote ROCIs Schedule to students without making Tasks a student app; shared countdown images didn't say where they came from.
+* The goal was to point students to ROCIs Schedule without turning ROCIs Tasks into a student-only app. Also, shared countdown images didn't say which app made them.
 
 #### Solutions Applied
-* **Onboarding**: "Are you a student?" in `onboarding_setup_page.dart`; Yes picks the Student template (if none chosen) and shows a "Get ROCIs Schedule" tile (opens the app if installed, else the Play testing opt-in; the web app on web).
-* **Countdown image**: `CountdownLabels.link` prints `rocisapps.com/tasks` under the app name and adds the URL to the share text.
-* **Web (not in the patch)**: offline service worker `web/rocis_sw.js` with a custom `flutter_bootstrap.js`; manifest with screenshots and a general description for PWA stores.
-* New strings in all 8 languages. Dart-only.
+* Setup now asks "Are you a student?". Yes picks the Student template (if no template was chosen) and shows a "Get ROCIs Schedule" tile, which opens the app if it is installed, otherwise the Play testing sign-up page (the web app on web).
+* Countdown images print `rocisapps.com/tasks` under the app name, and the link is added to the share text.
+* Not part of the patch (web only): an offline service worker and a web app manifest with screenshots, for PWA stores.
+* New strings in all 8 languages. Shipped as a Shorebird patch (Dart only).
+* **Technical:** `onboarding_setup_page.dart`, `CountdownLabels.link`, `web/rocis_sw.js` with a custom `flutter_bootstrap.js`.
+
+#### Testing
+* Not recorded.
 
 ## List Sharing, Countdown Images, Invites, Schedule Integration - 2026-12-01 (1.0.1+124, Internal Testing)
 
 #### Problems & User Requirements
-* Grow the app for everyone (not only students): sharing that brings in new users, measurably, and a referral reward that cannot be farmed.
-* Links to ROCIs Schedule lectures did nothing; a course sent from Schedule ignored its name and could duplicate an assignment already listed.
+* The aim was growth for every user, not only students: sharing that brings in new people in a way that can be measured, and a referral reward that can't be abused.
+* Links to ROCIs Schedule lectures did nothing, and a course sent over from ROCIs Schedule ignored its name and could create a duplicate of an assignment that was already listed.
 
 #### Solutions Applied
-* **Shared lists**: `TaskShareService.uploadCloudList` writes `shared_lists/{id}` (7-day TTL, rules like `shared_tasks`); `share?list=` opens `ImportListPreviewSheet`, which adds copies to the list of the same name. Shares carry a Play link tagged `utm_source=list_share`.
-* **Countdown image**: `countdown_share_card.dart`, a 9:16 PNG from task details.
-* **Invites**: Cloud Function `invite` (code / claim). New accounts (7 days), both emails verified, one claim per mailbox (`invite_claims`, Gmail aliases folded), 12 friends max. Reward in `referral_pro_until`, apart from `is_premium`; `SubscriptionService` expires it. Fields are server-only in `firestore.rules`.
-* **Schedule**: `TodayScheduleStrip`, `rocisschedule://event?id=&date=` links, course name to category, contract tests on both repos.
-* New strings in all 8 languages. Shipped as an internal release (new icons need a full build).
+* Share a whole list by link. The friend sees a preview and adds a copy to their list with the same name. Shared links expire after 7 days and carry a tagged Play Store link, so installs from shares can be counted.
+* Share a countdown image (a tall 9:16 picture) from a task's details.
+* Invite friends: when a new account (under 7 days old) signs up with your code and both email addresses are verified, you both get Pro. One claim per mailbox (Gmail aliases count as one), up to 12 friends. The reward is kept separate from paid Pro and expires on its own; only the server can write it.
+* ROCIs Schedule: a strip with today's class and assignments, working lecture links, and the course name used as the category.
+* New strings in all 8 languages. Shipped as a full internal release because the new icons need a full build.
+* **Technical:** `TaskShareService.uploadCloudList` (`shared_lists/{id}`, 7-day TTL), `ImportListPreviewSheet`, `utm_source=list_share`, `countdown_share_card.dart`, Cloud Function `invite` (`invite_claims`, `referral_pro_until`), `TodayScheduleStrip`, `rocisschedule://event?id=&date=`.
+
+#### Testing
+* Contract tests were added in both the ROCIs Tasks and ROCIs Schedule repos. Other testing not recorded.
 
 ## Assignment Task Cards, Recurring Drawer Filter - 2026-11-19 (Patch 1 on 1.0.0+123)
 
 #### Problems & User Requirements
-* Assignments should keep their own drawer but look like normal tasks; the Upcoming Recurring drawer should be hideable from the task filters; the calendar header's assignments icon should go.
+* Assignments sat in their own drawer but looked different from tasks. The request: keep the drawer, but make assignments look like normal tasks. Also: let the task filters hide the Upcoming Recurring drawer, and remove the assignments icon from the calendar header.
 
 #### Solutions Applied
-* **Cards (`schedule_assignments_section.dart`)**: `ScheduleAssignmentTaskTile` replaces the old row inside the drawer (also used above kanban); soonest due first. Swipe right only marks done, no delete or pin.
-* **Filter (`task_provider.dart`, `task_sort_filter_sheet.dart`)**: `showUpcomingRecurring` saved as `show_upcoming_recurring`, counts as an active filter, reset by Reset All.
-* **Calendar (`calendar_screen.dart`)**: header button removed; assignments screen still opens from assignment items.
-* Dart-only, shipped as a Shorebird patch.
+* Assignments in the drawer (and above the board view) now look like task cards, soonest due first. Swiping right only marks one done; there is no delete or pin.
+* The task filters can hide the Upcoming Recurring drawer. The choice is saved, counts as an active filter, and "Reset All" turns it back on.
+* The assignments button is gone from the calendar header; the assignments screen still opens from an assignment.
+* Shipped as a Shorebird patch (Dart only).
+* **Technical:** `ScheduleAssignmentTaskTile` in `schedule_assignments_section.dart`; `showUpcomingRecurring` (pref `show_upcoming_recurring`) in `task_provider.dart` and `task_sort_filter_sheet.dart`; `calendar_screen.dart`.
+
+#### Testing
+* Not recorded.
 
 ## Assignments In The Task List And Calendar - 2026-11-06 (Patch 1 on 1.0.0+122)
 
 #### Problems & User Requirements
-* Schedule assignments were only on a separate screen; they should sit with the tasks, show in the calendar, stay until done, and be marked done from here.
+* ROCIs Schedule assignments were only on a separate screen. The request: show them with the tasks and in the calendar, keep them until they are done, and let them be marked done from ROCIs Tasks.
 
 #### Solutions Applied
-* **Section (`schedule_assignments_section.dart`)**: collapsible list above the tasks of unfinished assignments (overdue first), no swipe or delete; the checkbox is the only way out.
-* **Calendar (`calendar_screen.dart`, `calendar_item_order.dart`)**: pending assignments appear on their due day (list and markers) as a fourth item type.
-* **Done (`schedule_firestore_service.dart`)**: `setAssignmentCompleted` PATCHes only `isCompleted` (integer 1/0, as Schedule stores it) with the Schedule sign-in token; the provider updates optimistically and reverts on failure.
-* Not covered: home-screen widgets, kanban, Google Tasks sync. Dart-only, so it shipped as a Shorebird patch.
+* A collapsible section above the tasks lists unfinished assignments, overdue first. They can't be swiped away or deleted; ticking the checkbox is the only way to clear one.
+* Pending assignments show on their due day in the calendar (in the list and as markers).
+* Ticking an assignment marks it done in ROCIs Schedule too. The app shows the change right away and undoes it if the update fails.
+* Not covered yet: home screen widgets, the board view and Google Tasks sync. Shipped as a Shorebird patch (Dart only).
+* **Technical:** `schedule_assignments_section.dart`, `calendar_screen.dart`, `calendar_item_order.dart` (fourth item type), `setAssignmentCompleted` in `schedule_firestore_service.dart` (PATCHes only `isCompleted` as 1/0 with the ROCIs Schedule sign-in token).
+
+#### Testing
+* Not recorded.
 
 ## ROCIs Schedule Assignments With Lectures & Files - 2026-11-05 (Patch 4 on 1.0.0+121)
 
 #### Problems & User Requirements
-* Assignments created in ROCIs Schedule were not visible in Tasks, had no files, and were not tied to the lecture they were given in.
+* Assignments created in ROCIs Schedule didn't appear in ROCIs Tasks at all, had no files, and weren't linked to the lecture they were given in.
 
 #### Solutions Applied
-* **Data (`schedule_firestore_service.dart`, `schedule_assignment.dart`)**: reads `users/{uid}/assignments` plus the `attachments` subcollection over REST; the REST decoder now handles arrays of maps and bytes. Attachment bytes (compressed by Schedule to 700 KB or less) are fetched only when opened.
-* **UI (`schedule_assignments_screen.dart`)**: Overdue / Upcoming / Completed sections, lecture line, attachment chips that preview images or share other files. Entry point is the calendar header.
-* **Refresh (`schedule_assignments_provider.dart`)**: reloads silently on every launch and when the signed-in user changes. Read-only; editing happens in Schedule.
-* Dart-only, no new dependencies or icons, shipped as a Shorebird patch.
+* A new assignments screen with Overdue, Upcoming and Completed sections, the lecture each assignment belongs to, and file chips: images open in a preview, other files go to the share sheet. It opens from the calendar header.
+* Files (compressed by ROCIs Schedule to 700 KB or less) download only when opened.
+* The list refreshes quietly on every launch and when the signed-in user changes. It is read-only; editing happens in ROCIs Schedule.
+* Shipped as a Shorebird patch (Dart only, no new packages or icons).
+* **Technical:** `schedule_firestore_service.dart` and `schedule_assignment.dart` read `users/{uid}/assignments` and the `attachments` subcollection over REST (the REST decoder now handles arrays of maps and bytes); `schedule_assignments_screen.dart`; `schedule_assignments_provider.dart`.
+
+#### Testing
+* Not recorded.
 
 ## Google Calendar Event Full Details & Meeting Link Actions - 2026-10-12 (Patch 1 on 1.0.0+120)
 
 #### Problems & User Requirements
-* Google Calendar events on the daily calendar agenda displayed only basic title and time without rich details, unlike ROCIs Schedule classes which provide instructor, location, type, and detailed actions.
-* Users had no way to view event descriptions, locations, attendees, or join video meetings directly from the calendar tile.
-* Solution had to be 100% pure Dart/Flutter without native Android changes to ensure immediate distribution via Shorebird OTA patch.
+* Google Calendar events in the day agenda showed only a title and a time, while ROCIs Schedule classes showed the instructor, place, type and actions.
+* There was no way to see an event's description, location or guests, or to join its video meeting from the calendar.
+* It had to be Dart-only so it could ship as a Shorebird patch.
 
 #### Solutions Applied
-* **Data Parsing & Caching (`calendar_service.dart`)**:
-  - Parsed `location`, `htmlLink`/`hangoutLink`, and `attendees` (mapped into `Attendee` objects) from Google Calendar v3 REST API responses.
-  - Cached `location` and `url` in local JSON storage (`_cacheEvents` / `_getCachedEvents`) for offline access and widget synchronization.
-* **Full Details Modal Sheet (`google_calendar_event_detail_sheet.dart`)**:
-  - Implemented `GlassContainer` bottom sheet adhering strictly to the ROCIs glassmorphism design system.
-  - Added `cleanHtmlDescription()` to strip HTML markup, convert common tags (`<br>`, `<p>`, `<li>`, `<a>`), decode HTML entities, and collapse extra whitespace.
-  - Added `_detectMeetingLink()` to automatically recognize and highlight video meeting links (Google Meet, Zoom, Microsoft Teams, Webex) with a prominent 1-tap "Join Meeting" action.
-  - Added location section with "Open in Maps" (via `google.com/maps/search`) and clipboard copy.
-  - Added attendee list with organizer badges and participant status chips.
-  - Added direct actions: "Open in Google Calendar" (native calendar intent / web URL fallback) and "Copy to ROCIs Tasks" (prefills title, notes, and due date in `TaskProvider`).
-* **Agenda Tile Integration (`calendar_screen.dart`)**:
-  - Added inline location icon (`Icons.location_on_outlined`) with location text on the daily agenda event tile.
-  - Tapping any Google Calendar event tile opens `GoogleCalendarEventDetailSheet`.
-* **Localization (`app_*.arb`)**:
-  - Added 11 localized strings across all 8 supported languages (`en`, `he`, `ar`, `es`, `de`, `fr`, `hi`, `sv`).
-* **Testing & Verification**:
-  - Added unit and widget tests in `test/features/calendar/presentation/google_calendar_event_detail_sheet_test.dart`.
-  - `flutter analyze`: 0 issues found.
-  - `flutter test`: All 26 calendar tests passed.
-  - 100% pure Dart/Flutter: Ready for immediate distribution via `shorebird patch --platforms=android`.
+* Tapping a Google Calendar event opens a details sheet with:
+  - the description, cleaned of HTML;
+  - a "Join Meeting" button when it finds a Google Meet, Zoom, Microsoft Teams or Webex link;
+  - the location, with "Open in Maps" and copy;
+  - the guest list, with the organizer marked and each guest's reply;
+  - "Open in Google Calendar" and "Copy to ROCIs Tasks", which opens a new task filled in with the title, notes and date.
+* The agenda shows the location under the event.
+* Location and link are saved with the cached events, so they work offline and in widgets.
+* 11 new strings in all 8 languages.
+* **Technical:** `calendar_service.dart` parses `location`, `htmlLink`/`hangoutLink` and `attendees` and caches them (`_cacheEvents`/`_getCachedEvents`); `google_calendar_event_detail_sheet.dart` (`cleanHtmlDescription()`, `_detectMeetingLink()`); `calendar_screen.dart`.
+
+#### Testing
+* Tested: new tests in `test/features/calendar/presentation/google_calendar_event_detail_sheet_test.dart`; `flutter analyze` (0 issues); all 26 calendar tests passing.
+* Not tested on a device: not recorded.
 
 ## Uniform Default Due Time - 2026-10-07 (Patch 2 on 1.0.0+118)
 
-#### Problems & Root Causes
-* `NlpService` gave date-only phrases midnight (overdue on the day itself), "this weekend" 10:00, "next week" 9:00, and the quick add Today/Tomorrow buttons, date picker fallback and Kanban inline add used 12:00.
+#### Problems & User Requirements
+* Tasks created without a time got different default times depending on how they were added. "Today" typed in quick add meant midnight, so the task counted as overdue on its own day; "this weekend" meant 10:00, "next week" 9:00, and the Today/Tomorrow buttons, the date picker and the board's quick add used 12:00.
+
+Story: Who noticed tasks showing up as overdue on the day they were due, and how?
 
 #### Solutions Applied
-* `NlpService.defaultDueHour = 10` applied to every date without an explicit time and used by all those call sites; "tonight" keeps 20:00 and explicit times still win. Tests pin it.
+* Every date without a time now defaults to 10:00. "Tonight" still means 20:00, and a time you type always wins.
+* **Technical:** `NlpService.defaultDueHour = 10`, used by all those call sites.
+
+#### Testing
+* Tests pin the default time. Other testing not recorded.
 
 ## Counter Notification Priority Ring - 2026-10-07 (Patch 1 on 1.0.0+118)
 
-#### Problems & Root Causes
-* The ring is a rendered chart passed as the notification's large icon; `NotificationHelper` rebuilds the notification each call. `_updateTaskCounterNotification()` posted it without the image on every task change, and `_updateWidgets` debounce let a later `updateHomeWidget()` (cloud sync echo) cancel the queued notify-with-chart refresh, so the ring stayed gone.
+#### Problems & User Requirements
+* The colored priority ring on the task counter notification kept disappearing after task changes.
+
+Story: How did you notice the ring kept vanishing? What did you suspect first?
 
 #### Solutions Applied
-* `_debouncedWidgetNotification` ORs `showNotification` across debounce cancels; removed `_updateTaskCounterNotification()` and its 7 call sites.
+* Why it broke: the ring is a picture attached to the notification, and the notification is rebuilt from scratch on each update. One code path re-posted it without the picture on every task change. And when a cloud sync arrived right after a change, its widget refresh cancelled the queued refresh that would have added the ring back.
+* Now a cancelled refresh keeps the "show the notification" request, and the path that posted it without the ring is gone.
+* **Technical:** `_debouncedWidgetNotification` ORs `showNotification` across debounce cancels; `_updateTaskCounterNotification()` and its 7 call sites removed.
+
+#### Testing
+* Not recorded.
 
 ## 1.0.0 Production Release Build - 2026-10-01 (1.0.0+118)
 
-#### Problems & Root Causes
-* First production release (planned public date 2026-10-10). The "ROCIs" spelling change touches the native launcher label (`AndroidManifest.xml`), which Shorebird patches cannot ship.
+#### Problems & User Requirements
+* The first production release was planned for 2026-10-10. Changing the app's name spelling to "ROCIs" touches the launcher label, which is native and can't ship in a Shorebird patch.
 
 #### Solutions Applied
-* Version 0.3.3+117 -> 1.0.0+118 (first number leaves 0 at the production release, per CLAUDE.md). Built with `shorebird release android`, published to the internal track first; promote the same build to production with managed publishing for 10-10. Includes Patches 1-2 of 0.3.3 and the ROCIs rename.
+* Version 0.3.3+117 became 1.0.0+118 (the first number leaves 0 at the production release). Built with Shorebird and published to the internal testing track first; the same build was to be promoted to production with managed publishing on October 10. It includes both 0.3.3 patches and the ROCIs rename.
+* **Technical:** launcher label in `AndroidManifest.xml`; `shorebird release android`.
+
+#### Testing
+* Not recorded.
 
 ## Quick-Add Controls Overflow - 2026-09-30 (Patch 2 on 0.3.3+117)
 
-#### Problems & Root Causes
-* `QuickAddTaskBottomSheet`'s bottom Row (Today/Tomorrow chips, four icon buttons, Spacer, submit) was wider than the sheet at 390 CSS px and in longer languages, so the Row overflowed and clipped the submit button.
+#### Problems & User Requirements
+* On narrow screens (390 px wide) and in longer languages, the bottom row of the quick-add sheet was too wide, so the send button was cut off. Found while recording the promo video.
 
 #### Solutions Applied
-* Chips and icon buttons sit in `Expanded(SingleChildScrollView(horizontal))`; the submit button stays pinned at the end. Found while recording the promo video (`tools/promo-video`).
+* The date chips and icon buttons now scroll sideways, and the send button stays fixed at the end of the row.
+* **Technical:** `QuickAddTaskBottomSheet` row wrapped in `Expanded(SingleChildScrollView(horizontal))`; promo video tooling in `tools/promo-video`.
+
+#### Testing
+* Not recorded.
 
 ## Instant FAB Speed Dial - 2026-09-30 (Patch 1 on 0.3.3+117)
 
-#### Problems & Root Causes
-* The My Tasks FAB (and the Categories FAB) opened ~300ms late. Both are wrapped in `EasterEggSpinner`, whose `GestureDetector(onDoubleTap:)` holds the gesture arena for `kDoubleTapTimeout` after every tap, so the child `InkWell.onTap` only won afterwards. The earlier speed-dial render fix (Patch 3 on 0.3.2+116) could not help.
+#### Problems & User Requirements
+* The My Tasks "+" button (and the one on Categories) opened about 300 ms late after a tap.
+
+Story: How did you notice the button felt slow? What did you try first (the earlier speed-dial fix didn't help)? How did it feel to find out it was the hidden easter egg?
 
 #### Solutions Applied
-* `EasterEggSpinner` detects double taps from raw `Listener.onPointerUp` events (time + slop check), which never enter the arena; long-press spin is unchanged.
+* Why: both buttons are wrapped in the easter-egg spinner, which listens for double taps. Flutter waits for the double-tap window after every tap before deciding it was a single tap, so the button's own tap only fired afterwards. The earlier speed-dial drawing fix (Patch 3 on 0.3.2+116) couldn't help with that.
+* The spinner now detects double taps itself from raw touch events, which don't hold up the single tap. Long-press to spin still works.
+* **Technical:** `EasterEggSpinner` uses `Listener.onPointerUp` (time and distance check) instead of `GestureDetector(onDoubleTap:)`, which held the gesture arena for `kDoubleTapTimeout`.
+
+#### Testing
+* Not recorded.
 
 ## Recurring Reminders, Required Subtasks, Brand Theme, Web Fixes - 2026-09-29 (Patch 3 on 0.3.2+116)
 
-#### Problems & Root Causes
-* Recurring tasks stopped notifying after one cycle: the next iteration's reminder ("preview_<id>") was scheduled only at completion; `performFullSync` cancelled all notifications and rescheduled open tasks only, the startup reschedule skipped completed tasks, and widget completion (`BackgroundHandler._completeTaskInBackground`) never set `nextRecurrenceDate`.
-* "Subtasks required" (`requireSubTasksBeforeReminders`) only muted reminders; the parent could still be completed.
-* Speed-dial pills each ran a `BackdropFilter` inside Fade/Slide transitions: a full re-blur per pill per frame.
-* Web missed tasks: `getActiveTasksStream` filters `isCompleted == false && isDeleted == false`, which never matches docs missing those fields; the upload watermark meant such docs were never rewritten. Web dashboard and calendar also read the filtered `TaskProvider.tasks`.
-* Web Schedule events empty after reload: the secondary `rocis-schedule` auth restores asynchronously, so `ensureSecondaryAuth` saw `currentUser == null` and REST reads went out without an ID token (owner-only rules).
-* Both apps defaulted to Material You, hiding the brand colors on Android 12+.
+#### Problems & User Requirements
+* Recurring tasks stopped sending reminders after one cycle.
+* "Subtasks required" only muted reminders; the main task could still be completed with subtasks open.
+* The "+" speed-dial menu animated slowly.
+* On the web, some tasks were missing from the list.
+* On the web, ROCIs Schedule events were empty after reloading the page.
+* Both apps used Material You colors by default, which hid the brand colors on Android 12 and later.
+
+Story: How did you find out recurring reminders stopped after the first time? What did you think it was at first?
+
+Story: Which tasks were missing on the web, and how did you notice?
 
 #### Solutions Applied
-* `_scheduleTaskNotifications` maps a completed recurring task with `nextRecurrenceDate` to its preview task; startup and full sync share `rescheduleAllTaskNotifications`. Widget completion computes `nextRecurrenceDate`.
-* `toggleTaskCompletion` returns `Future<bool>` and refuses while required subtasks are open (snackbar via global `appMessengerKey`); kanban Done drop and widget completion respect it.
-* `GlassContainer(blur: 0)` keeps the tint without a BackdropFilter; speed dial uses it, 160ms transition.
-* `CloudTaskState.missingQueryFields`; upload watermark key bumped to `tasks_upload_watermark_v2_<uid>` for one full reconcile. Web and calendar use `allTasks`.
-* `ensureSecondaryAuth` awaits the first `authStateChanges()` event on web (3s timeout).
-* `AppTheme.brandScheme` (red E5323F fidelity + charcoal neutral greys); `use_material_theme` defaults to false. Calendar gets a wide layout (>= 900px): full-height grid with titled chips and a side agenda. Settings regrouped; App guide rewritten (8 locales).
+* Recurring reminders: the next reminder was only scheduled at the moment a task was completed, and later a full sync or app start wiped it without scheduling it again; completing from a widget never set the next date. Now the next occurrence's reminder is scheduled from every path, and the widget sets the next date.
+* Required subtasks: a task can't be completed while required subtasks are open (a message explains why), including from the board's Done column and from widgets.
+* Speed dial: each option had its own blur, redrawn on every animation frame. The options now use the glass tint without the blur, with a 160 ms animation.
+* Missing web tasks: the web list asked the server only for tasks with the "not completed" and "not deleted" fields set, so older tasks saved without those fields never matched, and they were never re-uploaded. Those tasks are now detected and re-uploaded once, and the web dashboard and calendar use the full task list.
+* Empty Schedule events after reload: the ROCIs Schedule sign-in restores itself a moment after the page loads, and requests sent before that went out without a token. The app now waits for it (up to 3 seconds).
+* New default brand theme (red with charcoal greys); Material You is now off by default. Wide screens (900 px or more) get a larger calendar with a side agenda. Settings regrouped; the in-app guide rewritten in 8 languages.
+* **Technical:** `_scheduleTaskNotifications` (preview task for a completed recurring task), shared `rescheduleAllTaskNotifications`, `BackgroundHandler._completeTaskInBackground` sets `nextRecurrenceDate`; `toggleTaskCompletion` returns `Future<bool>` (snackbar via `appMessengerKey`); `GlassContainer(blur: 0)`; `CloudTaskState.missingQueryFields` and upload watermark `tasks_upload_watermark_v2_<uid>`; `getActiveTasksStream`; `ensureSecondaryAuth` awaits the first `authStateChanges()` on web; `AppTheme.brandScheme`, `use_material_theme` default false.
+
+#### Testing
+* Not recorded.
 
 ## Store & README Graphics Refresh - 2026-09-29 (assets only, no app change)
 
-#### Problems & Root Causes
-* Play screenshots 4 and 5 showed the old top bar and "New Task" button; QR/link sharing (0.3.2) was not shown anywhere.
-* README used an older, separate set (`assets/images/play_store/screenshot_0N.png`); store exports under `tools/store-screenshots/exports/` are untracked.
+#### Problems & User Requirements
+* Play Store screenshots 4 and 5 showed the old top bar and "New Task" button, and QR and link sharing (new in 0.3.2) wasn't shown anywhere.
+* The README used an older, separate set of screenshots.
 
 #### Solutions Applied
-* Canonical store set: `assets/images/play_store/<locale>/{feature.jpg, phone/01-08.jpg}`, 8 locales, JPEG q92 without alpha. README points at `en/`. Old flat files removed, and `scripts/marketing_bot/` pointed to the canonical set.
-* Refreshed slides 4 (My Tasks) and 5 (Board + Calendar); slide 8 is now "Share by QR or link" (share sheet + import preview). Widget slides unchanged.
-* Web capture pipeline: `tools/store-screenshots/scripts/capture_web.py` (Flutter web build with `SCREENSHOT_SEED`, pinned clock, Android status bar) and `convert_images.py`; editor supports `STORE_PROJECT=schedule` for the ROCIs Schedule deck.
+* One set of store images for 8 languages, used by both the store and the README.
+* Slides 4 (My Tasks) and 5 (Board and Calendar) refreshed; slide 8 now shows sharing by QR code or link. Widget slides unchanged.
+* A script captures the screenshots from the web build with sample data, a fixed clock and an Android status bar; the editor can also build the ROCIs Schedule set.
+* **Technical:** `assets/images/play_store/<locale>/{feature.jpg, phone/01-08.jpg}` (JPEG quality 92, no alpha); old `screenshot_0N.png` files removed; `scripts/marketing_bot/` repointed; `tools/store-screenshots/scripts/capture_web.py` (`SCREENSHOT_SEED`), `convert_images.py`, `STORE_PROJECT=schedule`.
+
+#### Testing
+* Not applicable (images only).
 
 ## Decluttered Mobile Top Bar; Speed-Dial FAB - 2026-09-28 (Patch 2 on 0.3.2+116)
 
-#### Problems & Root Causes
-* The mobile My Tasks app bar held up to 7 actions (board, sync badge, search, scan QR, categories, filter, help).
+#### Problems & User Requirements
+* The My Tasks top bar on phones held up to 7 buttons: board, sync status, search, scan QR, categories, filter and help.
 
 #### Solutions Applied
-* `leading` is a Row (board toggle + search, `leadingWidth: 96`); actions keep filter/help only.
-* My Tasks FAB opens `showFabSpeedDial` (`widgets/fab_speed_dial.dart`): a `showGeneralDialog` anchored to the FAB's rect via a GlobalKey (RTL-aware), options New task / Scan QR (not web) / Categories. Long-press = full editor; Calendar tab keeps Quick Add.
-* `SyncStatusBadge` removed from the mobile bar: `SyncProgressLine` (AppBar `bottom`, fixed 2px) while syncing, `SyncErrorDot` on the title on error (tap = `processOfflineQueue`). Web layout still uses the badge.
+* The bar now has board and search on one side and filter and help on the other.
+* The "+" button opens a small menu: New task, Scan QR (not on web) and Categories. A long press opens the full editor. The Calendar tab keeps quick add.
+* The sync badge became a thin progress line under the bar while syncing, and a red dot on the title when sync fails (tap it to retry). The web layout keeps the badge.
+* **Technical:** app bar `leading` Row with `leadingWidth: 96`; `showFabSpeedDial` in `widgets/fab_speed_dial.dart` (`showGeneralDialog` anchored to the button via a GlobalKey, RTL-aware); `SyncProgressLine`, `SyncErrorDot` (tap = `processOfflineQueue`); `SyncStatusBadge` removed from the mobile bar.
+
+#### Testing
+* Not recorded.
 
 ## QR Share Translations; Patch Number in Version - 2026-09-28 (Patch 1 on 0.3.2+116)
 
-#### Problems & Root Causes
-* 21 QR share/scan strings existed only in en/he, so gen-l10n warned and ar/de/es/fr/hi/sv showed English.
-* The app showed only the release version, so there was no way to tell which Shorebird patch a device runs.
+#### Problems & User Requirements
+* 21 strings for QR sharing and scanning existed only in English and Hebrew, so Arabic, German, Spanish, French, Hindi and Swedish users saw English.
+* The app showed only the release version, so there was no way to tell which Shorebird patch a phone was running.
 
 #### Solutions Applied
-* The 21 keys translated into ar, de, es, fr, hi, sv.
-* `AppVersionService.label()` reads the running patch from `shorebird_code_push` (`ShorebirdUpdater.readCurrentPatch`) and Settings shows `0.3.2 P1`; plain version in debug/web/tests. The package is pure Dart (FFI into the engine), so it ships in a patch.
+* The 21 strings were translated into the six missing languages.
+* Settings shows the patch number next to the version, for example "0.3.2 P1" (just the version in debug, web and tests). The package that reads it is pure Dart, so it could ship in a patch.
+* **Technical:** `AppVersionService.label()` reads `ShorebirdUpdater.readCurrentPatch` from `shorebird_code_push`.
+
+#### Testing
+* Not recorded.
 
 ## Localized Templates & Widget Previews; Functions Secrets - 2026-09-27 (Patch 3 on 0.3.0+114)
 
-#### Problems & Root Causes
-* Task templates inserted 13 English subtasks and the widget previews showed English sample tasks and US-format dates/times regardless of language (left over from Patch 2).
-* Webhook secrets were deployed as plain env vars from `functions/.env`; Lemon Squeezy events could be applied out of order.
+#### Problems & User Requirements
+* Task templates added 13 English subtasks, and the widget previews showed English sample tasks with US-style dates and times, whatever the app language (left over from Patch 2).
+* Server side: the payment webhook secrets were stored as plain settings, and Lemon Squeezy subscription events could be applied in the wrong order.
 
 #### Solutions Applied
-* 27 ARB keys (`tpl*`, `preview*`) in all 8 languages. Preview dates, weekday letters and times use `DateFormat` with the app locale on a fixed sample date (Fri 2026-08-21).
-* Functions (deployed separately, not part of the patch): secrets in Secret Manager via `runWith({secrets})`; subscription events older than the recorded `ls_subscription_updated_at` are ignored (field is server-only in firestore.rules). `npm test` runs node:test helpers tests.
+* 27 new strings in all 8 languages; preview dates, weekday letters and times follow the app language (on a fixed sample date, Friday 2026-08-21).
+* Server (deployed separately, not part of the patch): the secrets moved to Secret Manager, and subscription events older than the last one applied are ignored.
+* **Technical:** ARB keys `tpl*` and `preview*`; `DateFormat` with the app locale; Cloud Functions `runWith({secrets})`, `ls_subscription_updated_at` (server-only in `firestore.rules`); `npm test` runs node:test helper tests.
+
+#### Testing
+* The Cloud Functions helpers have node:test tests. Other testing not recorded.
 
 #### Notes
-* Next full release: merge `release/backup-rules` (backup exclusions for flutter_secure_storage; home_widget background receiver no longer exported).
+* Planned for the next full release: merge `release/backup-rules` (backups exclude flutter_secure_storage; the home_widget background receiver is no longer exported).
 
 ## PIN Lockout, Localization & Accessibility Pass - 2026-09-27 (Patch 2 on 0.3.0+114)
 
-#### Problems & Root Causes
-* The private-mode PIN was stored in plain text (inside flutter_secure_storage) and could be tried without limit, so all 10,000 4-digit PINs were reachable by hand.
-* ~130 user-facing strings were hardcoded English (web dashboard, command palette, sync badge, cookie banner, error screen, snackbars, Semantics labels), breaking the ARB-only rule for he/ar/de/es/fr/hi/sv users.
-* 25 icon-only buttons had no tooltip and several tap targets (widget theme/color swatches, paywall plans, chip clear buttons) had no role or label, so screen readers announced "button" or nothing.
+#### Problems & User Requirements
+* The private-mode PIN was saved as plain text (inside secure storage) and could be tried any number of times, so all 10,000 four-digit PINs could be tried by hand.
+* About 130 strings were hard-coded in English (web dashboard, command palette, sync badge, cookie banner, error screen, snackbars and screen-reader labels), so users in the other seven languages saw English.
+* 25 icon-only buttons had no tooltip, and several tap targets (widget color swatches, paywall plans, chip clear buttons) had no label, so screen readers said "button" or nothing.
+
+Story: How did you find out the PIN could be guessed without limit? What did you think when you saw it was stored as plain text?
 
 #### Solutions Applied
-* `PrivateModeService`: PIN stored as `v2:<salt>:<sha256 x10000>`; legacy plain PINs verify once and are rehashed. 5 free attempts, then a lockout of 30 s doubling to 15 min, persisted in SharedPreferences. `unlockWithPin` returns `PinUnlockResult`; the unlock dialog shows the remaining time (`pinLockedOut`). `crypto` made a direct dependency (already in the lockfile).
-* ~140 ARB keys added in all 8 languages; `GlobalErrorBoundary` falls back to English when it renders above `Localizations`. Notification "Add Task" action and "Tasks Remaining" title use the passed-in labels.
-* Tooltips from `MaterialLocalizations` (close/back/month/search) or ARB keys; `Semantics(button, selected, label)` around bare `GestureDetector` taps.
-* Hosting: HSTS, nosniff, Referrer-Policy, Permissions-Policy (payment left allowed for RevenueCat web checkout; no framing headers because the Firebase auth iframe shares the site).
+* The PIN is now stored as a salted hash; old PINs work once and are converted. After 5 wrong tries the app locks for 30 seconds, doubling up to 15 minutes, and the unlock dialog shows how long is left.
+* About 140 new strings in all 8 languages; the error screen falls back to English if it appears before the language is loaded.
+* Icon buttons got tooltips, and bare tap areas got screen-reader labels and roles.
+* Web hosting sends extra security headers.
+* Not translated yet: the sample content in widget previews and the task-template subtasks.
+* **Technical:** `PrivateModeService` stores `v2:<salt>:<sha256 x10000>`, lockout persisted in SharedPreferences, `unlockWithPin` returns `PinUnlockResult` (`pinLockedOut`); `crypto` made a direct dependency; `GlobalErrorBoundary`; tooltips from `MaterialLocalizations` or ARB keys; `Semantics(button, selected, label)`; hosting headers HSTS, nosniff, Referrer-Policy, Permissions-Policy (payment allowed for RevenueCat web checkout; no framing headers because the Firebase auth iframe shares the site).
+
+#### Testing
+* Not recorded.
 
 #### Notes
-* Backup rules excluding flutter_secure_storage prefs (restored copies can't be decrypted) are a manifest change and ship with the next full release, not this patch.
-* Not localized yet: sample content in widget previews and task-template subtasks.
+* Backup rules that skip flutter_secure_storage (a restored copy can't be decrypted) change the manifest, so they wait for the next full release.
 
 ## ROCIs Schedule Classes Shown as Schedule Events, Not Google Events - 2026-09-27 (Patch 1 on 0.3.0+114)
 
-#### Problems
-* ROCIs Schedule exports classes to its own "ROCIs Schedule" Google calendar; Tasks loaded that calendar like any other, so classes also appeared as generic Google events (duplicates of the native schedule events).
-* Today, Timeline, Up Next and Month agenda widgets never read ROCIs Schedule, so they only saw classes through those Google copies.
+#### Problems & User Requirements
+* ROCIs Schedule copies classes into its own "ROCIs Schedule" Google calendar. ROCIs Tasks loaded that calendar like any other, so every class showed up twice: once as a schedule event and once as a plain Google event.
+* The Today, Timeline, Up Next and Month agenda widgets never read ROCIs Schedule directly, so they only saw classes through those Google copies.
+
+Story: How did you spot the duplicate classes? Was it in the app or on a widget?
 
 #### Solutions Applied
-* `CalendarService` detects the calendar by name (`summary` or `summaryOverride`), drops it from `getAvailableCalendars`, colors, the filter/color sheets and every `getEvents` fetch and cache fallback; ids persist (add-only) in `rocis_schedule_calendar_ids` for background isolates and saved selections.
-* `loadScheduleEvents` (new): schedule first; if empty, `getExportedScheduleEvents` converts the Google copies into `SyncedScheduleEvent` (rocisEventId, "Course · Label" title, colorId). Used by the calendar screen, FullCalendar widget and `WidgetDataService`.
-* `WidgetDataService` adds schedule occurrences (`type: 'schedule'`) to the four agenda widgets, honoring `full_calendar_show_schedule`.
+* The app recognizes the "ROCIs Schedule" Google calendar by name and leaves it out of calendar lists, colors, filters and event loading.
+* If the app can't read ROCIs Schedule directly, it turns the Google copies into proper schedule events instead.
+* The four agenda widgets now show schedule classes, following the "show schedule" setting.
+* **Technical:** `CalendarService` (`summary`/`summaryOverride` match, ids saved in `rocis_schedule_calendar_ids` for background isolates), new `loadScheduleEvents` and `getExportedScheduleEvents` (`SyncedScheduleEvent`), `WidgetDataService` adds `type: 'schedule'` items, `full_calendar_show_schedule`.
 
-#### Deployment
-* `flutter analyze` 0 issues; 398/398 tests. Shorebird Android Patch 1 (`0.3.0+114`).
+#### Testing
+* Tested: `flutter analyze` (0 issues) and 398 of 398 tests passing. Shipped as Shorebird Android Patch 1 on 0.3.0+114.
+* Not tested on a device: not recorded.
 
-## Open Beta 0.3.0: Widget Fixes on Device, Paywall, Review Prompt, i18n - v0.3.0+114 - 2026-09-25
 
-#### Problems (found by testing on an Android 15 emulator)
-* Widget checkboxes did nothing: a second background Flutter engine raced the running app on the same Hive box.
-* Android paywall was RevenueCat's generic fallback (no RevenueCat paywall exists), so the Play free trial never showed.
-* Widget picker previews were blank (colors applied at runtime); launchers ignore @font in widgets and the 4 Outfit files were one variable font; the free-tier overlay clipped on 1-row widgets.
-* Quick add ignored times without "at" (its own hint "tomorrow 3pm"); Hebrew showed English priorities and "PM4:30" (static DateFormat built with the first locale); header title truncated.
+## Open Beta 0.3.0: Widget Fixes on Device, Paywall, Review Prompt, i18n - 2026-09-25 (0.3.0+114, Open Beta)
+
+#### Problems & User Requirements
+These were found by testing on an Android 15 emulator:
+* Ticking a checkbox on a home screen widget did nothing.
+* On Android the paywall was RevenueCat's generic fallback screen (no RevenueCat paywall had been designed), so the Play free trial never showed.
+* In the widget picker, widget previews were blank; widgets used the system font instead of the app font; the "free plan" overlay was cut off on one-row widgets.
+* Quick add ignored times typed without "at", although its own hint suggested "tomorrow 3pm". In Hebrew, priorities showed in English and times read "PM4:30". The header title was cut off.
+
+Story: How did you find that widget checkboxes did nothing? Had testers reported it, or did you see it yourself on the emulator?
 
 #### Solutions Applied
-* Checkboxes complete via the running app's TaskProvider, then `finishWidgetAction` returns home (lists + Up Next).
-* `showPaywall` opens the in-app `PaywallScreen` on every platform with a feature chip; Play trial read from `defaultOption.freePhase`.
-* "Add to home screen" (requestPinAppWidget) for all 8 widgets; XML default tints; system font families; one-row opaque overlay.
-* In-app review prompt (`in_app_review`, 10 completions / 3 days / 90-day cooldown). `AppDateFormats` (per-locale cache, localized priorities). NLP: "at" optional for unambiguous times.
-* Play Store deck (8 slides + feature graphic) in `tools/store-screenshots`, from real captures; `SCREENSHOT_PREMIUM` compile-time flag for captures.
+* Widget checkboxes: a second, hidden copy of the app was started in the background to handle the tap, and it fought the running app over the same storage box. Taps are now handled by the running app, and the widget returns to the home screen afterwards.
+* The paywall is now the app's own screen on every platform, showing the feature that led there, and it reads the free trial from Google Play.
+* "Add to home screen" buttons for all 8 widgets; widget previews have default colors; widgets use system font families; the free-plan overlay fits one-row widgets.
+* An in-app review prompt (after 10 completed tasks and 3 days of use, at most once every 90 days).
+* Dates, times and priorities follow the app language; "at" is optional when a time is clear.
+* Widget times follow the app's 12h/24h setting, and widgets redraw on light/dark switch while the app is running. The category sheet no longer sits under the navigation bar.
+* A Play Store screenshot set (8 slides plus the feature graphic) in 9 store languages, made from real captures with translated demo data and uploaded through the Play Developer API.
+* **Technical:** `finishWidgetAction`; `showPaywall` opens `PaywallScreen`, trial from `defaultOption.freePhase`; `requestPinAppWidget`; `in_app_review`; `AppDateFormats` (per-locale cache; the old static `DateFormat` was built with the first locale); `WidgetDataService.clockFormat`, `WidgetStyle.formatTime`, `didChangePlatformBrightness`; `tools/store-screenshots` with `SCREENSHOT_PREMIUM` and `SCREENSHOT_SEED`.
 
-* Widget times follow the app's 12h/24h setting (`WidgetDataService.clockFormat`, `WidgetStyle.formatTime`); widgets redraw on light/dark switch while the app runs (`didChangePlatformBrightness`); category sheet respects the nav bar.
-* Store presence in 9 Play languages (listing text + 8 screenshots + feature graphic each) generated from localized demo data (`SCREENSHOT_SEED`) and uploaded via the Play Developer API (`tools/store-screenshots`).
+#### Testing
+* Tested: `flutter analyze` (0 issues), 392 of 392 tests passing. The widget problems above were found and checked on an Android 15 emulator.
+* Released through Shorebird to Play open testing (beta) as 0.3.0+114; web deployed.
 
 #### Known follow-ups
-* If the app isn't running when the system switches light/dark, widgets update on their next refresh; full fix = RemoteViews day/night colors (API 31).
-
-#### Deployment
-* `flutter analyze` 0 issues; 392/392 tests. Shorebird release + Play open testing (beta) `0.3.0+114`; web deployed.
+* If the app isn't running when the phone switches between light and dark, widgets only update on their next refresh. A full fix needs day/night colors in the widget layouts (Android 12+).
 
 ## Server-Side Premium & Locked Billing Fields - 2026-09-25 (Patch 2 on 0.2.23+113)
 
-#### Problems
-* `firestore.rules` let users write their whole `users/{uid}` doc, so anyone could set `is_premium: true` (free web Pro).
-* The app back-synced RevenueCat Pro by writing `is_premium` itself; a Lemon Squeezy event could then overwrite it (e.g. a web test expiring removed Pro from an Android subscriber).
+#### Problems & User Requirements
+* The database rules let users write anything in their own user record, so anyone could mark themselves as Pro and get Pro on the web for free.
+* The app copied Pro status from RevenueCat into that record itself, and a Lemon Squeezy (web payment) event could then overwrite it. For example, a web test subscription expiring removed Pro from someone who paid on Android.
+
+Story: How did you discover that anyone could give themselves Pro? Was it a test, a review, or someone actually doing it?
 
 #### Solutions Applied
-* Functions: `revenueCatWebhook` (Authorization = REVENUECAT_WEBHOOK_AUTH) and `syncPremium` (Firebase ID token) re-read entitlements from RevenueCat API v2 (read-only customers key, project `proj562f5a11`); `applyEntitlements` sets `is_premium = ls_subscription_active || ls_lifetime || rc_premium` in a transaction.
-* App: `_syncPremiumToServer()` (plain `http`, Shorebird-patchable) replaces `_backSyncToFirestore`.
-* Rules: owner may create/update the user doc only if no billing field is touched.
+* Pro status is now decided only on the server: Pro if there is an active web subscription, a lifetime purchase, or Pro in RevenueCat. The server re-reads RevenueCat itself when RevenueCat notifies it or when the app asks it to.
+* The app no longer writes Pro status; it asks the server to re-check.
+* The database rules now refuse any user change that touches billing fields.
+* **Technical:** Cloud Functions `revenueCatWebhook` (checks `REVENUECAT_WEBHOOK_AUTH`) and `syncPremium` (Firebase ID token) read entitlements from RevenueCat API v2 with a read-only key; `applyEntitlements` sets `is_premium = ls_subscription_active || ls_lifetime || rc_premium` in a transaction; the app's `_syncPremiumToServer()` (plain `http`, so it can ship in a patch) replaces `_backSyncToFirestore`; `firestore.rules`.
 
-#### Deployment
-* `flutter analyze` 0 issues; tests pass. Functions deployed and verified (401 unauthenticated; RevenueCat entitlement read for a live subscriber). Shorebird Android Patch 2 (`0.2.23+113`); web deployed; rules deployed.
+#### Testing
+* Tested: `flutter analyze` (0 issues) and the tests. The functions were checked after deployment: a call without sign-in is refused (401), and the RevenueCat entitlement of a live subscriber was read correctly.
+* Shipped as Shorebird Android Patch 2 on 0.2.23+113; web, functions and rules deployed.
 
 ## Paywall Funnel, Free Trial & Web Purchase Webhook - 2026-09-25 (Patch 1 on 0.2.23+113)
 
-#### Problems
-* Web analytics was skipped explicitly (`kIsWeb` guards) although web has a measurement ID; no paywall funnel events existed.
-* `rocistasks://paywall` (widget "Get Pro" / premium overlays) was unhandled, so it only opened the app.
-* The Lemon Squeezy webhook (`functions/index.js`) had never been deployed (Cloud Functions API disabled), so web purchases never granted Pro. Its logic was also wrong: checked `trialing` (LS sends `on_trial`), revoked `cancelled` subscriptions before `ends_at`, and let any event (orders, invoices) overwrite `is_premium` (lifetime never granted).
+#### Problems & User Requirements
+* Analytics was turned off on the web on purpose, although web had an analytics ID, and there were no events for the paywall at all, so there was no way to see how people moved through it.
+* The "Get Pro" links on widgets and Pro overlays only opened the app, not the paywall.
+* Buying on the web never gave Pro: the Lemon Squeezy webhook had never been deployed (the Cloud Functions service was turned off). Its logic was wrong too: it looked for a status called "trialing" (Lemon Squeezy sends "on_trial"), removed Pro from cancelled subscriptions before their paid period ended, and let any event (orders, invoices) overwrite Pro status, so lifetime purchases were never granted.
 * The Lemon Squeezy notice showed on the Android plan picker.
 
+Story: How did you find out web purchases never gave Pro? Had anyone paid by then?
+
 #### Solutions Applied
-* `PaywallSource` enum: `paywall_shown`/`paywall_result` events per trigger; RevenueCat paywalls get `{{ custom.feature }}`; home screen handles `paywall` links.
-* Plan picker shows the Play free trial (badge, CTA, terms) from `defaultOption.freePhase`; 3 new strings in 8 ARBs.
-* Webhook rewritten: `ls_subscription_active` (on_trial/active/past_due, cancelled until ends_at) and `ls_lifetime` (lifetime orders by name or LEMONSQUEEZY_LIFETIME_VARIANT_IDS) combined in a transaction; Node 22, runs as the App Engine service account (default compute SA missing). Deployed on Blaze; artifact cleanup policy set. `functions/` code now tracked (secrets still ignored).
+* The paywall now logs when it is shown and what happened, per entry point, and "Get Pro" links open it.
+* The Android plan picker shows the Play free trial (badge, button and terms). 3 new strings in 8 languages.
+* The webhook was rewritten and deployed: a subscription counts while on trial, active, past due, or cancelled but not yet ended; lifetime purchases are recognized; the two are combined safely. The server code is now kept in git (secrets still excluded).
+* **Technical:** `PaywallSource` enum, `paywall_shown`/`paywall_result` events, `{{ custom.feature }}` on RevenueCat paywalls, `rocistasks://paywall`; plan picker trial from `defaultOption.freePhase`; `functions/index.js` with `ls_subscription_active` and `ls_lifetime` (`LEMONSQUEEZY_LIFETIME_VARIANT_IDS`), Node 22, runs as the App Engine service account (the default compute account was missing), Blaze plan, artifact cleanup policy.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 389 of 389 tests passing. The function is live.
+* Shipped as Shorebird Android Patch 1 on 0.2.23+113; web deployed.
 
 #### Open
-* Firestore rules still let users write their own `is_premium`; move mobile sync server-side (RevenueCat webhook) and lock the field.
+* Users could still write their own Pro flag; fixed the same day in Patch 2.
 
-#### Deployment
-* `flutter analyze` 0 issues; 389/389 tests. Shorebird Android Patch 1 (`0.2.23+113`); web deployed; function live.
+## Widget Polish from Tester Feedback - 2026-09-25 (0.2.23+113, Internal Testing)
 
-## Widget Polish from Tester Feedback - v0.2.23+113 - 2026-09-25
-
-#### Requests / Problems
-* Testers asked: hide the Up Next category color line; make the Month Agenda calendar look like FullCalendar (colored pills); move FullCalendar pills/dots closer to the day number.
-* Changing the app accent only redrew the FullCalendar widget (`_syncWidgetTheme` updated one provider).
+#### Problems & User Requirements
+* Testers asked to remove the category color line on the Up Next widget, to make the Month Agenda calendar look like the Full Calendar (colored pills), and to move the Full Calendar pills and dots closer to the day number.
+* Changing the app's accent color only redrew the Full Calendar widget.
 
 #### Solutions Applied
-* Up Next strip removed. Month Agenda cells: day number with 1-2 title-less colored pills or 3 dots right underneath (grid is half-width, ~20dp columns). FullCalendar cell markers moved into a top-anchored column under the number (`gen_fc_layouts.py`).
-* `MyApp._syncWidgetTheme` updates all 8 widget providers.
+* The Up Next color line is gone.
+* Month Agenda days show the day number with one or two colored pills (no titles; the columns are only about 20 dp wide), or three dots when there are more.
+* Full Calendar pills and dots now sit right under the day number.
+* Changing the accent color redraws all 8 widgets.
+* **Technical:** layouts generated by `gen_fc_layouts.py`; `MyApp._syncWidgetTheme` updates all 8 providers.
 
-#### Deployment
-* `flutter analyze` 0 issues; debug APK builds. Internal release `0.2.23+113`.
+#### Testing
+* Tested: `flutter analyze` (0 issues); a debug APK builds. Device testing not recorded.
 
-## Widget Redesign & Widget Data Fixes - v0.2.22+112 - 2026-09-24
+## Widget Redesign & Widget Data Fixes - 2026-09-24 (0.2.22+112, Internal Testing)
 
-#### Problems
-* Every widget had its own hardcoded dark/light colors, system font, unicode glyph buttons (❮ ❯ ⦿ +), English-only priority/overlay text and a red legacy accent; none matched the app or the rebuilt FullCalendar.
-* Widget checkboxes never completed tasks: `rocistasks://complete` went through MainActivity to `home_screen`, which has no `complete` branch; `task_item` row taps were unhandled too.
-* Dart feeders: all-day events spilled into the next day, items sorted by midnight instead of start time, month grid used `Duration(days:)` (DST shifts day keys), lists kept stale data after the last task was completed, Up Next wrote relative times ("In 12m") that went stale and let undated tasks beat imminent events; three feeders (`schedule_list`, `month_events_map`, `calendar_list_data`) had no reader but ran on every task change.
+#### Problems & User Requirements
+* Every widget had its own fixed dark or light colors, the system font, text-symbol buttons (❮ ❯ ⦿ +), English-only labels and an old red accent. None of them looked like the app or the new Full Calendar.
+* Ticking a task on a widget never completed it, and tapping a task row did nothing.
+* Widget data was wrong in several ways: all-day events also showed on the next day; items were sorted as if they all started at midnight; month days could shift around daylight saving changes; lists kept old items after the last task was completed; Up Next wrote times like "In 12m" that went stale, and let tasks without a date beat events that were about to start.
 
-#### Solutions Applied
-* `WidgetStyle.kt`: shared palette (synced GlassContainer colors), card/tile/icon tinting, RTL, priority colors + localized labels, shared localized `widget_pro_overlay` include. All 8 widgets use it with Outfit fonts and tintable vector drawables.
-* MainActivity forwards `complete` to the background handler (then `moveTaskToBack`); `home_screen` treats `task_item` as `task_detail`.
-* `WidgetDataService.eventDays` (midnight-exclusive, calendar-day math) + `sortMinutes`/`dateOnly` per item; stale-guard only when no tasks are loaded; Up Next saves `up_next_start_millis` and Kotlin formats/refreshes it (`widget_event_days_test.dart`).
-* Kanban strikethrough uses a span (`setPaintFlags` isn't RemoteViews-safe); unused `MonthAgendaGridService`, `widget_layout_static.xml` and `WidgetLimitHelper.setupProOverlay` removed.
-
-#### Deployment
-* `flutter analyze` 0 issues; 389/389 tests; debug APK builds. Not visually verified on a device.
-
-## FullCalendar v2: In-App Calendar Card & Event Parity - v0.2.22+112 - 2026-09-24
-
-#### Problem (from side-by-side screenshots)
-* Data differed from the app: all-day events spilled into the next day (all-day exempted from the exclusive-midnight rule, no toLocal), recurring tasks were expanded into every occurrence, the widget ignored the app list filters and did not validate the Google calendar selection; private tasks were shown on the home screen in private mode.
-* Look differed: always 6 fixed-height rows (RemoteViewsService ListView), black background, red accent from a highlight value older versions stored without user choice, system font, chip-style header buttons, markers not bottom-aligned.
+Story: How long had widget checkboxes been doing nothing before you found it? How did you notice?
 
 #### Solutions Applied
-* Data: tasks via the app TaskFilterService with saved list filters (due date only) + premium next-recurrence previews; Google ids validated like CalendarProvider; CalendarProvider all-day rule; private tasks hidden when private mode is on (`full_calendar_parity_test.dart`).
-* Look: `FullCalendarGridRenderer` draws only the needed weeks into a weighted LinearLayout (no list service); card = GlassContainer colors synced from MyApp (`app_surface/on_surface/primary_color_light|dark`); Outfit font in res/font; tinted auto-mirrored icons; bottom-anchored pills/dots; widget accent overrides only after an explicit pick (`full_calendar_highlight_custom`).
+* All 8 widgets now share one style taken from the app: its colors, the Outfit font, real icons that follow the theme, right-to-left support, priority colors with translated labels, and one translated "Pro" overlay.
+* Ticking a task on a widget completes it, and tapping a row opens the task.
+* All-day events stay on their day, items are sorted by start time, days are counted by the calendar, lists clear when everything is done, and Up Next stores the start time and lets the widget work out "in N minutes" itself.
+* Three data feeds that no widget read but that ran on every task change were removed.
+* **Technical:** `WidgetStyle.kt` (palette synced from `GlassContainer`); MainActivity forwards `rocistasks://complete` to the background handler (the `home_screen` route had no `complete` branch) and `task_item` is handled as `task_detail`; `WidgetDataService.eventDays`, `sortMinutes`/`dateOnly`, `up_next_start_millis`; board strike-through uses a text span because `setPaintFlags` doesn't work in RemoteViews; removed `schedule_list`, `month_events_map`, `calendar_list_data`, `MonthAgendaGridService`, `widget_layout_static.xml`, `WidgetLimitHelper.setupProOverlay`.
 
-#### Deployment
-* `flutter analyze` 0 issues; 384/384 tests; debug APK builds. Internal release `0.2.22+112` together with the widget redesign below. Not visually verified on a device.
+#### Testing
+* Tested: `flutter analyze` (0 issues), 389 of 389 tests passing (including `widget_event_days_test.dart`); a debug APK builds.
+* Not tested: not checked visually on a device.
 
-## FullCalendar Widget Redesign & v0.2.21+111 Internal Release - 2026-09-24
+## FullCalendar v2: In-App Calendar Card & Event Parity - 2026-09-24 (0.2.22+112, Internal Testing)
 
-#### Goals
-* Make the FullCalendar home widget look like the in-app Calendar page; tapping a day opens that date; up to 2 event pills per day, colored dots for more; locales/languages correct.
+#### Problems & User Requirements
+Found by comparing screenshots of the widget and the app side by side:
+* Different data: all-day events also showed on the next day; recurring tasks showed on every future date; the widget ignored the app's list filters and the chosen Google calendars; private tasks showed on the home screen while private mode was on.
+* Different look: always 6 rows of fixed height, a black background, a red accent saved by older versions without the user ever choosing it, the system font, chip-style header buttons, and markers not lined up.
 
-#### Changes
-* **Look** (`FullCalendarWidgetProvider/Service/Utils.kt`, layouts): localized short weekday names (`EEE`, = intl `DateFormat.E`; German period stripped), app weekend colors (#FF5252 / #448AFF), accent = user highlight if set else the app's primary per light/dark theme (synced from `MyApp` as `app_primary_color_light/dark`; native default was red while settings said indigo), today 10% tint + bold, selected outline + bold, 13sp day numbers, week numbers off by default, pills 15% fill / 35% border, 3+ events = three 6dp dots + "+N" (Dart summary cap raised from 4 to 30 so N is real).
-* **Behavior**: day tap → `rocistasks://calendar?date=yyyy-MM-dd`; `HomeScreen` selects it and `CalendarScreen` follows externally selected dates across months.
-* **Locales**: explicit RTL layout direction for Hebrew/Arabic (app language can differ from system), arrows mirrored, localized premium overlay; Hindi now auto-detected (`ThemeService` used a hard-coded list without it). Verified weekday/month labels for all 8 languages against intl (JVM).
-* `bump_version.py` now writes single-quoted `appVersion` (lint `prefer_single_quotes`).
-
-#### Deployment
-* `flutter analyze` 0 issues; 381/381 tests; debug APK builds. Not visually verified on a device (none available).
-* Native changes → internal release `0.2.21+111` built with `shorebird release android`, uploaded to Google Play Internal Testing; web deployed.
-
-## FullCalendar Widget Stale Data & Filter Fixes - 2026-09-24 (Patch 14)
-
-#### Problem & Root Causes
-* **Wrongly dated/extra events on the FullCalendar widget** (e.g. classes from Oct 13 while the app correctly starts them Oct 25): `updateFullCalendarWidget` merged every previously saved date back into `full_calendar_events_by_date` on each refresh, so the widget's data was append-only — deleted events and dates produced by older versions never left.
-* **Filter buttons could revert themselves**: Kotlin flips `full_calendar_show_*` in the HomeWidget store, then Dart's background handler toggled its separate app-prefs copy; once the copies drifted, each tap was undone.
+Story: What made you put the widget and the app side by side? Which difference did you notice first?
 
 #### Solutions Applied
-* Saved entries are carried forward only for a source that failed to refresh this run (Google fetch error; schedule fetch returning nothing), and only that source's entries (`mergeStaleSummaries`).
-* Background filter taps call `adoptWidgetFilter`, adopting the widget's already-flipped value (single source of truth).
+* The widget now uses the same task filters as the app (by due date), shows only the next occurrence of a recurring task (Pro), respects the chosen Google calendars, keeps all-day events on their day, and hides private tasks in private mode.
+* It draws only the weeks the month needs, uses the app's card colors and font, has matching icons, lines pills and dots up at the bottom, and uses a custom accent only if the user picked one.
+* **Technical:** `TaskFilterService` with saved list filters; Google calendar ids validated like `CalendarProvider`; `FullCalendarGridRenderer` draws into a weighted LinearLayout (no list service); colors synced from MyApp as `app_surface`, `on_surface`, `primary_color_light|dark`; `full_calendar_highlight_custom`; test `full_calendar_parity_test.dart`.
 
-#### Deferred to the widget redesign (native changes need a full release)
-* Tapping a day opens the calendar tab but not that date; days with 3+ events show only dots.
+#### Testing
+* Tested: `flutter analyze` (0 issues), 384 of 384 tests passing; a debug APK builds.
+* Not tested: not checked visually on a device. Released internally as 0.2.22+112 together with the widget redesign above.
 
-#### Deployment
-* `flutter analyze` 0 issues; 381/381 tests (3 new). Shorebird Android Patch 14 (`0.2.20+110`).
+## FullCalendar Widget Redesign & v0.2.21+111 Internal Release - 2026-09-24 (0.2.21+111, Internal Testing)
 
-## Authenticated ROCIs Schedule Reads - 2026-09-24 (Patch 13)
-
-#### Problem
-* The ROCIs Schedule project's Firestore rules allow public reads of every user's profile, courses, events, assignments and semesters (so ROCIs Tasks could read schedules via unauthenticated REST). Closing that requires ROCIs Tasks to read as the data's owner.
-* ROCIs Tasks' web secondary sign-in to rocis-schedule (`signInWithIdp`) returned 400 — the rocis-todo OAuth client IDs are likely not safelisted under the rocis-schedule Google provider ("Safelist client IDs from external projects"); the user is adding all six (1 web + 5 Android).
+#### Problems & User Requirements
+* Make the Full Calendar home screen widget look like the app's Calendar page. Tapping a day should open that date. Show up to 2 event pills per day and colored dots when there are more. Languages and date formats should be right.
 
 #### Solutions Applied
-* `schedule_firestore_service.dart`: REST reads/queries send the Schedule-project user's ID token; account resolution prefers the uid signed in to the Schedule project (the only account owner-only rules allow); the email lookup remains a fallback while user docs are public.
-* `app_initializer.dart`: the background (home widget) isolate now initializes the rocis-schedule Firebase app so its persisted sign-in is available.
+* Look: translated short weekday names, the app's weekend colors, the app's accent color (the widget's built-in default had been red while Settings said indigo), today tinted and bold, the selected day outlined, larger day numbers, week numbers off by default, and three dots plus "+N" when a day has 3 or more events (N is now the real count).
+* Tapping a day opens the app's calendar on that date, even in another month.
+* Hebrew and Arabic widgets are laid out right to left even when the phone's language is different; arrows are mirrored; the Pro overlay is translated. Hindi is now detected automatically (the language list had left it out). Weekday and month names were checked for all 8 languages.
+* **Technical:** `FullCalendarWidgetProvider`, `FullCalendarWidgetService`, `FullCalendarUtils.kt`; weekday names via `EEE` (German trailing period removed); weekend colors #FF5252 and #448AFF; `app_primary_color_light/dark` synced from `MyApp`; Dart summary cap raised from 4 to 30; deep link `rocistasks://calendar?date=yyyy-MM-dd`; `ThemeService` language list; `bump_version.py` writes a single-quoted `appVersion`.
 
-#### Next
-* Verify web sign-in no longer returns 400, then deploy owner-only rules to rocis-schedule. Email/password-only Schedule accounts will not be readable by ROCIs Tasks after the lock.
+#### Testing
+* Tested: `flutter analyze` (0 issues), 381 of 381 tests passing; a debug APK builds; weekday and month labels checked for all 8 languages on the JVM.
+* Not tested: not checked visually on a device (none was available).
+* Native changes, so this was an internal release (0.2.21+111) built with Shorebird and uploaded to Google Play internal testing; web deployed.
 
-#### Deployment
-* `flutter analyze` 0 issues; 378/378 tests. Debug APK and web builds succeed. Web deployed; Shorebird Android Patch 13 (`0.2.20+110`).
+## FullCalendar Widget Stale Data & Filter Fixes - 2026-09-24 (Patch 14 on 0.2.20+110)
 
-## Permanent-Delete Tombstones & Web Deploy - 2026-09-24 (Patch 12)
+#### Problems & User Requirements
+* The Full Calendar widget showed events on the wrong dates and extra events, for example classes from October 13 while the app correctly started them on October 25.
+* Filter buttons on the widget sometimes switched themselves back.
 
-#### Problem & Root Causes
-* **Deleted-forever tasks came back**: "Delete forever" / empty trash called `doc.delete()`. The document vanished, so (a) any device still holding the task recreated it (startup upload saw it as "missing from cloud"; `updateTask` merge-writes and `addTask` sets recreate absent docs), and (b) a device offline during the delete never received a `removed` event and kept showing it forever.
-* `OfflineWriteQueueService` dropped a queued create+delete pair entirely, but the SDK's own persistence could still deliver the original create -> resurrected with no tombstone.
-
-#### Solutions Applied
-* **Tombstones** (`firestore_service.dart`): `deleteTask` (and the offline-queue replay) now `set()`s a content-free tombstone (`isPurged: true`, `isDeleted: true`, placeholder title so `firestore.rules` accepts it) instead of deleting. Task writes (`addTask`, `uploadAll`) now use `SetOptions(merge: true)` so no write can clear `isPurged`.
-* **Readers treat purged as gone**: `fetchTaskById` returns missing; active stream flags `TaskSyncEvent.isPurged` (listener deletes the local copy before any other rule); completed-task batches skip purged docs; `fetchTaskStates` reports purge state and the startup upload never re-uploads a purged task.
-* **Offline devices catch up**: `TaskSyncManager` subscribes to `getPurgedTaskIdsStream()` (`isPurged == true`) and deletes stale local copies + their notifications on (re)connect.
-* Offline queue: create+delete now keeps the delete (tombstone) instead of dropping both.
-
-#### Notes / Lessons
-* Hard-deleting a document is not a delete signal in an offline-first multi-device app; keep a tombstone.
-* Android clients still on Patch 11 hard-delete and show a received tombstone as a trashed task titled "deleted" until they pick up Patch 12 (applied on next app launch).
-* Basemode (`base` 0.15.2) installed by the user; workspace scaffolded (`.base/`, local, not committed).
-
-#### Deployment
-* `flutter analyze` 0 issues; 378/378 tests passing (new: tombstone schema, purge listener, purged upload skip, create+delete queue).
-* Web built and deployed to Firebase Hosting (https://rocis-todo.web.app).
-* Published Shorebird Android Patch 12 (`0.2.20+110`).
-
-## Last-Write-Wins Task Sync, Performance & Correctness Pass - 2026-09-24 (Patch 11)
-
-#### Problem & Root Causes
-1. **Startup upload clobbered newer cloud edits**: `TaskSyncManager.uploadLocalDataToCloud()` blindly `set()` every local task on each launch/sign-in, reverting edits made on other devices. Tasks had no edit timestamp; `TaskConflictResolver` guessed with `completedAt ?? createdAt`, and the live listener always kept a local completion even if another device un-completed the task later.
-2. **Only 50 tasks visible**: `PaginationService` capped `TaskProvider.tasks` at `maxTasksPerPage` (50) and nothing ever called `loadMoreTasks()`, so the list, calendar, kanban, web home and command palette silently dropped tasks.
-3. **Default "due date" sort was ~300-700x slower** than other sorts: the comparator built local `DateTime(y,m,d)` objects (a timezone lookup each) O(n log n) times on every list refresh (44 ms @200 tasks, 1.8 s @3000 on desktop).
-4. **Other defects**: swipe-to-delete awaited Google Tasks network calls before removing the item (Dismissible "still part of the tree"); notification deep links searched the filtered list; recurring-task materialization never ran at cold start (premium resolves after `TaskProvider.init`); connectivity listener leaked (`addListener(...) as StreamSubscription?` stored null); startup blocked up to ~4 s offline on DNS probes; startup upload was N sequential 500 ms-throttled writes that also delayed the realtime listener; `getCategoryById` copied the list and logged a Crashlytics error on every miss.
+Story: How did you notice the widget showing classes that the app didn't? What did you suspect first?
 
 #### Solutions Applied
-1. **Last-write-wins sync** (`task.dart`, `task_sync_manager.dart`, `firestore_service.dart`, `offline_write_queue_service.dart`):
-   - New `Task.modifiedAt` (`@HiveField(24)`, nullable, Firestore `modifiedAt`), `touch()` on every local edit (provider mutations, Google Tasks back-sync, widget background completion) and `lastModified => modifiedAt ?? completedAt ?? createdAt`. Cloud copies are saved without restamping.
-   - Cloud edit time = `modifiedAt ?? updatedAt` (device clock preferred so a device compares its own edits on one clock; server time only for legacy docs/older app versions).
-   - Startup upload now only checks tasks edited since a per-user watermark (`tasks_upload_watermark_<uid>`), reads their cloud edit times from the server (`fetchTaskEditTimes`, 30-id `whereIn` chunks) and batch-uploads only missing/newer ones. Offline -> uploads nothing, watermark not advanced.
-   - Resolver and both "keep local completion" listener rules now compare `lastModified`, so un-completing on another device propagates.
-2. **Performance**: full filtered list (no cap) cached per refresh; O(1) Hive `getTask`/`getCategory`; precomputed due-day int keys in sort; private-task set precomputed; calendar indexes tasks per day once per build; Google Tasks reconciliation indexed; batched `uploadAll`; UI refreshes before network work in add/toggle/update/delete/restore.
-3. **Correctness**: deep link via `getTaskById`; materialize on premium resolution with re-entrancy guard; connectivity listener removed on dispose and init not awaited; pending widget refresh keeps its notification flag.
+* Why: on every refresh the widget merged all previously saved dates back in, so its data only ever grew. Deleted events, and dates written by older versions, never went away. For the filters, the widget and the app each kept their own copy of each filter and flipped them separately; once the copies disagreed, every tap was undone.
+* Old data is now kept only for a source that failed to refresh this time (a Google error, or an empty schedule answer), and only that source's data.
+* The app now takes the widget's filter value instead of flipping its own copy.
+* Moved to the widget redesign (needs a full release): tapping a day should open that date, and days with 3 or more events showed only dots.
+* **Technical:** `updateFullCalendarWidget` and `full_calendar_events_by_date`; `mergeStaleSummaries`; `adoptWidgetFilter` for `full_calendar_show_*`.
 
-#### Lessons
-- Never build local `DateTime`s inside sort comparators; precompute keys.
-- Timestamp comparisons across devices should prefer one clock per writer; server time only as a legacy fallback.
+#### Testing
+* Tested: `flutter analyze` (0 issues), 381 of 381 tests passing (3 new). Shipped as Shorebird Android Patch 14 on 0.2.20+110.
 
-#### Deployment
-- `flutter analyze` 0 issues; 375/375 tests passing (12 new: list cap, lookups, delete, premium materialization, LWW resolver/serialization, upload filtering/offline/watermark).
-- `flutter build apk --debug` and `flutter build web` succeed. Not launched on a device (no emulator/device available).
-- Shorebird Android Patch 11 (`0.2.20+110`).
+## Authenticated ROCIs Schedule Reads - 2026-09-24 (Patch 13 on 0.2.20+110)
 
-## Fix Semester Scope Bounds & Web Token Grace - 2026-09-24 (Patch 10)
+#### Problems & User Requirements
+* The ROCIs Schedule database rules let anyone read every user's profile, courses, events, assignments and semesters. ROCIs Tasks relied on that to read schedules. To close it, ROCIs Tasks had to read as the signed-in owner of the data.
+* On the web, ROCIs Tasks' second sign-in (to ROCIs Schedule) failed with error 400. The likely cause was that the ROCIs Tasks sign-in clients were not on the ROCIs Schedule allow list; the user was adding all six (1 web and 5 Android).
 
-#### Problem & Root Causes
-1. **Recurring Schedule Events Appearing in September**:
-   - `SyncedScheduleEvent.occursOnDay` evaluated recurring events against `effectiveStart`, which previously fell back to `startTime` (September 20) if `semesterStartDate` was null.
-   - When events were restored from raw caches or loaded without explicit semester data, the start boundary slipped to the course creation date (`2026-09-20`), displaying classes a month before the semester began.
-2. **Web Auth Token Reconnect Prompts**:
-   - In `GoogleOAuthManager`, when tokens were in grace or refreshing, setting `_isGoogleTasksTokenExpired = true` on null silent refresh falsely triggered yellow reconnect banners on Web.
-   - In `CalendarService`, null web tokens triggered explicit `GoogleTokenExpiredException`, prompting reconnects even when sessions were active.
-   - Conditional dart2js compilation had incomplete directives for `CookieService`.
+Story: How did you realize every ROCIs Schedule user's data was readable by anyone? How did that feel?
 
 #### Solutions Applied
-1. **Strict Semester Boundary Enforcement (`schedule_firestore_service.dart`, `calendar_provider.dart`)**:
-   - Enforced strict semester start boundaries (`startBoundary` defaults to October 25, 2026 for Semester 1) in `occursOnDay`.
-   - Separated non-recurring events (`!recurring`) from recurring semester classes so single-instance events check exact date match (`startTime.year == day.year ...`).
-   - Added cache purging in `_loadCachedEvents` and `fetchEvents` for any event occurring before October 25, 2026 (or specifically on September 20).
-2. **Dual-Layer Persistence & Extended Grace (`cookie_service_web.dart`, `google_oauth_manager.dart`, `calendar_service.dart`)**:
-   - Implemented dual-layer persistence (Cookies + localStorage fallback) in `cookie_service_web.dart` ensuring survive page reloads and cross-origin isolation.
-   - Protected Web tokens with extended grace period: cached tokens are preserved and `_isGoogleTasksTokenExpired` is set to `!kIsWeb` on empty refresh so Web never shows premature reconnect banners.
-   - Removed premature `GoogleTokenExpiredException` throw in `CalendarService` line 260.
-3. **Deployment**:
-   - 363/363 unit and widget tests passing (100%).
-   - `flutter analyze` 0 issues.
-   - Deployed Web to Firebase Hosting (https://rocis-todo.web.app).
-   - Published Shorebird Android Patch 10 (`0.2.20+110`).
+* ROCIs Tasks now sends the ROCIs Schedule sign-in token with every schedule read, and prefers the account signed in to ROCIs Schedule. Looking the account up by email stays as a fallback while the data is still public.
+* Home screen widgets (which run in a background copy of the app) now load that ROCIs Schedule sign-in too.
+* Next: confirm the web sign-in works, then lock ROCIs Schedule to owner-only reads. Schedule accounts that use only email and password won't be readable by ROCIs Tasks after that.
+* **Technical:** `schedule_firestore_service.dart` (REST reads with the Schedule-project ID token); `app_initializer.dart` initializes the rocis-schedule Firebase app in the background isolate; web secondary sign-in via `signInWithIdp`.
 
-## Fix Stale Schedule Events Cache & Web Google Token Persistence - 2026-09-24 (Patch 9)
+#### Testing
+* Tested: `flutter analyze` (0 issues), 378 of 378 tests passing; debug APK and web builds succeed. Web deployed; Shorebird Android Patch 13 on 0.2.20+110.
+* Not tested: whether the web sign-in error was fixed (listed as the next step).
 
-#### Problem & Root Causes
-1. **Premature Schedule Events (Mobile & Web)**:
-   - Prior cached events in SharedPreferences (`cached_schedule_events_json`) lacked semester bounds or were saved during Patch 7 with `semesterStartDate: null`, causing them to show starting on the event creation date (September 20).
-   - In `SyncedScheduleEvent.toMap`, `semesterId` was omitted, causing deserialization from cache without `courseMap` to lose semester context.
-   - On Web, Firebase Hosting had no `Cache-Control` header for scripts, causing browsers to serve stale cached `main.dart.js` (from Patch 7) for up to 1 hour.
-2. **Web Google Access Token Disconnection & Persistence**:
-   - `saveGoogleUserIdentity` stored Firebase `user.uid` instead of Google's numeric subject ID (`providerData.uid`), causing Google Identity Services (GIS) platform authorization to fail matching the user on silent refresh.
-   - `_initAuth` ran `_restoreGoogleUser` asynchronously in an unawaited future while completing `_initCompleter` immediately, causing downstream services to query Google APIs before token restoration completed.
-   - `cookie_service_web.dart` set the `Secure` flag unconditionally, causing failure on non-HTTPS origins.
+## Permanent-Delete Tombstones & Web Deploy - 2026-09-24 (Patch 12 on 0.2.20+110)
+
+#### Problems & User Requirements
+* Tasks deleted forever came back.
+
+Story: How did you notice deleted tasks coming back? How many times did it happen before you went looking?
 
 #### Solutions Applied
-1. **Schedule Boundaries & Cache Self-Healing (`schedule_firestore_service.dart`)**:
-   - Stored `semesterId` inside `SyncedScheduleEvent` and serialized it in `toMap()`.
-   - Updated `fromMap` to strictly default recurring courses without custom semester bounds to October 25, 2026 (Semester 1 start).
-   - Updated `_loadCachedEvents()` to purge stale cached events that lack semester boundaries or start before Oct 25, 2026.
-2. **Web Token Persistence & Auth Startup (`auth_service.dart`, `google_oauth_manager.dart`, `cookie_service_web.dart`)**:
-   - Extracted numeric Google Subject ID from `providerData` for Google Identity Services.
-   - Awaited `_restoreGoogleUser` in `_initAuth` before completing initialization.
-   - Made `Secure` cookie flag conditional on HTTPS protocol.
-   - Configured `no-cache, no-store, must-revalidate` headers in `firebase.json` for all JS/HTML/JSON assets.
+* Why: "Delete forever" and "Empty trash" removed the task's record from the cloud completely. Any other device that still had the task then uploaded it again, because to it the task looked "missing from the cloud". A device that was offline during the delete never heard about it and kept the task for good. The offline queue also dropped a create-then-delete pair entirely, but the original create could still reach the cloud.
+* Now a deleted task leaves a small marker (a "tombstone") in the cloud instead of disappearing. Every device treats a marked task as gone and deletes its own copy and its reminders, including devices that come back online later. Normal saves can't remove the marker.
+* Lesson: in an app that works offline on several devices, removing a record is not a signal anyone else can see; keep a marker.
+* Side effect: Android phones still on Patch 11 showed a received marker as a trashed task titled "deleted" until they picked up Patch 12 on their next launch.
+* **Technical:** `firestore_service.dart` `deleteTask` writes `isPurged: true`, `isDeleted: true` with a placeholder title (so `firestore.rules` accepts it); `addTask` and `uploadAll` use `SetOptions(merge: true)`; `fetchTaskById` treats purged as missing; `TaskSyncEvent.isPurged`; `TaskSyncManager` listens to `getPurgedTaskIdsStream()`; `fetchTaskStates` reports purge state; `OfflineWriteQueueService` keeps the delete.
 
-## Strict Semester Boundaries for University Schedule Events - 2026-09-24 (Patch 8)
+#### Testing
+* Tested: `flutter analyze` (0 issues), 378 of 378 tests passing (new tests for the marker format, the purge listener, skipping purged tasks on upload, and create-then-delete in the queue).
+* Web deployed; Shorebird Android Patch 12 on 0.2.20+110.
 
-#### Problem & User Requirement
-* **Premature Event Display**: In Patch 7, removing the semester start cutoff caused recurring university classes to appear in the calendar and widget immediately in September 2026, even though the academic semester (Semester 1) does not begin until late October 2026.
-* **Lack of Strict Semester Respect**: `occursOnDay` evaluated recurring events against the event template's creation date (`startTime`) instead of strictly requiring that recurring classes only occur on or after `semesterStartDate`.
+#### Notes
+* The user installed Basemode (`base` 0.15.2) and set up its workspace folder (`.base/`, local only, not committed).
 
-#### Solutions Applied
-1. **Strict Semester Date Boundaries (`schedule_firestore_service.dart`)**:
-   - In `SyncedScheduleEvent.occursOnDay`: Implemented strict `startBoundary` checking. If `semesterStartDate` is specified, recurring classes strictly do not occur before that date (`targetDay.isBefore(startBoundary)` returns `false`).
-   - In `SyncedScheduleEvent.fromMap`: Restored standard academic semester date fallbacks (`semester_1`: Oct 25, 2026 – Feb 5, 2027; `semester_2`: Mar 14, 2027 – Jun 30, 2027; `semester_summer`: Aug 8, 2027 – Sep 30, 2027) when explicit user semester documents are not yet configured in ROCIs-Schedule.
-   - Removed overwrite of `semStart` with the event template creation date `start` (`2026-09-20`).
-2. **Automated Unit Tests (`synced_schedule_event_test.dart`)**:
-   - Updated tests to assert that recurring semester classes do NOT occur before the semester starts (e.g., September 20, 22, 24, October 11, 20 are all false), and strictly start appearing on the semester start date (October 25, 2026).
-3. **Deployment & Verification**:
-   - `flutter test`: 363/363 tests passed (100%).
-   - `flutter analyze`: 0 issues found across all files.
-   - Published Shorebird OTA Patch 8 to Android release `0.2.20+110`.
-   - Deployed updated web build to Firebase Hosting.
+## Last-Write-Wins Task Sync, Performance & Correctness Pass - 2026-09-24 (Patch 11 on 0.2.20+110)
 
-## Fix Mobile ROCIs Schedule Events Visibility & Decouple Calendar Loading - 2026-09-24
+#### Problems & User Requirements
+* Edits made on one device could be undone by another: on every launch or sign-in, each device uploaded all of its tasks over the cloud copies. Tasks had no "last edited" time, so conflicts were decided by guessing, and a local completion always won even if another device un-completed the task later.
+* Only 50 tasks were ever shown. The list, calendar, board, web home and command palette quietly dropped the rest.
+* The default sort (by due date) was 300 to 700 times slower than the others: 44 ms with 200 tasks and 1.8 seconds with 3000 on desktop.
+* Smaller bugs: swiping to delete waited for Google Tasks before removing the row (which caused a Flutter error); opening a task from a notification searched only the filtered list; recurring tasks weren't created on a cold start; startup could hang for about 4 seconds offline; startup uploads went one by one, half a second apart, and delayed live updates.
 
-#### Problem & Root Causes Discovered
-* **Artificial Fallback Semester Cutoff (`schedule_firestore_service.dart`)**:
-  When a user's account lacked an explicit `semesters` subcollection in Firestore, an artificial fallback assumed Israeli universities start `semester_1` on **October 25, 2026**. Because the user's classes actually started on **September 20, 2026**, `occursOnDay` returned `false` for every day in September, rendering the calendar and home widget completely blank!
-* **Sequential Blocking in `CalendarProvider.loadEvents()`**:
-  ROCIs Schedule fetching was positioned *after* device and Google Calendar queries within the *same* `try` block. If `_calendarService.getAvailableCalendars()` or `getEvents()` threw an exception (such as `GoogleTokenExpiredException` on mobile or missing calendar permissions), execution jumped directly to `catch`, aborting ROCIs Schedule loading before it ever started.
-* **Secondary SDK Auth Delay on Mobile**:
-  `ScheduleFirestoreService.fetchEvents()` attempted Firestore SDK queries before REST. On mobile, secondary app auth and cold-start SDK connections introduce latency or drop calls, while the direct REST API with project API key resolves documents in ~300ms.
-* **DotEnv Unhandled Exception**:
-  In `firebase_schedule_options.dart`, `_cleanEnv` accessed `dotenv.env` without checking `dotenv.isInitialized`, throwing `NotInitializedError` in test and widget isolate environments.
+Story: Which one did you notice first: edits being undone, or tasks missing past 50? How did you find out the limit was exactly 50?
 
 #### Solutions Applied
-1. **Removed Semester Date Cutoff (`schedule_firestore_service.dart`)**:
-   - In `SyncedScheduleEvent.occursOnDay`: Calculated `effectiveStart` as the earlier of `semesterStartDate` and `eventStartDay`, guaranteeing classes starting prior to official semester dates are never cut off.
-   - In `SyncedScheduleEvent.fromMap`: Removed the hardcoded `October 25, 2026` semester cutoff. Set `semEnd ??= start.add(const Duration(days: 160))` (~5 months) to safely bound recurring events.
-2. **Decoupled Calendar & Schedule Loading (`calendar_provider.dart`)**:
-   - Split `CalendarProvider.loadEvents()` into independent execution blocks. Device/Google Calendar errors and token expirations are caught independently and will never block or cancel ROCIs Schedule event fetching.
-3. **Prioritized REST Sync (`schedule_firestore_service.dart`)**:
-   - Reordered `fetchEvents` to execute `_fetchViaRest` first, falling back to Firestore SDK only if REST returns empty.
-4. **Added Unit Tests (`synced_schedule_event_test.dart`)**:
-   - Added unit test verifying that September recurring classes without semester subcollections are properly populated on their recurring days (Sept 20, 22) and excluded prior to their class start date.
-5. **Deployment & Verification**:
-   - `flutter analyze`: 0 issues found across all files.
-   - `flutter test`: 363/363 unit and widget tests passing (100%).
-   - Published Shorebird OTA Patch 7 to Android release `0.2.20+110`.
-   - Deployed updated web application to Firebase Hosting (`https://rocis-todo.web.app`).
+* Every task now records when it was last edited, and conflicts are settled by the newer edit (each device's own clock, with the server's time only for old records). Un-completing on another device now carries over.
+* On startup a device only uploads tasks edited since its last upload, and only if the cloud copy is missing or older. Offline, it uploads nothing.
+* All tasks are shown (no 50 limit), lookups are instant, and the due-date sort works out each task's day once instead of on every comparison.
+* Swipe-to-delete removes the row first and syncs after; notifications open the right task; recurring tasks are created once Pro status is known; startup no longer waits on the network.
+* Lessons: don't create local dates inside a sort; when comparing edit times across devices, use one clock per writer.
+* **Technical:** `Task.modifiedAt` (`@HiveField(24)`), `touch()`, `lastModified => modifiedAt ?? completedAt ?? createdAt`; cloud edit time `modifiedAt ?? updatedAt`; upload watermark `tasks_upload_watermark_<uid>`, `fetchTaskEditTimes` (30-id `whereIn` chunks), batched `uploadAll`; `TaskConflictResolver`; `PaginationService` cap `maxTasksPerPage` (50) and the never-called `loadMoreTasks()` removed from the path; precomputed due-day keys; `getTaskById` for deep links; connectivity listener fix (`addListener(...) as StreamSubscription?` had stored null); `getCategoryById` no longer copies the list or logs to Crashlytics on a miss.
 
-## Streamlined Web OAuth, Silent 401 Re-Auth & Dismissible Warnings - 2026-09-23
+#### Testing
+* Tested: `flutter analyze` (0 issues), 375 of 375 tests passing (12 new: the list limit, lookups, delete, recurring tasks after Pro, conflict rules, upload filtering, offline, watermark). Debug APK and web builds succeed.
+* Not tested: not run on a device (no emulator or device was available). Shipped as Shorebird Android Patch 11 on 0.2.20+110.
 
-#### Problem & User Requirement
-* **Repeated Consent Screens on Web**: Google OAuth 2.0 Access Tokens expire strictly after 3600 seconds (1 hour). When re-authorizing on Web, the app passed `prompt: 'consent'`, forcing users to re-approve permissions repeatedly instead of reusing existing grant consent.
-* **Artificial Web Restrictions in OAuth Manager**: `GoogleSignInPlatform.instance.clientAuthorizationTokensForScopes` was guarded by `!kIsWeb`, preventing GIS client authorization from running on Web.
-* **Premature 401 Disconnections**: The first HTTP 401 error from Google Calendar or Tasks immediately raised a fatal `GoogleTokenExpiredException` and surfaced full-screen red warning banners, even when a silent background refresh would have succeeded.
-* **Persistent Undismissible Warning Banners**: Warning banners for Google Tasks and Calendar disconnections could not be dismissed, cluttering the UI when users chose to ignore them.
+## Fix Semester Scope Bounds & Web Token Grace - 2026-09-24 (Patch 10 on 0.2.20+110)
+
+#### Problems & User Requirements
+* Recurring ROCIs Schedule classes appeared from September 20, about a month before the semester started.
+* On the web, yellow "reconnect Google" banners appeared even while the Google session was still valid.
+
+Story: These schedule-date bugs took four patches in one day (7 to 10). What was that day like? When did you realize the fixes were fighting each other?
 
 #### Solutions Applied
-1. **Removed Forced Consent & Added Login Hint (`auth_service.dart`)**:
-   - Removed `prompt: 'consent'` parameter from `GoogleAuthProvider` in both `signInWithGoogle` and `linkGoogleTasks`.
-   - Injected `login_hint` using the user's active email so Google reuses the prior authorization grant without prompting the user.
-2. **Web GIS Client Authorization (`google_oauth_manager.dart`)**:
-   - Removed the `!kIsWeb` check on `GoogleSignInPlatform.instance.clientAuthorizationTokensForScopes`, enabling Google Identity Services to retrieve fresh access tokens seamlessly on Web.
-3. **Silent HTTP 401 Retry Interceptor (`calendar_service.dart`)**:
-   - Added automatic silent token refresh and single-request retry on HTTP 401 in `getAvailableCalendars` and `getEvents`.
-   - Only raises `GoogleTokenExpiredException` if the retry also fails with 401.
-4. **Dismissible Warning Banners (`task_list_screen.dart`, `web_home_screen.dart`)**:
-   - Added state-tracked close buttons (`Icons.close`) to Google Tasks and Google Calendar warning banners, allowing users to dismiss warnings for the current session.
-5. **Deployment & Verification**:
-   - Analyzed 5 files with 0 lint/syntax errors (`flutter analyze`).
-   - Ran 362/362 unit and widget tests passing (100%).
-   - Deployed updated web application to Firebase Hosting (`https://rocis-todo.web.app`).
-   - Published Shorebird OTA Patch 6 to Android release `0.2.20+110`.
+* Why: when a class had no semester start date (for example when it came from an old saved copy), the app used the date the class was created (September 20) as its start. On the web, a token refresh that came back empty was treated as "expired" even while a valid token was still saved.
+* Recurring classes now never appear before the semester start (October 25, 2026 for Semester 1 when no date is set). One-time events only appear on their own date. Saved events from before October 25, or on September 20, are deleted.
+* The web keeps its Google sign-in in two places (a cookie and the browser's local storage), so it survives reloads, and no longer shows the reconnect banner just because a silent refresh came back empty.
+* **Technical:** `SyncedScheduleEvent.occursOnDay` with `startBoundary`; cache purge in `_loadCachedEvents` and `fetchEvents`; `calendar_provider.dart`; `cookie_service_web.dart`; `GoogleOAuthManager` sets `_isGoogleTasksTokenExpired = !kIsWeb` on an empty refresh; removed an early `GoogleTokenExpiredException` in `CalendarService`; fixed the conditional imports for `CookieService` in the web build.
 
-## Academic Semester Boundaries, Resilient Mobile Schedule Sync & Universal Web Cookie Consent - 2026-09-23
+#### Testing
+* Tested: 363 of 363 tests passing; `flutter analyze` (0 issues). Web deployed; Shorebird Android Patch 10 on 0.2.20+110.
 
-#### Problem & User Requirement
-* **Premature Event Population in Calendar**: University classes from ROCIs-Schedule were appearing on weekdays in September 2026 before the academic year began (late October 2026), because recurring events lacked semester date constraints.
-* **Invisible Cookie Consent Banner on Web**: On browser viewports under 950px, `HomeScreen` rendered `_buildMobileHomeScreen`, omitting the cookie consent banner completely. Furthermore, the banner did not self-manage its visibility, and users had no way to reset or re-open cookie preferences from settings.
-* **Recurring Schedule Disconnection on Mobile**: On mobile, signing into the secondary Firebase project created a secondary auth UID (`secUid`) differing from the user's schedule document UID (`UxZrdJPoccae5hOiMSPIdyJA1072`). Blind caching of `secUid` prevented email-based resolution from ever running. In addition, 4-second timeouts caused dropped calls over cellular networks.
+## Fix Stale Schedule Events Cache & Web Google Token Persistence - 2026-09-24 (Patch 9 on 0.2.20+110)
+
+#### Problems & User Requirements
+* After Patch 8, classes still showed from September 20, on phones and on the web.
+* On the web, the Google connection kept dropping and wasn't kept between visits.
 
 #### Solutions Applied
-1. **Academic Semester Date Boundaries (`schedule_firestore_service.dart`)**:
-   - Added `semesterStartDate` and `semesterEndDate` to `SyncedScheduleEvent`.
-   - Updated `occursOnDay(DateTime day)` to strictly enforce semester date boundaries.
-   - Added parallel subcollection query for `/users/$userId/semesters` across REST and Firestore SDK endpoints.
-   - Added fallback standard academic dates for Israeli university semesters (`semester_1`: Oct 25, 2026 – Feb 5, 2027; `semester_2`: Mar 14, 2027 – Jun 30, 2027; `semester_summer`: Aug 8, 2027 – Sep 30, 2027).
-   - Updated ROCIs-Schedule (`course_provider.dart`) to auto-upload semesters to Firestore on `loadData()`.
-2. **Universal Web Cookie Consent Banner (`cookie_consent_banner.dart`, `home_screen.dart`, `settings_screen.dart`)**:
-   - Made `CookieConsentBanner` self-managing: checks consent on initialization and manages its own visibility.
-   - Mounted `CookieConsentBanner` in `HomeScreen.build()` within a top-level `Stack`, ensuring universal coverage across all viewport dimensions on Web.
-   - Removed duplicate banner from `WebHomeScreen`.
-   - Added a "Cookie Preferences" tile in `SettingsScreen` (under Privacy & GDPR on Web) that resets consent and brings the banner back up on demand.
-3. **Resilient Email-First Mobile Schedule Sync (`schedule_firestore_service.dart`, `auth_service.dart`)**:
-   - Reordered `_resolveScheduleUserId` to prioritize email matching via REST (`runQuery`) and Firestore SDK before secondary auth UIDs or cached UIDs.
-   - Increased all network timeouts from 4s to 10s.
-   - Removed unconditional writes of `secUid` to `cached_schedule_user_id` from `auth_service.dart`.
-   - Added self-healing in `fetchEvents`: if zero events are returned, the cached user ID is purged from memory and `SharedPreferences` to re-resolve by email.
-4. **Verification & Deployment**:
-   - Static analysis: `flutter analyze` passed with 0 issues.
-   - Test suite: `flutter test` ran with 362/362 tests passing (100%).
-   - Web Deployment: Built and deployed to Firebase Hosting (`https://rocis-todo.web.app`).
-   - Android OTA Patch: Published Shorebird OTA Patch 4 to active release `0.2.20+110`.
-   - Git: Pushed to `main` across both `ROCIs-tasks` and `ROCIs-Schedule`.
+* Why the dates: events saved on the phone during Patch 7 had no semester dates, and the saved copy didn't keep which semester an event belonged to. On the web, the hosting server didn't tell browsers to re-check the app code, so browsers kept running the Patch 7 code for up to an hour.
+* Why the web sign-in: the app saved the Firebase account ID where Google's own account number was needed, so Google's silent sign-in couldn't match the user. Startup also reported "ready" before the Google sign-in was restored, and the sign-in cookie required HTTPS even when the page wasn't on HTTPS.
+* Saved events now keep their semester. Classes without semester dates default to October 25, 2026, and old saved events without dates are deleted.
+* The web saves Google's account number, waits for the sign-in to be restored before continuing, and sets the HTTPS-only cookie flag only on HTTPS. Hosting tells browsers not to keep old code.
+* **Technical:** `SyncedScheduleEvent.toMap`/`fromMap` with `semesterId`; `_loadCachedEvents()` purge of `cached_schedule_events_json`; `saveGoogleUserIdentity` uses `providerData.uid`; `_initAuth` awaits `_restoreGoogleUser` before completing `_initCompleter`; `cookie_service_web.dart`; `firebase.json` headers `no-cache, no-store, must-revalidate` for JS, HTML and JSON (later replaced; see the web build notes in `CLAUDE.md`).
 
-#### Problem & User Requirement
-* **Repetitive Google Sign-In Prompts on Launch**: Users had to repeatedly sign in with Google or re-link Google Tasks & Calendar integrations across app launches and browser refreshes.
-* **Android Google Play Services Scope Loss**: On Android, `google_sign_in: 7.2.0` uses `Identity.getAuthorizationClient(context)`. When initialized without `serverClientId: webClientId`, AuthorizationClient returned unauthorized on background silent token retrieval (`promptIfUnauthorized: false`).
-* **Web Token Eviction on Local Storage Clear**: Browser privacy features and clearing `localStorage` erased OAuth session tokens, requiring interactive re-login.
-* **Aggressive Disconnection Banner on Startup / Offline**: When network startup delays occurred, `_isGoogleTasksTokenExpired` was aggressively set to `true`, showing a "ROCIs Schedule Disconnected" banner prematurely even though cached credentials were valid.
+#### Testing
+* Not recorded.
+
+## Strict Semester Boundaries for University Schedule Events - 2026-09-24 (Patch 8 on 0.2.20+110)
+
+#### Problems & User Requirements
+* After Patch 7 removed the semester start limit, recurring university classes appeared in the calendar and widget from September 2026, although Semester 1 starts in late October 2026.
 
 #### Solutions Applied
-1. **Google OAuth Manager Server Client ID Linking (`google_oauth_manager.dart`)**:
-   - Initialized `GoogleSignIn` with `serverClientId: webClientId` on mobile platforms (`await _googleSignIn.initialize(serverClientId: webClientId)`), enabling Google Play Services Credential Manager / AuthorizationClient to bind to the OAuth client ID for background silent authorization.
-2. **Web Cookie Storage Abstraction (`cookie_service.dart`, `cookie_service_web.dart`, `cookie_service_stub.dart`)**:
-   - Created a cross-platform `CookieService` abstraction that uses `package:web` (`web.document.cookie`) on Web to persist session tokens (`keyAccessToken`, `keyAccessTokenExpiresAt`, `keyUserEmail`) with `SameSite=Lax; Secure` and `max-age` up to 365 days.
-   - Preserves authentication session and Google token across browser restarts, even if `localStorage` is purged.
-3. **Extended Offline Grace Period (`google_oauth_manager.dart` & `auth_service.dart`)**:
-   - On both mobile and web startup, if background silent refresh encounters a network delay or offline state, but previously cached Google credentials exist (`hasCachedGoogleCredentials()`), the system reuses the cached session under grace and does NOT flag the integration as expired (`setGoogleTasksTokenExpired(false)`).
-   - Only an actual HTTP 401 unrecoverable response from Google APIs flags the integration as disconnected.
-4. **GDPR-Compliant Cookie Consent Banner (`cookie_consent_banner.dart` & `web_home_screen.dart`)**:
-   - Created a floating glassmorphic cookie consent banner for the Web application with "Accept All" and "Essential Only" options, and links to Privacy Policy and Terms of Service.
-   - Mounted seamlessly as an overlay at the bottom of the Web home screen, persisting user choice across sessions.
-5. **Legal & Governance Documentation (`PRIVACY_POLICY.md` & `TERMS_OF_SERVICE.md`)**:
-   - Updated `PRIVACY_POLICY.md` with explicit disclosures for Cookies, Local Storage, and Google API session tokens.
-   - Authored complete `TERMS_OF_SERVICE.md` covering user accounts, Google integrations, subscriptions, cookies, and data retention.
-6. **Automated Verification & Deployment**:
-   - Static analysis: `flutter analyze` passed with 0 issues.
-   - Test suite: `flutter test` executed all 362 unit & widget tests with 100% pass rate.
-   - Android OTA Patch: Published Shorebird OTA Patch 3 for active release `0.2.20+110` and Patch 4 for release `0.2.19+109`.
-   - Web Deployment: Compiled `flutter build web --release` and deployed to Firebase Hosting (`https://rocis-todo.web.app` / `https://tasks.rocisapps.com`).
+* Recurring classes now never appear before their semester's start date. When the user hasn't set semester dates in ROCIs Schedule, the app uses standard dates: Semester 1 from October 25, 2026 to February 5, 2027; Semester 2 from March 14 to June 30, 2027; summer from August 8 to September 30, 2027.
+* The class's creation date (September 20) no longer replaces the semester start.
+* **Technical:** `SyncedScheduleEvent.occursOnDay` (`startBoundary`), `SyncedScheduleEvent.fromMap` fallbacks for `semester_1`, `semester_2`, `semester_summer`; tests in `synced_schedule_event_test.dart`.
 
-## ROCIs-Schedule Course Name & Code Presentation Enhancement - 2026-09-22
+#### Testing
+* Tested: tests check that classes don't appear on September 20, 22 and 24 or October 11 and 20, and appear from October 25, 2026. 363 of 363 tests passing; `flutter analyze` (0 issues).
+* Shipped as Shorebird Patch 8 on 0.2.20+110; web deployed.
 
-#### Problem & User Requirement
-* **Missing Course Name in Event Cards and Widgets**: When syncing university/college classes from `rocis-schedule`, the calendar screen and home widget only displayed generic class session titles (e.g. "הרצאה" / "Lecture") and course numbers (e.g. `90903`), without prominently displaying the full name of the academic course (e.g. "חשבון אינפיניטסימלי 1" / "Calculus 1").
-* **Repetitive Generic Month Cells**: In the month view day grid cells, events without the course name prefix simply showed generic labels like "Lecture", making it difficult to distinguish between courses on the same or adjacent days.
+## Fix Mobile ROCIs Schedule Events Visibility & Decouple Calendar Loading - 2026-09-24 (Patch 7 on 0.2.20+110)
+
+#### Problems & User Requirements
+* On the phone, ROCIs Schedule classes didn't show at all in the calendar or the home screen widget.
+
+Story: How did you notice the calendar and widget were empty of classes? Was it right before the semester?
 
 #### Solutions Applied
-1. **Calendar Screen Event Cards (`calendar_screen.dart`)**:
-   - **Line 1**: Prominently displays `item.courseName` as bold primary title with the `item.courseCode` container badge on the right.
-   - **Line 2**: Displays `item.title` (e.g. "הרצאה" / "Lab") styled in `eventColor` with semi-bold font weight, shown only if non-empty and distinct from `item.courseName`.
-   - **Subtitle**: Formats time range (`startTime - endTime`) and physical `location` with leading icons (`access_time_rounded`, `location_on_outlined`).
-   - **Semantics**: Updated accessibility label to format `ROCIs Schedule Event: ${courseName} - ${title}`.
-2. **Month View Day Grid Cell (`calendar_screen.dart`)**:
-   - Formats single event pill as `${event.courseName}: ${event.title}` (or `event.courseName` if identical or title is empty).
-3. **FullCalendar Home Screen Widget (`full_calendar_widget_service.dart`)**:
-   - Updated `displayTitle` for schedule events to display `${s.courseName}: ${s.title}` (or `s.courseName`).
-   - Prefixes `subtitle` with `s.courseCode • s.location` (or `s.courseCode` alone) so users can see course number and room at a glance on the Android home screen.
-4. **Automated Verification**:
-   - Added automated unit tests in `synced_schedule_event_test.dart` verifying course name retention and display title formatting.
-   - `flutter analyze`: 0 issues found.
-   - All calendar unit tests and widget tests passed.
-5. **Deployment & Release**:
-   - Published Shorebird OTA Patch 2 for active release `0.2.20+110` (and Patch 3 for `0.2.19+109`).
-   - Deployed updated web build to Firebase Hosting (`https://rocis-todo.web.app`).
+* Why: when an account had no semesters set up, the app assumed Semester 1 starts on October 25, 2026, but this user's classes started on September 20, so every September day came out empty. Also, schedule loading came after the Google Calendar loading in the same step, so any Google error (for example an expired sign-in on the phone) stopped the schedule from loading at all. On the phone, the slower database connection was tried before the faster direct request.
+* The October 25 cutoff was removed; classes run from their own start for about 5 months. (Patch 8 brought a stricter rule back the same day.)
+* Google Calendar errors no longer stop the schedule from loading, and the faster direct request is tried first.
+* **Technical:** `SyncedScheduleEvent.occursOnDay` (`effectiveStart`), `fromMap` (`semEnd ??= start.add(const Duration(days: 160))`); `CalendarProvider.loadEvents()` split into independent blocks; `ScheduleFirestoreService.fetchEvents()` calls `_fetchViaRest` before the Firestore SDK; `firebase_schedule_options.dart` `_cleanEnv` checks `dotenv.isInitialized` (it threw `NotInitializedError` in tests and widget isolates).
+
+#### Testing
+* Tested: a new test in `synced_schedule_event_test.dart` (classes appear on September 20 and 22, not before the class start); `flutter analyze` (0 issues); 363 of 363 tests passing.
+* Shipped as Shorebird Patch 7 on 0.2.20+110; web deployed.
 
 
+## Streamlined Web OAuth, Silent 401 Re-Auth & Dismissible Warnings - 2026-09-23 (Patch 6 on 0.2.20+110)
 
-## ROCIs-Schedule Event Disappearance & Zero-Event Cache Self-Healing Fix - 2026-09-22
+#### Problems & User Requirements
+* On the web, Google asked users to approve the app's permissions again and again. Google sign-in tokens last one hour, and each time the app renewed them it forced the full consent screen.
+* The first "not authorized" (401) answer from Google Calendar or Tasks immediately showed big red warning banners, even when a quiet renewal would have worked.
+* The Google Tasks and Calendar warning banners couldn't be closed.
 
-#### Problem & Root Causes
-* **Stale/Corrupted `cached_schedule_user_id`**: In `ScheduleFirestoreService._resolveScheduleUserId()`, if a user ID was persisted in `SharedPreferences` from primary Tasks auth (or an unverified secondary auth UID), it was returned blindly without verifying whether any events or courses existed under that user in `rocis-schedule`.
-* **Zero-Event Caching (`_cachedEvents = []`)**: When Firestore returned 0 events for an unverified UID, `ScheduleFirestoreService` cached `_cachedEvents = []` and set `_lastFetchTime = DateTime.now()`, locking the app into returning an empty list for 5 minutes and permanently overwriting previously valid cached events in SharedPreferences.
-* **Lack of Self-Healing Fallback**: When queries returned 0 events, the service gave up instead of clearing the invalid cached UID and querying by email to resolve the user's real Firestore document ID (`UxZrdJPoccae5hOiMSPIdyJA1072`).
-* **Secondary Firebase App Initialization Sensitivity**: In background isolates and Web, secondary Firebase App instances (`FirebaseFirestore.instanceFor(app: scheduleApp)`) can encounter platform channel or token mismatches.
-* **Integer `daysOfWeek` Parsing**: `SyncedScheduleEvent.fromMap` only parsed `daysOfWeek` if it was a `List` or `String`, causing single integer values (e.g. `2`) to result in an empty list of days.
+Story: How often were you seeing the Google consent screen before this fix? What did you think was going on?
 
 #### Solutions Applied
-1. **Never Cache Empty Results (`schedule_firestore_service.dart`)**:
-   - In `fetchEvents()`, in-memory TTL caching only activates if `_cachedEvents != null && _cachedEvents!.isNotEmpty`.
-   - Prevented overwriting valid persistent cache with empty lists when queries return 0 events.
-2. **Universal High-Speed REST Fallback (`schedule_firestore_service.dart`)**:
-   - Implemented `_fetchViaRest` and `_resolveUserIdViaRest` using Firestore REST API with the project's public-read API key.
-   - Decodes Firestore REST documents directly into `SyncedScheduleEvent` with course metadata in < 500 ms, completely bypassing secondary Firebase Auth token mismatches or platform channel issues.
-3. **Automatic Self-Healing by Email (`schedule_firestore_service.dart`)**:
-   - When a resolved user ID produces 0 events, the service automatically invalidates `cached_schedule_user_id`, queries by user email (`roee.ilouz@gmail.com` and dot-normalized variants) via REST/SDK, resolves the real schedule user ID (`UxZrdJPoccae5hOiMSPIdyJA1072`), fetches all courses and events, and permanently persists the correct ID.
-4. **Resilient Parsing (`schedule_firestore_service.dart`)**:
-   - Supported `num`/`int` in `daysOfWeek` alongside `List` and comma-separated `String`.
-   - Supported String/Boolean/Integer variations for `recurring` (`1`, `true`, `'1'`, `'true'`).
-5. **Secondary Auth Safety Guard (`auth_service.dart`)**:
-   - Prevented `ensureSecondaryAuth()` and `_signInToSecondaryFirebase()` from blindly overwriting verified `cached_schedule_user_id` with unverified secondary auth UIDs.
-6. **Deployment & Verification**:
-   - All 361 Flutter unit & integration tests passed.
-   - Published Shorebird OTA Patch 1 for active release `0.2.20+110` and Patch 2 for `0.2.19+109`.
-   - Deployed updated web build to Firebase Hosting (`https://rocis-todo.web.app`).
+* Renewing Google access no longer forces the consent screen, and it tells Google which account to use, so Google reuses the earlier approval.
+* The web now uses Google's own token renewal (it had been switched off for web).
+* On a 401, the app quietly renews the token and retries once; it only reports "disconnected" if the retry fails too.
+* The warning banners have a close button (closed for the current session).
+* **Technical:** removed `prompt: 'consent'` from `GoogleAuthProvider` in `signInWithGoogle` and `linkGoogleTasks`, added `login_hint` (`auth_service.dart`); removed the `!kIsWeb` guard on `GoogleSignInPlatform.instance.clientAuthorizationTokensForScopes` (`google_oauth_manager.dart`); retry in `getAvailableCalendars` and `getEvents` before `GoogleTokenExpiredException` (`calendar_service.dart`); close buttons in `task_list_screen.dart` and `web_home_screen.dart`.
 
-## ROCIs-Schedule Ecosystem Firestore Rules & Reconnect Stabilization - 2026-09-22
+#### Testing
+* Tested: `flutter analyze` on the 5 changed files (0 issues), 362 of 362 tests passing.
+* Web deployed; Shorebird Patch 6 on 0.2.20+110.
 
-#### Problem & Root Causes
-* **Cross-Project Permission Denied in Firestore**: Secondary Firebase project `rocis-schedule` had strict rules requiring `request.auth.uid == userId`. Because `ROCIs-tasks` runs under package `com.rocisapps.tasks` while `rocis-schedule` is registered for `com.rocisapps.schedule`, Android Google Sign-In and Firebase Auth could not authenticate into `rocis-schedule`, returning `permission-denied` on all course and event fetches.
-* **Dead Reconnect Button**: `connectRocisSchedule()` called `_scheduleAuth.signInWithProvider(GoogleAuthProvider())`, which throws an unhandled PlatformException on Android for Google auth, silently catching and returning false. The filter sheet did nothing, leaving the user with a permanent disconnected banner.
+## Academic Semester Boundaries, Resilient Mobile Schedule Sync & Universal Web Cookie Consent - 2026-09-23 (Patch 4 on 0.2.20+110)
+
+#### Problems & User Requirements
+* University classes from ROCIs Schedule appeared on weekdays in September 2026, before the academic year started in late October, because recurring classes had no semester dates.
+* On the web, the cookie banner never appeared in windows narrower than 950 px (that layout didn't include it), and there was no way to change cookie choices later.
+* On the phone, the schedule kept disconnecting. Signing in to ROCIs Schedule's database from ROCIs Tasks created a different account ID from the one the schedule was saved under, and the app saved that wrong ID, so it never looked the user up by email. 4-second time limits also cut off requests on mobile data.
+
+Story: How did you track down that the phone was using a different account ID from the one your schedule was saved under?
 
 #### Solutions Applied
-1. **Ecosystem Firestore Rules (`ROCIs-Schedule/firestore.rules`)**:
-   - Deployed updated Firestore rules permitting read access across the ROCIs app ecosystem while preserving strict owner-only write protection (`allow write: if request.auth != null && request.auth.uid == userId`).
-2. **Schedule Authentication Synchronization (`auth_service.dart`)**:
-   - Updated `isAuthenticatedInSchedule` to recognize active user sessions in Tasks with email as connected, removing erroneous disconnected banners.
-   - Updated `connectRocisSchedule()` to immediately recognize authenticated sessions and re-trigger Google Sign-In only when unauthenticated.
-3. **Robust Reconnect & Reloading (`calendar_filter_sheet.dart`, `schedule_firestore_service.dart`)**:
-   - Ensured `onPressed` in filter sheet always calls `loadEvents(forceRefreshSchedule: true)`.
-   - Added SharedPreferences email fallback in `ScheduleFirestoreService._resolveScheduleUserId`.
-4. **Shorebird Patches**:
-   - Published Patch 2 for `0.2.18+108` and Patch 1 for `0.2.19+109`.
+* Recurring classes now stay inside their semester's dates. The app reads the user's semesters, and falls back to standard Israeli university dates: Semester 1 from October 25, 2026 to February 5, 2027; Semester 2 from March 14 to June 30, 2027; summer from August 8 to September 30, 2027. ROCIs Schedule now uploads its semesters when it loads.
+* The cookie banner shows on every web layout and manages itself; Settings has a "Cookie Preferences" item that brings it back.
+* The phone finds the schedule account by email first, waits up to 10 seconds instead of 4, no longer saves the wrong ID, and forgets a saved ID that returns no events so it can look again.
+* **Technical:** `SyncedScheduleEvent` gains `semesterStartDate`/`semesterEndDate`, `occursOnDay` respects them, `/users/$userId/semesters` read over REST and the SDK (`schedule_firestore_service.dart`); ROCIs Schedule `course_provider.dart` uploads semesters in `loadData()`; `CookieConsentBanner` mounted in `HomeScreen.build()` (duplicate removed from `WebHomeScreen`), Settings tile under Privacy & GDPR; `_resolveScheduleUserId` email-first via REST `runQuery`; `auth_service.dart` no longer writes `secUid` to `cached_schedule_user_id`.
 
-## ROCIs-Schedule Mobile Reconnect, Silent Auth Fix & Multi-Month Widget Buffer - 2026-09-22
+#### Testing
+* Tested: `flutter analyze` (0 issues), 362 of 362 tests passing.
+* Web deployed; Shorebird Patch 4 on 0.2.20+110; pushed to `main` in both the ROCIs Tasks and ROCIs Schedule repos.
 
-#### Problem & Root Causes
-* **Recurring Google Sign-In Prompts**: Calling `attemptLightweightAuthentication()` in `ensureSecondaryAuth()` triggered native Android Credential Manager account pickers on startup and calendar visits.
-* **Mobile Schedule Reconnect Failure**: Using cross-project tokens on Mobile caused audience mismatches or credential rejections when calling `_scheduleAuth.signInWithCredential()`.
-* **FullCalendar Widget Missing Events on Month Navigation**: Background isolates or transient failures during month changes would overwrite pre-buffered events with empty maps. In addition, device calendar permission checks called `requestPermissions()` which crashed in background isolates.
+## Fewer Google Sign-In Prompts, Web Cookie Session & Cookie Banner - 2026-09-23 (Patch 3 on 0.2.20+110)
 
-#### Solutions Applied
-1. **Silent Auth Isolation (`auth_service.dart`)**:
-   - Confined `attemptLightweightAuthentication()` strictly to `kIsWeb`, completely eliminating intrusive account prompts on Mobile.
-   - Updated Mobile `connectRocisSchedule()` to authenticate directly against `rocis-schedule` using `_scheduleAuth.signInWithProvider(GoogleAuthProvider())`.
-2. **Calendar Service Permission Guard (`calendar_service.dart`)**:
-   - Replaced `requestPermissions()` with `hasPermissions()` check in `getEvents()` to ensure background isolate safety.
-3. **Multi-Month FullCalendar Widget Caching (`full_calendar_widget_service.dart`)**:
-   - Expanded pre-buffer window to 18 months (-6 to +12 months).
-   - Merged cached `full_calendar_events_by_date` from SharedPreferences before saving to avoid overwriting populated event maps with empty arrays.
-   - Removed offset restriction from empty grid check to protect all navigated months.
-4. **Deployment & Release: 0.2.19+109**:
-   - Published Shorebird patch for existing `0.2.18+108` users.
-   - Bumped version to `0.2.19+109` in `pubspec.yaml` and `app_config.dart`.
-   - Deployed Web to Firebase Hosting and uploaded Android release AAB to Google Play Console `internal` testing track.
+This entry was part of the previous one in the old file; it is its own release, so it now has its own heading.
 
-## ROCIs-Schedule Pure OAuth Token Synchronization & Web/Mobile Release - 2026-09-21
+#### Problems & User Requirements
+* Users had to sign in with Google, or reconnect Google Tasks and Calendar, again and again across app launches and browser reloads.
+* On Android, background token renewal came back "not authorized" because Google sign-in wasn't linked to the app's server client ID.
+* On the web, clearing the browser's local storage (or privacy features doing it) erased the Google session.
+* A slow network at startup made the app show a "disconnected" banner even though the saved sign-in was still valid.
 
-#### Problem & Root Causes
-* **Cross-Project Audience Bypass**: When signing into secondary Firebase with `OAuthCredential`, passing the ID token minted for primary project `rocis-todo` caused auth failures. Preferring `GoogleAuthProvider.credential(accessToken: credential.accessToken)` directly bypasses any audience check, providing seamless cross-project authentication.
-* **Web Token Preferencing**: On Web Google sign-in popup, `resolvedToken` was acquired via GIS but `oAuthCred` (with null accessToken) took precedence, falling back to a failed ID-token auth attempt.
-* **Reconnection Cache Stale**: Reconnecting via calendar filter sheet did not clear cache or force-refresh Firestore queries, leaving empty schedule lists cached until TTL expired.
+Story: How long had users been signing in again on every launch before this fix? Did anyone complain?
 
 #### Solutions Applied
-1. **Pure Access Token Pipeline (`auth_service.dart`)**:
-   - Preferentially extract and use `accessToken` for secondary Firebase authentication across Web and Mobile.
-   - Fall back to `_oauthManager.getGoogleAccessToken()` and broader exception handling if initial credential sign-in fails.
-   - Enabled silent `attemptLightweightAuthentication` on Web.
-2. **Force-Refresh on Reconnect (`calendar_provider.dart`, `calendar_filter_sheet.dart`)**:
-   - Added `forceRefreshSchedule` parameter to `CalendarProvider.loadEvents()`, clearing `ScheduleFirestoreService` memory/preferences cache on reconnect.
-3. **Verification**:
-   - `flutter analyze lib/ test/`: 0 errors, 0 warnings (100% clean).
-   - `test/features/calendar/`: 13/13 unit tests passed.
+* Android: Google sign-in is now set up with the app's server client ID, so background renewals work.
+* Web: the session and Google token are also kept in a cookie (up to a year), so they survive browser restarts even if local storage is cleared.
+* If the app is offline or slow at startup but has a saved Google sign-in, it keeps using it instead of reporting "disconnected". Only a real "not authorized" answer from Google counts as disconnected.
+* A cookie banner for the web ("Accept All" or "Essential Only", with links to the Privacy Policy and Terms), and the user's choice is remembered.
+* The Privacy Policy now covers cookies, local storage and Google tokens, and a full Terms of Service was written.
+* **Technical:** `_googleSignIn.initialize(serverClientId: webClientId)` in `google_oauth_manager.dart` (`google_sign_in` 7.2.0 uses `Identity.getAuthorizationClient`); `CookieService` (`cookie_service.dart`, `cookie_service_web.dart` using `web.document.cookie`, `cookie_service_stub.dart`) stores `keyAccessToken`, `keyAccessTokenExpiresAt`, `keyUserEmail` with `SameSite=Lax; Secure`; `hasCachedGoogleCredentials()`, `setGoogleTasksTokenExpired(false)`; `cookie_consent_banner.dart`; `PRIVACY_POLICY.md`, `TERMS_OF_SERVICE.md`.
 
-#### Deployment & Release: 0.2.18+108
-* **Web Deployment**: Built release and deployed to Firebase Hosting (`https://rocis-todo.web.app`).
-* **App Version Protocol**: Synchronized version `0.2.18+108` in `pubspec.yaml` and `lib/core/config/app_config.dart`.
-* **Changelog**: Added concise entry (< 500 chars) in `docs/CHANGELOG.md`.
-* **Shorebird Android Release**: Published release `0.2.18+108` via Shorebird with Flutter 3.47.2 engine.
-* **Google Play Console**: Uploaded release AAB bundle (`70.0 MB`, version code `108`) to the `internal` testing track via `scripts/upload_aab_internal.py`.
+#### Testing
+* Tested: `flutter analyze` (0 issues), 362 of 362 tests passing.
+* Shorebird Patch 3 on 0.2.20+110 and Patch 4 on 0.2.19+109; web deployed.
 
-## ROCIs-Schedule Cross-Project Authentication & Web/Mobile Synchronization Fix - 2026-09-21
+## ROCIs-Schedule Course Name & Code Presentation Enhancement - 2026-09-22 (Patch 2 on 0.2.20+110)
 
-#### Problem & Root Causes
-* **Web Secondary Firebase Omission**: `lib/core/services/app_initializer.dart` and `lib/core/services/auth_service.dart` had `if (kIsWeb) return;` guard clauses, preventing the `rocis-schedule` secondary Firebase app from initializing and authenticating on Web.
-* **Cross-Project OAuth Audience Mismatch**: Primary (`rocis-todo`) and secondary (`rocis-schedule`) are distinct Firebase projects. Passing an ID token issued for `rocis-todo` to `_scheduleAuth.signInWithCredential()` failed with `[firebase_auth/invalid-credential]` due to OAuth audience mismatch (`aud`).
-* **Silent Auth State Loss**: If secondary auth failed silently on startup, users with Google accounts were unauthenticated against the `rocis-schedule` project, triggering security rule rejections (`request.auth.uid == userId`) when querying courses or timetable events.
+#### Problems & User Requirements
+* Classes synced from ROCIs Schedule showed only the session type (for example "Lecture") and the course number (for example 90903) in the calendar and the home screen widget, not the course name (for example "Calculus 1").
+* In month view, days showed just "Lecture", so you couldn't tell courses apart.
 
 #### Solutions Applied
-1. **Secondary App Initialization on Web (`app_initializer.dart`, `auth_service.dart`)**:
-   - Removed `kIsWeb` early-return guards from secondary Firebase initialization and authentication flows.
-   - Leveraged web-native IndexedDB credential persistence under the secondary app name.
-2. **Resilient Cross-Project Authentication (`auth_service.dart`)**:
-   - Added automatic fallback to `GoogleAuthProvider.credential(accessToken: credential.accessToken)` when full credential sign-in fails. Access tokens are validated against user identity without audience constraints.
-   - Enabled silent secondary sign-in during `ensureSecondaryAuth` via `_oauthManager.getGoogleAccessToken()`.
-   - Added `connectRocisSchedule()` for 1-tap interactive reconnection (using `signInWithPopup` on Web and `authenticate` on Mobile).
-3. **Calendar UI Integration (`calendar_filter_sheet.dart`, `l10n`)**:
-   - Added a reconnection prompt banner in the calendar filter sheet when schedule events are enabled but secondary auth is disconnected.
-   - Added localized string `rocisScheduleDisconnected` across all 8 supported languages (`en`, `he`, `ar`, `de`, `es`, `fr`, `hi`, `sv`).
-4. **Verification**:
-   - `flutter analyze lib/ test/`: 0 errors, 0 warnings (100% clean).
-   - `test/features/calendar/`: 13/13 tests passed.
-   - `test/features/calendar/synced_schedule_event_test.dart`: 7/7 tests passed.
+* Calendar cards show the course name in bold with the course number as a badge, the session type on a second line (if different), and the time and room below. Screen readers read "ROCIs Schedule Event: course - session".
+* Month view and the Full Calendar widget show "Course: Session", and the widget adds the course number and room.
+* **Technical:** `calendar_screen.dart` (`item.courseName`, `item.courseCode`, `item.title`); `full_calendar_widget_service.dart` (`displayTitle`, `subtitle` = `courseCode • location`).
 
-#### Deployment & Release: 0.2.17+107
-* **Web Deployment**: Built release with `flutter build web --release` and deployed to Firebase Hosting (`https://rocis-todo.web.app`).
-* **App Version Protocol**: Synchronized version `0.2.17+107` in `pubspec.yaml` and `lib/core/config/app_config.dart`.
-* **Changelog**: Added concise entry (< 500 chars) to `docs/CHANGELOG.md`.
-* **Shorebird Android Release**: Published release `0.2.17+107` via Shorebird with Flutter 3.47.2 engine.
-* **Google Play Console**: Uploaded release AAB bundle (`70.0 MB`, version code `107`) to the `internal` testing track via `scripts/upload_aab_internal.py`.
+#### Testing
+* Tested: new tests in `synced_schedule_event_test.dart` (course name kept, title format); `flutter analyze` (0 issues); the calendar unit and widget tests pass.
+* Shorebird Patch 2 on 0.2.20+110 and Patch 3 on 0.2.19+109; web deployed.
 
-## ROCIs-Schedule Cross-App Synergy & Android FullCalendar Widget Optimization - 2026-09-21
+## ROCIs-Schedule Event Disappearance & Zero-Event Cache Self-Healing Fix - 2026-09-22 (Patch 1 on 0.2.20+110)
 
-#### Problem & Root Causes
-* **Missing ROCIs-Schedule Events in App & Widget**:
-  - Secondary Firebase configuration in `lib/firebase_schedule_options.dart` contained placeholder dummy values (`YOUR_SCHEDULE_API_KEY`), causing `[core/invalid-api-key]` crashes during boot.
-  - Secondary Firebase Auth was unauthenticated, resulting in Firestore `permission-denied` errors when querying the user's courses and schedule events.
-  - `SyncedScheduleEvent.occursOnDay` enforced `if (normalizedDay.isBefore(eventStartDay)) return false;`. Because `startTime` is often the creation timestamp or hour/minute placeholder, any day prior to creation was pruned, causing recurring classes to vanish from previous months or during month switches.
-  - No fallback cache existed when the user was offline or secondary auth was refreshing.
-* **FullCalendar Android Home Widget Lag & Month Drop**:
-  - `full_calendar_widget_service.dart` only queried events for the current 42-day window (`startDate` to `endDate`).
-  - When switching months, Kotlin updated `PREF_OFFSET` and read `PREF_GRID_DATA`, which contained zero data for the new month, rendering it completely blank.
-  - Kotlin sent an immediate background broadcast on every month tap, booting a heavy Flutter background engine on the CPU that dropped launcher frames and stuttered launcher animations.
-  - Consecutive rapid month clicks queued multiple Flutter engines in parallel, resulting in race conditions and lag.
+#### Problems & User Requirements
+* ROCIs Schedule classes disappeared from ROCIs Tasks.
+
+Story: How did you notice the classes had disappeared? What did you think it was at first?
 
 #### Solutions Applied
-1. **Firebase Configuration & Authentication Pipeline**:
-   - Configured production Firebase options for `rocis-schedule` project in `lib/firebase_schedule_options.dart` across Android, Web, and iOS.
-   - Sequenced secondary authentication in `AuthService` (`ensureSecondaryAuth()`), persisting `cached_schedule_user_id` to `SharedPreferences` and linking Google credentials silently via `attemptLightweightAuthentication()`.
-   - Added persistent SharedPreferences caching (`cached_schedule_events_json`) in `ScheduleFirestoreService` with offline fallback so schedule events are never wiped.
-2. **Calendar Provider & Recurrence Calculation (`calendar_provider.dart`)**:
-   - Removed artificial `isBefore(eventStartDay)` barrier in `SyncedScheduleEvent.occursOnDay`.
-   - Expanded recurring schedule mapping window to 5 years (`_selectedDate.year - 2` to `_selectedDate.year + 2`).
-   - Fixed daylight savings time (DST) hour-drifting bug by switching from `cur.add(Duration(days: 1))` to `DateTime(cur.year, cur.month, cur.day + 1)`.
-   - Ensured secondary authentication is established before fetching events and synced the home widget asynchronously on load.
-3. **Multi-Month Event Pre-Buffering (`full_calendar_widget_service.dart`)**:
-   - Expanded widget event buffer window from -3 months to +6 months relative to the target month.
-   - Pre-indexed all Google Calendar events, ROCIs Schedule classes, and tasks (including recurring instances via `TaskRecurrenceService`) into a unified `full_calendar_events_by_date` JSON map (`Map<String, List<Map<String, dynamic>>>`).
-   - Saved `full_calendar_events_by_date` alongside `full_calendar_grid_data` for seamless multi-month availability.
-4. **Android Native Zero-Lag Navigation (`FullCalendarWidgetUtils.kt`, `FullCalendarWidgetService.kt`, `FullCalendarWidgetProvider.kt`)**:
-   - Added `PREF_EVENTS_BY_DATE` constant in `FullCalendarWidgetUtils.kt`.
-   - Updated `FullCalendarWidgetFactory.onDataSetChanged()` to index summaries directly from `PREF_EVENTS_BY_DATE`, instantly populating past and future months upon navigation.
-   - Added debounced background sync (`scheduleBackgroundNav`) in `FullCalendarWidgetProvider.kt`: when navigating within the pre-buffered range (-2 to +5), Kotlin updates the UI instantly (16ms) without spawning a heavy Flutter background engine, debouncing the background sync by 1.2s. Immediate sync is reserved for distant months outside the cache.
-5. **Verification**:
-   - `flutter analyze lib/ test/`: 0 errors, 0 warnings (100% clean).
-   - `test/features/calendar/synced_schedule_event_test.dart`: 7/7 tests passed (100%).
+* Why: the app saved a schedule account ID and trusted it without checking that it had any classes. When that ID was wrong and the database returned nothing, the app saved the empty result, kept showing nothing for 5 minutes, and overwrote the good saved copy. It never tried to find the right account. Classes that repeat on a single weekday, stored as one number instead of a list, also lost their day.
+* An empty answer is never saved over good data.
+* The app reads the schedule through a direct, faster request (under half a second), which avoids the second sign-in's problems.
+* When an ID returns no classes, the app forgets it, looks the account up by the user's email (including the same address without dots), and saves the right ID.
+* Days and "repeats" values are read in every format the data uses.
+* **Technical:** `ScheduleFirestoreService._resolveScheduleUserId()`, `fetchEvents()` caches only non-empty results, `_fetchViaRest` and `_resolveUserIdViaRest`; `SyncedScheduleEvent.fromMap` accepts `daysOfWeek` as a number, list or comma-separated string, and `recurring` as `1`, `true`, `'1'` or `'true'`; `ensureSecondaryAuth()` and `_signInToSecondaryFirebase()` no longer overwrite `cached_schedule_user_id` (`auth_service.dart`).
 
-#### Deployment & Release: 0.2.16+106
-* **App Version Protocol**: Applied new version layout `xx.yy.zz` (`xx=0` prod, `yy=2` open beta, `zz=16` internal testing, build `106`).
-* **Version & Changelog Sync**: Synchronized `pubspec.yaml` (`0.2.16+106`) and `lib/core/config/app_config.dart` (`0.2.16`), added concise entry (< 500 chars) to `docs/CHANGELOG.md`.
-* **Shorebird Release**: Registered and published release `0.2.16+106` with Flutter 3.47.2 engine on Shorebird cloud.
-* **Google Play Console**: Uploaded release AAB bundle (`70.0 MB`, version code `106`) directly to the `internal` testing track using `scripts/upload_aab_internal.py`.
+#### Testing
+* Tested: all 361 tests passing.
+* Shorebird Patch 1 on 0.2.20+110 and Patch 2 on 0.2.19+109; web deployed.
+
+## ROCIs-Schedule Ecosystem Firestore Rules & Reconnect Stabilization - 2026-09-22 (Patch 2 on 0.2.18+108)
+
+#### Problems & User Requirements
+* ROCIs Tasks couldn't read ROCIs Schedule courses or classes at all ("permission denied"). ROCIs Schedule only let each user read their own data, and ROCIs Tasks, being a different Android app, couldn't sign in to ROCIs Schedule's database.
+* The "reconnect" button did nothing: on Android the sign-in call failed quietly, so the "disconnected" banner never went away.
+
+Story: How did it feel when the reconnect button did nothing at all? How did you figure out it was failing silently?
+
+#### Solutions Applied
+* ROCIs Schedule's database rules were changed to allow reads across the ROCIs apps, while only the owner can write. (These open reads were closed again later; see "Authenticated ROCIs Schedule Reads", Patch 13.)
+* A user signed in to ROCIs Tasks with an email counts as connected, so the false "disconnected" banner is gone; Google sign-in is only started when really needed.
+* Reconnecting always forces a fresh schedule load, and the email is kept as a fallback to find the account.
+* **Technical:** `ROCIs-Schedule/firestore.rules` (writes still `request.auth.uid == userId`); `isAuthenticatedInSchedule`, `connectRocisSchedule()` (`_scheduleAuth.signInWithProvider` threw a PlatformException on Android); `calendar_filter_sheet.dart` calls `loadEvents(forceRefreshSchedule: true)`; `_resolveScheduleUserId` email fallback.
+
+#### Testing
+* Not recorded. Shorebird Patch 2 on 0.2.18+108 and Patch 1 on 0.2.19+109.
+
+## ROCIs-Schedule Mobile Reconnect, Silent Auth Fix & Multi-Month Widget Buffer - 2026-09-22 (0.2.19+109, Internal Testing)
+
+#### Problems & User Requirements
+* On the phone, a Google account picker popped up at startup and on every visit to the calendar.
+* Reconnecting ROCIs Schedule on the phone failed.
+* The Full Calendar widget lost events when moving between months, and a permission check could crash the widget's background work.
+
+Story: How annoying was the account picker popping up? How long did it go on before you fixed it?
+
+#### Solutions Applied
+* The quiet Google sign-in that caused the picker now runs only on the web.
+* On the phone, reconnecting signs in to ROCIs Schedule directly.
+* The widget keeps 18 months of events (6 back, 12 ahead), merges new data with what it already saved instead of replacing it with empty data, and only checks (never asks for) calendar permission in the background.
+* **Technical:** `attemptLightweightAuthentication()` limited to `kIsWeb` in `ensureSecondaryAuth()`; `connectRocisSchedule()` uses `_scheduleAuth.signInWithProvider(GoogleAuthProvider())` (`auth_service.dart`); `hasPermissions()` instead of `requestPermissions()` in `getEvents()` (`calendar_service.dart`); `full_calendar_events_by_date` merge in `full_calendar_widget_service.dart`.
+
+#### Testing
+* Not recorded.
+* Released as 0.2.19+109 (Play internal testing), with a Shorebird patch for 0.2.18+108; web deployed.
+
+## ROCIs-Schedule Pure OAuth Token Synchronization & Web/Mobile Release - 2026-09-21 (0.2.18+108, Internal Testing)
+
+#### Problems & User Requirements
+* Signing in to ROCIs Schedule from ROCIs Tasks still failed: the sign-in proof used was made for the ROCIs Tasks project, so ROCIs Schedule rejected it. On the web, the app ignored a good token it already had and used that rejected proof instead.
+* After reconnecting from the calendar filter sheet, the schedule stayed empty until the saved copy expired.
+
+#### Solutions Applied
+* The app now signs in to ROCIs Schedule with the Google access token, which isn't tied to one project, on both web and phone, with a second attempt if the first fails. The quiet Google sign-in was turned on for the web.
+* Reconnecting clears the saved schedule and reloads it.
+* **Technical:** `GoogleAuthProvider.credential(accessToken: credential.accessToken)` preferred over the ID token, fallback `_oauthManager.getGoogleAccessToken()` (`auth_service.dart`); `forceRefreshSchedule` in `CalendarProvider.loadEvents()` and `calendar_filter_sheet.dart`.
+
+#### Testing
+* Tested: `flutter analyze lib/ test/` (0 errors, 0 warnings), 13 of 13 calendar tests passing.
+* Released as 0.2.18+108: Shorebird release (Flutter 3.47.2), uploaded to Play internal testing (70 MB, version code 108) with `scripts/upload_aab_internal.py`; web deployed; CHANGELOG updated.
+
+## ROCIs-Schedule Cross-Project Authentication & Web/Mobile Synchronization Fix - 2026-09-21 (0.2.17+107, Internal Testing)
+
+#### Problems & User Requirements
+* On the web, the connection to ROCIs Schedule was never set up at all (the code skipped it on web).
+* On phones, signing in to ROCIs Schedule failed with "invalid credential", because the sign-in proof was made for the ROCIs Tasks project.
+* When that sign-in failed quietly, ROCIs Schedule refused every request for courses and classes.
+
+#### Solutions Applied
+* The ROCIs Schedule connection now runs on the web too.
+* If the full sign-in fails, the app tries again with the Google access token, and it tries to sign in quietly at startup.
+* A one-tap "reconnect" (a popup on web, the account picker on phones), and a reconnect banner in the calendar filter sheet when the schedule is on but disconnected. The new string is in all 8 languages.
+* **Technical:** removed `if (kIsWeb) return;` from `lib/core/services/app_initializer.dart` and `lib/core/services/auth_service.dart`; `[firebase_auth/invalid-credential]` came from the token's audience (`aud`); `connectRocisSchedule()` (`signInWithPopup` on web, `authenticate` on mobile); ARB key `rocisScheduleDisconnected`.
+
+#### Testing
+* Tested: `flutter analyze lib/ test/` (0 errors, 0 warnings), 13 of 13 calendar tests and 7 of 7 tests in `synced_schedule_event_test.dart` passing.
+* Released as 0.2.17+107: Shorebird release (Flutter 3.47.2), uploaded to Play internal testing (70 MB, version code 107); web deployed; CHANGELOG updated.
+
+## ROCIs-Schedule Cross-App Synergy & Android FullCalendar Widget Optimization - 2026-09-21 (0.2.16+106, Internal Testing)
+
+#### Problems & User Requirements
+* ROCIs Schedule classes didn't appear in the app or the widget at all.
+* The Full Calendar widget lagged when switching months, and new months came up blank.
+
+Story: What did the widget look like when you switched months, blank and stuttering? How did you work out that it was starting the whole app in the background on every tap?
+
+#### Solutions Applied
+* Why the classes were missing: the ROCIs Schedule connection settings were still placeholders, so the app crashed connecting to it ("invalid API key"). There was no sign-in to ROCIs Schedule, so it refused all requests. Classes were cut off before the date they were created, so earlier months were empty. And nothing was saved for offline use.
+* Why the widget lagged: it only had data for the current month, so any other month was blank. Every month tap started a full hidden copy of the app in the background, which made the launcher stutter, and fast taps started several at once.
+* The real ROCIs Schedule settings were added, the app signs in to ROCIs Schedule and remembers the account, and classes are saved on the phone for offline use.
+* Classes are no longer cut off before their creation date; recurring classes are worked out over 5 years; a daylight-saving bug that shifted times by an hour was fixed.
+* The widget now keeps several months of events (3 back, 6 ahead) and switches months instantly from that data. Background updates wait 1.2 seconds after the last tap; only months outside the saved range start a background update right away.
+* New version numbering from this release on: 0 (production), 2 (open beta), 16 (internal testing), build 106.
+* **Technical:** `lib/firebase_schedule_options.dart` (had `YOUR_SCHEDULE_API_KEY`); `AuthService.ensureSecondaryAuth()`, `cached_schedule_user_id`, `cached_schedule_events_json`; `SyncedScheduleEvent.occursOnDay` (removed `isBefore(eventStartDay)`); DST fix `DateTime(cur.year, cur.month, cur.day + 1)` instead of `cur.add(Duration(days: 1))` (`calendar_provider.dart`); `full_calendar_events_by_date` with `TaskRecurrenceService` (`full_calendar_widget_service.dart`); `PREF_EVENTS_BY_DATE` (`FullCalendarWidgetUtils.kt`), `FullCalendarWidgetFactory.onDataSetChanged()`, `scheduleBackgroundNav` (`FullCalendarWidgetProvider.kt`).
+
+#### Testing
+* Tested: `flutter analyze lib/ test/` (0 errors, 0 warnings), 7 of 7 tests in `synced_schedule_event_test.dart` passing.
+* Released as 0.2.16+106: Shorebird release (Flutter 3.47.2), uploaded to Play internal testing (70 MB, version code 106); version synced in `pubspec.yaml` and `app_config.dart`; CHANGELOG updated.
+
 
 ## Recurring Tasks Immediate Reappearance Fix & Deferred Model Alignment - 2026-09-19
 
-#### Problem & Root Causes
-* **Immediate Reappearance on Completion**: When marking an overdue recurring task or same-day recurring task as completed, it immediately reappeared in the active task list with no changes.
-* **Flawed `targetAfter` Recurrence Math**: When completing an overdue task (e.g. daily task due at 18:00 completed at 13:00 today), `TaskRecurrenceService.getNextDueDate` evaluated the next occurrence strictly after 13:00 today. Because 18:00 today had not yet passed, it returned **today at 18:00** as the "next" occurrence.
-* **Immediate Materialization Fallback**: In `TaskProvider.toggleTaskCompletion`, if `nextDueDate` was calculated for today (`!nextDay.isAfter(today)`), the `else` branch ran `await _materializeRecurringTask(task, nextDueDate)`. This immediately spawned an uncompleted clone with today's due date back into the active list.
-* **Web Inspector Double-Toggle**: In `web_home_screen.dart`, clicking the inspector completion status button called `provider.toggleTaskCompletion(_selectedTask!)` (in-place mutation) and immediately followed with `setState(() { _selectedTask = _selectedTask!.copyWith(isCompleted: !_selectedTask!.isCompleted); })`, accidentally inverting the boolean twice and reverting completion.
+#### Problems & User Requirements
+* Completing a recurring task that was overdue or due later the same day made it come straight back into the list, unchanged.
+* On the web, the complete button in the task inspector undid itself.
+
+Story: How did you notice completed recurring tasks bouncing back? How many times did you tick the same task before you knew it was a bug?
 
 #### Solutions Applied
-1. **Recurrence Engine (`TaskRecurrenceService`)**:
-   - Updated `getNextDueDate` and `_calculateNextDateFallback`: when advancing recurrence from completion (`after != null`), `targetAfter` is evaluated against the end of the completion day (`DateTime(after.year, after.month, after.day, 23, 59, 59, 999)`) or `currentDueDate`, whichever is later.
-   - Guaranteed that completing an overdue or same-day recurring task always advances strictly to a future day ($D \ge \text{tomorrow}$), completely preventing same-day re-occurrence.
-   - Built `startUtc` using `DateTime.utc(currentDueDate.year, ...)` to ensure local calendar dates never suffer from UTC day-shifts across timezones.
-2. **Provider Orchestration (`TaskProvider`)**:
-   - In `toggleTaskCompletion`: strictly adhered to the deferred materialization model. Removed the immediate `_materializeRecurringTask` fallback branch. Next iterations are recorded in `task.nextRecurrenceDate` and projected in "Upcoming Recurring" until their scheduled date arrives.
-   - In `checkAndMaterializeDueRecurringTasks()`: tasks completed today are never materialized on the same day.
-3. **Web Home Screen (`web_home_screen.dart`)**:
-   - Fixed the task inspector completion button to avoid flipping `!_selectedTask!.isCompleted` again after `toggleTaskCompletion`.
-4. **Verification**:
-   - `flutter analyze`: 0 issues found.
-   - `flutter test`: 357 / 357 tests passed (100%).
-   - Added unit tests for completing overdue tasks, same-day early/late completions, and verifying strictly future deferred scheduling without duplicate task creation.
+* Why: for a daily task due at 18:00 and completed at 13:00, the app looked for the next time after 13:00 today, found 18:00 today, and created that copy right away. On the web, the button completed the task and then flipped the shown state once more, so it went back.
+* Completing a recurring task now always moves it to a later day (tomorrow or after). The next copy isn't created at once; it waits in "Upcoming Recurring" until its day, and a task completed today is never re-created the same day.
+* The web inspector button flips the state once.
+* **Technical:** `TaskRecurrenceService.getNextDueDate` and `_calculateNextDateFallback` use `targetAfter` = the later of the end of the completion day and `currentDueDate`; `startUtc` built with `DateTime.utc(...)` to avoid day shifts across time zones; removed the immediate `_materializeRecurringTask` branch from `TaskProvider.toggleTaskCompletion`; `checkAndMaterializeDueRecurringTasks()`; `web_home_screen.dart`.
+
+#### Testing
+* Tested: new tests for completing overdue tasks, early and late completion on the same day, and future-only scheduling without duplicates. `flutter analyze` (0 issues), 357 of 357 tests passing.
+
+## Test Suite Alignment, Kanban Due-Date Preservation, and Web Responsive Polish - 2026-09-18 (Patch 2 on 0.2.15+105)
+
+This entry sat at the very end of the old file; it has been moved to its place by date.
+
+#### Problems & User Requirements
+* Dragging a task on the board from "In Focus" to "To Do" snapped it back, and the fix had to keep the task's due date, as the user asked.
+* On the web, narrow browser windows (under 768 px) broke the layout.
+* Tapping quick date chips quickly made the phone buzz non-stop.
+* Old tests still expected recurring tasks to be created immediately.
+
+Story: How did you find the board snap-back? Was it a tester or you?
+
+#### Solutions Applied
+* Moving a task to "To Do" on the board no longer deletes its due date. The board remembers which tasks were moved by hand, and unpins a task moved to "To Do".
+* The web switches to a single-column layout under 768 px (was 600 px), and the stats row and greeting adapt to the width.
+* Haptic feedback is limited to once every 100 to 120 ms in the task editor, quick add and the repeat picker.
+* The recurring task tests now expect the "create on its day" behavior.
+* **Technical:** `kanban_board_view.dart` (removed `clearDueDate: true`; `_manualTodoTaskIds`, `_manualInFocusTaskIds` saved in SharedPreferences); `web_home_screen.dart` with `LayoutBuilder`; `lib/core/utils/haptic_utils.dart` (`HapticUtils`); `task_provider_test.dart`. Internal bug ids: BUG-02, BUG-03, BUG-05.
+
+#### Testing
+* Tested: 350 tests passing; new widget test in `kanban_board_test.dart`; 3 of 3 tests in `test/core/utils/haptic_utils_test.dart`.
+* Shipped as Shorebird Patch 2 (stable track) on 0.2.15+105; tag `v0.2.15+105` pushed; a standalone release APK (74.9 MB) built.
 
 ## Deferred Recurring Tasks Materialization & Upcoming Projections - 2026-09-17
 
-#### Problem & Requirements
-* **Premature Task Spawning**: Previously, completing a recurring task immediately created and inserted the next pending instance into the database, instantly cluttering the active task list with tasks scheduled for tomorrow or future days.
-* **Deferred Requirement**: The next iteration must be created **only AT the next iteration date** (e.g., tomorrow/next scheduled day), not immediately upon completing today's iteration.
-* **Upcoming Visibility**: Users still need visibility into upcoming scheduled recurring tasks in both the task list and calendar without treating them as active, overdue, or pending tasks.
-* **Catch-Up Mechanism**: If days are missed (e.g. completed on Monday, app reopened Thursday), the materialized task due date must catch up to today while preserving the original hour/minute/second of day.
+#### Problems & User Requirements
+* Completing a recurring task created the next copy right away, so the list filled up with tasks for tomorrow and later.
+* The request: create the next copy only on its date, but still show upcoming copies in the list and calendar without treating them as active or overdue. If days were missed (completed Monday, app opened Thursday), the new copy should be due today at the original time.
 
 #### Solutions Applied
-1. **Task Data Model (`task.dart` & `task.g.dart`)**:
-   - Added `@HiveField(23) DateTime? nextRecurrenceDate;` to `Task` model, Hive adapter, serialization (`toMap`, `toFirestoreMap`, `fromMap`), and `copyWith`.
-2. **Recurrence Engine Improvements (`TaskRecurrenceService`)**:
-   - Added `adjustDueDateForCatchUp(DateTime scheduledDate, DateTime now)`: strictly advances past scheduled dates to today's date if days were missed, preserving original time of day.
-   - Added `createUpcomingPreviewTask(Task completedTask, DateTime nextDueDate)`: generates lightweight preview tasks tagged with `preview_${completedTask.id}`.
-3. **Provider Lifecycle & Deferred Scheduling (`TaskProvider`)**:
-   - In `toggleTaskCompletion`: if the next recurrence date is on a future day (`nextDay.isAfter(today)`), records `task.nextRecurrenceDate = nextDueDate` and saves to local Hive and Firestore without creating a new pending task. Pre-schedules OS notification so reminders trigger on time.
-   - On uncompletion: clears `nextRecurrenceDate` and cancels the pre-scheduled preview notification.
-   - Implemented `checkAndMaterializeDueRecurringTasks()`: automatically checks for due deferred tasks on app start (`init()`) and app foregrounding (`didChangeAppLifecycleState(resumed)`). Materializes them into real pending tasks using `_materializeRecurringTask`.
-   - Exposed `upcomingRecurringTasks` and `getUpcomingRecurringTasksForDay(DateTime day)`.
-4. **UI & UX Projections**:
-   - **Task List View (`TaskListScreen`)**: Added an expandable `Upcoming Recurring` `GlassContainer` section displaying projected future iterations with custom badge styling.
-   - **Calendar View (`CalendarScreen`)**: Integrated `getUpcomingRecurringTasksForDay` into calendar event queries and rendered upcoming tasks with `GlassContainer` and localized `upcomingRecurringBadge`.
-   - **Localization**: Added `upcomingRecurringTasksHeader` and `upcomingRecurringBadge` across all 8 supported languages (`en`, `he`, `es`, `de`, `fr`, `ar`, `hi`, `sv`).
-5. **Quality & Verification**:
-   - `flutter analyze`: 0 issues found.
-   - `flutter test`: 346 / 346 tests passed (100%).
-   - Added comprehensive tests in `task_recurrence_service_test.dart` and `task_provider_test.dart`.
+* Completing a recurring task now only records the next date. A reminder is still set for it.
+* When that day arrives (checked when the app starts or comes back to the front), the real task is created; missed days catch up to today at the original time.
+* Un-completing clears the next date and its reminder.
+* A collapsible "Upcoming Recurring" section in the task list, and upcoming copies with a badge in the calendar, in all 8 languages.
+* **Technical:** `@HiveField(23) DateTime? nextRecurrenceDate` on `Task`; `TaskRecurrenceService.adjustDueDateForCatchUp`, `createUpcomingPreviewTask` (`preview_${id}`); `TaskProvider.checkAndMaterializeDueRecurringTasks()` from `init()` and `didChangeAppLifecycleState(resumed)`, `upcomingRecurringTasks`, `getUpcomingRecurringTasksForDay`; ARB keys `upcomingRecurringTasksHeader`, `upcomingRecurringBadge`.
 
-## Recurring Tasks Overhaul & Next Due Date Synchronization - 2026-09-16
+#### Testing
+* Tested: new tests in `task_recurrence_service_test.dart` and `task_provider_test.dart`; `flutter analyze` (0 issues), 346 of 346 tests passing.
 
-#### Problem & Root Causes
-* **Overdue Recurrence Date Math**: Completing an overdue recurring task evaluated `getNextDueDate(baseDate, rule)` without comparison against `DateTime.now()`, spawning instances still in the past.
-* **Missing Parent-Child Linkage**: Tasks had no reference to the parent task that spawned them, preventing automatic cleanup if a completed task was accidentally unchecked.
-* **Uncompletion Duplication**: Unchecking a completed recurring task did nothing to remove the newly spawned task, resulting in duplicate instances.
-* **Time Preservation & Anchoring**: Tasks without due dates needed deterministic recurrence anchored to their `createdAt` timestamp, preserving the exact hour/minute/second of day across occurrences.
+## Recurring Tasks Overhaul & Next Due Date Synchronization - 2026-09-16 (0.2.15+105)
+
+#### Problems & User Requirements
+* Completing an overdue recurring task created the next copy still in the past.
+* Un-completing a recurring task left the new copy in place, so you got duplicates.
+* Tasks without a due date needed a steady repeat time, based on when they were created.
+
+Story: How did you notice the duplicates after un-ticking a recurring task?
 
 #### Solutions Applied
-1. **Task Model Linkage**:
-   - Added `@HiveField(22) String? recurringParentId;` to `Task` model, `copyWith`, serialization (`toMap`, `toFirestoreMap`, `fromMap`), and updated `TaskAdapter` in `task.g.dart`.
-2. **Recurrence Engine Improvements (`TaskRecurrenceService`)**:
-   - Updated `getNextDueDate` and fallback engine to compare against `targetAfter` (`(after != null && after.isAfter(currentDueDate)) ? after : currentDueDate`), ensuring overdue tasks advance to the next strictly future occurrence while early completions advance from their scheduled due date.
-   - Guaranteed preservation of original `hour`, `minute`, `second`, and `millisecond` across daily, weekdays, weekly, monthly, and yearly recurrences.
-   - Linked `recurringParentId: completedTask.id` in `createNextRecurringTask`.
-3. **Provider Orchestration (`TaskProvider`)**:
-   - In `toggleTaskCompletion`: passed `after: DateTime.now()` when completing recurring tasks for PRO users (`_subscriptionService.isPremium`).
-   - On un-completing (`!task.isCompleted`), automatically locate and permanently delete active spawned children (`deleteTaskPermanently`), removing duplicates, clearing notifications, and refreshing UI/widgets.
-4. **Verification**:
-   - Added unit tests in `task_recurrence_service_test.dart` and `task_provider_test.dart`.
-   - Full test suite: 343 / 343 tests passed (100%).
-   - `flutter analyze`: 0 issues found.
-   - Android Kotlin build (`gradlew.bat :app:compileReleaseKotlin`): BUILD SUCCESSFUL.
-5. **Version Bump & Synchronization**:
-   - Bumped app version to `0.2.15+105` in `pubspec.yaml`.
-   - Synchronized `AppConfig.appVersion = '0.2.15'` in `lib/core/config/app_config.dart`.
-   - Updated `docs/CHANGELOG.md` with release notes for `0.2.15+105`.
+* The next copy is always the next future date when a task is completed late, and keeps the original time of day for daily, weekday, weekly, monthly and yearly repeats.
+* Each copy remembers which task created it, so un-completing a task deletes the copy it made, with its reminders.
+* **Technical:** `@HiveField(22) String? recurringParentId` on `Task`; `TaskRecurrenceService.getNextDueDate` compares against `targetAfter`; `createNextRecurringTask` sets `recurringParentId`; `toggleTaskCompletion` passes `after: DateTime.now()` for Pro users and deletes children with `deleteTaskPermanently` on un-complete.
 
-#### Problem & Root Causes
-* **ROCIs-Schedule Local-Only Events**: In `ROCIs-Schedule` (`CourseProvider.addEvent`), newly added lecture/timetable events were only stored in SQLite local DB and never uploaded to Firestore `users/{uid}/events`, leaving the cross-app Firestore subcollection empty (`{}`).
-* **Android FullCalendar Widget Easter Egg & Filter Default**:
-  - `FullCalendarWidgetProvider.kt` hid `R.id.widget_filter_rocis` with `View.GONE` behind a hidden 5-tap easter egg (`beta_schedule_integration`).
-  - `FullCalendarWidgetProvider.kt` and `FullCalendarWidgetService.kt` defaulted `PREF_SHOW_SCHEDULE` to `false`.
-  - In `FullCalendarWidgetProvider.kt onReceive()`, toggling filters (`ACTION_FILTER_ROCIS`, `ACTION_FILTER_TASKS`, `ACTION_FILTER_GOOGLE`) updated local preferences but never broadcast `HomeWidgetBackgroundIntent` to Dart (`rocistasks://full_calendar_filter_...`), so background recalculation of `full_calendar_grid_data` was never triggered.
-* **Paywall Block in Tasks App**:
-  - `CalendarProvider.dart` suppressed schedule events if `isPremium == false` (`if (_showRocisSchedule && isPremium)` and `getScheduleEventsForDay`).
-  - `CalendarFilterSheet.dart` showed a paywall dialog and blocked toggling `showRocisSchedule`.
-* **Background Isolate Auth & Email Resolution**:
-  - In background isolates, `FirebaseAuth.instance.currentUser` is null. `FullCalendarWidgetService` and `background_handler.dart` did not fall back to `SharedPreferences` saved email (`google_user_email`).
-  - In `ScheduleFirestoreService._resolveScheduleUserId()`, Gmail accounts with dot variations (`roee.ilouz@gmail.com` vs `roeeilouz@gmail.com`) failed exact string matching. Resolved user IDs were not cached in `SharedPreferences`.
+#### Testing
+* Tested: new tests in `task_recurrence_service_test.dart` and `task_provider_test.dart`; 343 of 343 tests passing; `flutter analyze` (0 issues); the Android Kotlin build (`compileReleaseKotlin`) succeeds.
+* Version set to 0.2.15+105 in `pubspec.yaml` and `app_config.dart`; CHANGELOG updated.
+
+## ROCIs Schedule Sync Restored, Free For Everyone - 2026-09-15 (0.2.14+104)
+
+This entry was inside the previous one in the old file. Its date and version come from commit `3341c04`.
+
+#### Problems & User Requirements
+* ROCIs Schedule classes still didn't reach ROCIs Tasks, and the schedule filter on the Full Calendar widget was hidden.
+
+Story: Why did you decide to make the ROCIs Schedule connection free? Was it because of this bug, or a business choice?
 
 #### Solutions Applied
-1. **Component 1 (ROCIs-Schedule Timetable Upload)**:
-   - Added automatic Firestore synchronization (`_firestoreService.uploadEvents`) in `CourseProvider.dart` on `addEvent()`, `deleteEvent()`, and `loadData()`.
-2. **Component 2 (Native Android Widget Layer)**:
-   - In `FullCalendarWidgetProvider.kt`: made `widget_filter_rocis` visible (`View.VISIBLE`) by default without easter egg gating.
-   - Defaulted `showSchedule` to `true` in both `FullCalendarWidgetProvider.kt` and `FullCalendarWidgetService.kt`.
-   - In `onReceive()`: broadcast `HomeWidgetBackgroundIntent` to Dart for `ACTION_FILTER_TASKS`, `ACTION_FILTER_GOOGLE`, and `ACTION_FILTER_ROCIS` so Dart triggers `_handleFullCalendarFilterToggle` and updates widget grid data.
-3. **Component 3 (Dart Widget Service & Background Handler)**:
-   - Defaulted `showSchedule` to `prefs.getBool('full_calendar_show_schedule') ?? true` in `FullCalendarFilters` and `getFilters()`.
-   - Added fallback to `SharedPreferences` saved email (`GoogleOAuthManager.keyUserEmail` / `'google_user_email'`) in `FullCalendarWidgetService.fetchScheduleEvents()` and `background_handler.dart`.
-4. **Component 4 (Calendar Screen, Provider & Firestore Service)**:
-   - In `ScheduleFirestoreService`: added `cached_schedule_user_id` persistence via `SharedPreferences`, added dot-normalized Gmail matching, and client-side normalized fallback scanning.
-   - In `CalendarProvider`: defaulted `_showRocisSchedule = true;`, added `SharedPreferences` email fallback in `loadEvents()`, and removed strict `isPremium` gating for displaying university timetable events.
-   - In `CalendarFilterSheet`: unlocked toggling `showRocisSchedule` directly without paywall blocker.
-   - In `SettingsScreen`: removed PRO badge and subscription check, making ROCIs Schedule Synergy 100% free across both settings and calendar filters.
-5. **Verification**:
-   - `synced_schedule_event_test.dart`: 5/5 tests passed (100%).
-   - `test/features/calendar/`: 11/11 tests passed (100%).
-   - Full test suite: 338/338 tests passed (100%).
-   - `flutter analyze`: 0 errors, 0 warnings.
+* Why: ROCIs Schedule saved new classes only on the phone and never uploaded them, so there was nothing to read. The widget's schedule button was hidden behind a secret 5-tap easter egg and off by default, and its filter buttons never told the app to redraw. The calendar hid classes from free users. Widgets (running in the background without a signed-in user) didn't know the user's email, and Gmail addresses written with and without dots didn't match.
+* ROCIs Schedule now uploads classes when they are added, deleted or loaded.
+* The widget's schedule button is always visible and on by default, and every filter button tells the app to redraw.
+* The ROCIs Schedule connection is now free, in the calendar and in Settings.
+* Widgets fall back to the saved email, Gmail addresses match with or without dots, and the found account is remembered.
+* **Technical:** ROCIs Schedule `CourseProvider.dart` (`_firestoreService.uploadEvents` on `addEvent()`, `deleteEvent()`, `loadData()`); `FullCalendarWidgetProvider.kt` (`widget_filter_rocis` visible, `PREF_SHOW_SCHEDULE` default true, `onReceive()` sends `HomeWidgetBackgroundIntent` for `ACTION_FILTER_TASKS`, `ACTION_FILTER_GOOGLE`, `ACTION_FILTER_ROCIS`), `FullCalendarWidgetService.kt`; `FullCalendarFilters` default `full_calendar_show_schedule ?? true`; email fallback `GoogleOAuthManager.keyUserEmail` in `FullCalendarWidgetService.fetchScheduleEvents()` and `background_handler.dart`; `ScheduleFirestoreService` (`cached_schedule_user_id`, dot-normalized matching); `CalendarProvider` and `CalendarFilterSheet` without `isPremium`; `SettingsScreen` Pro badge removed.
 
+#### Testing
+* Tested: 5 of 5 tests in `synced_schedule_event_test.dart`, 11 of 11 calendar tests, 338 of 338 tests in total; `flutter analyze` (0 errors, 0 warnings).
 
-#### Summary & Operations
-* **Version Bump & Sync**: Bumped `pubspec.yaml` to `0.2.14+103` and verified synchronization with `lib/core/config/app_config.dart`.
-* **Changelog Compliance**: Added release notes under 500 characters to `docs/CHANGELOG.md` covering first-frame startup boot, 60fps task list virtualization, and concurrent widget sync pipelines.
-* **Shorebird & Google Play Console Deployment**:
-  - Cleared stale Dart `.dart_tool\hooks_runner` build hooks to align Shorebird's Flutter 3.47.2 engine with host tools.
-  - Built production Shorebird release AAB (`70.6 MB`, version `0.2.14+103`).
-  - Successfully registered release on Shorebird cloud and uploaded AAB v103 to Google Play Console `internal` testing track using `scripts/upload_aab_internal.py`.
-* **Standalone Release APK & GitHub Release**:
-  - Built signed standalone release APK (`79.2 MB`).
-  - Created Git tag `v0.2.14+103`, pushed changes to GitHub repository.
-  - Created GitHub Release `v0.2.14+103` with attached APK artifact: [Release v0.2.14+103](https://github.com/RoeeIlouz/ROCIs-Tasks/releases/tag/v0.2.14%2B103).
-* **Web App Deployment**:
-  - Built release web bundle via `flutter build web --release`.
-  - Deployed to Firebase Hosting: [https://rocis-todo.web.app](https://rocis-todo.web.app).
-* **Code & Test Integrity**:
-  - 338 / 338 tests passed (100%).
-  - `flutter analyze`: 0 issues found.
+## Comprehensive 5-Pillar App Speed & Performance Optimization - 2026-09-12 (0.2.14+103, Internal Testing)
 
-## Comprehensive 5-Pillar App Speed & Performance Optimization - 2026-09-12
-
-#### Problem & Root Causes
-* **Non-virtualized Task List & Staggered Animations Loop**:
-  - `task_list_screen.dart` used `Column(children: List.generate(activeTasks.length, ...))` inside a `SingleChildScrollView`/`ListView`, instantiating and layout-calculating all tasks simultaneously.
-  - `flutter_staggered_animations` triggered on every single task state change (e.g. checking/unchecking a checkbox), causing severe micro-stutter during rapid task completion.
-  - `TaskTile` lacked a `RepaintBoundary`, forcing the entire list viewport to repaint whenever a single task tile's checkbox or swipe animation triggered.
-* **Over-broad `GlassContainer` Provider Subscriptions**:
-  - `GlassContainer` listened broadly to `Provider.of<ThemeService>(context)` and `Provider.of<SubscriptionService>(context)`.
-  - Any minor state change in `ThemeService` or `SubscriptionService` triggered complete widget tree rebuilds and expensive backdrop blur re-renders for hundreds of glass containers across the app.
-* **Serial Home Widget Background Updates on Task Toggle**:
-  - In `TaskProvider._updateWidgets()`, 5 separate widget update processes (`updateAllWidgets`, `updateMonthEventsMap`, `updateCalendarListWidget`, `updateMonthWidget`, `updateFullCalendarWidget`) were chained serially with `await`.
-  - Checking a task resulted in cumulative 1-3 second background operations.
-  - `TaskWidgetService.updateTaskWidget()` re-rendered the circular priority chart to PNG on disk via `HomeWidget.renderFlutterWidget` every time, even if task priority counts had not changed.
-* **Startup Blocking in Main Service Initialization**:
-  - `main.dart` awaited 10+ services sequentially (`TimezoneService`, `CalendarService`, `CalendarColorService`, `SubscriptionService`, `ConnectivityService`, `ScheduleFirestoreService`) before allowing `runApp()` to mount the initial frame.
-  - Added 500-800ms of unnecessary splash screen delay.
+#### Problems & User Requirements
+* Ticking tasks quickly made the list stutter.
+* Ticking one task caused 1 to 3 seconds of background widget work.
+* The splash screen stayed up 0.5 to 0.8 seconds longer than needed.
 
 #### Solutions Applied
-1. **Pillar 1: Task List Virtualization & Isolated Repaint Boundaries**:
-   - Refactored `task_list_screen.dart` to use `ListView.builder` with `addRepaintBoundaries: true`.
-   - Introduced `_hasInitiallyAnimated` flag in `_TaskListViewState` so that entry stagger animations run strictly on initial screen load, preventing animation loops during checkbox taps.
-   - Wrapped `TaskTile` root in `RepaintBoundary` to isolate raster cache layers during scroll and swipe gestures.
-2. **Pillar 2: Home Widget Pipeline Concurrency & Off-Screen Chart Caching**:
-   - Replaced serial awaits in `TaskProvider._updateWidgets()` with concurrent `Future.wait([ ... ])`.
-   - Added static caching (`_cachedChartPath`, `_cachedChartKey`) in `TaskWidgetService.updateTaskWidget()`. When priority counts `high_medium_low_isDark` remain unchanged, disk PNG rendering is bypassed.
-3. **Pillar 3: Surgical `GlassContainer` Rebuild Isolation**:
-   - Swapped broad `Provider.of` with granular `context.select<ThemeService, bool>((s) => s.isGlassmorphismEnabled)` and `context.select<SubscriptionService, bool>((s) => s.isPremium)`.
-   - Unrelated theme color or subscription metadata changes now produce 0 unnecessary glass card rebuilds.
-4. **Pillar 4: Tiered Startup Boot Protocol**:
-   - Separated initialization into **Tier 1 (Instant First-Frame UI)** (`ThemeService`, `PrivateModeService`, `TaskSource`, `TaskProvider`, `AuthService.initialized`) and **Tier 2 (Deferred Background)** (`TimezoneService`, `CalendarService`, `CalendarColorService`, `SubscriptionService`, `ConnectivityService`, `ScheduleFirestoreService`).
-   - Slashed splash-to-interactive time by ~500-800ms.
-5. **Pillar 5: Benchmark & Verification**:
-   - `flutter analyze`: 0 errors, 0 warnings.
-   - `flutter test`: 338/338 unit tests passed (100%).
+* Why: the task list built every task at once, replayed its entry animation on every checkbox tap, and repainted the whole list when one row changed. Every glass card rebuilt (and re-blurred) on any theme or subscription change. The 5 widget updates ran one after another, and the counter chart was redrawn to an image every time even when nothing changed. At startup, the app waited for 10+ services before showing its first screen.
+* The task list builds only visible rows, plays its entry animation once, and repaints rows on their own.
+* Glass cards rebuild only when the glass setting or Pro status changes.
+* The widget updates run at the same time, and the chart image is reused when the counts haven't changed.
+* Startup shows the first screen after the essential services and loads the rest in the background.
+* **Technical:** `task_list_screen.dart` uses `ListView.builder` (was `Column(List.generate(...))`), `_hasInitiallyAnimated` for `flutter_staggered_animations`, `RepaintBoundary` around `TaskTile`; `GlassContainer` uses `context.select` for `isGlassmorphismEnabled` and `isPremium`; `TaskProvider._updateWidgets()` uses `Future.wait`; `TaskWidgetService` caches `_cachedChartPath`/`_cachedChartKey` (`HomeWidget.renderFlutterWidget`); `main.dart` split into a first-frame tier (`ThemeService`, `PrivateModeService`, `TaskSource`, `TaskProvider`, `AuthService.initialized`) and a deferred tier (`TimezoneService`, `CalendarService`, `CalendarColorService`, `SubscriptionService`, `ConnectivityService`, `ScheduleFirestoreService`).
+
+#### Testing
+* Tested: `flutter analyze` (0 errors, 0 warnings), 338 of 338 tests passing. The timing figures above come from the original notes; how they were measured was not recorded.
+
+#### Release
+* Version 0.2.14+103 (`pubspec.yaml` and `app_config.dart`); CHANGELOG updated.
+* Cleared stale build hooks (`.dart_tool\hooks_runner`) so Shorebird's Flutter 3.47.2 matched; Shorebird release (70.6 MB) uploaded to Play internal testing with `scripts/upload_aab_internal.py`.
+* A signed release APK (79.2 MB) attached to GitHub Release [v0.2.14+103](https://github.com/RoeeIlouz/ROCIs-Tasks/releases/tag/v0.2.14%2B103); web deployed to https://rocis-todo.web.app.
 
 ## FullCalendar Performance & Schedule Visibility & Widget Outline Fixes - 2026-09-12
 
-#### Problem & Root Causes
-* **FullCalendar Widget Extremely Slow**: Sequential network fetches (Google Calendar events -> Calendar colors -> Schedule Firestore -> Asset localizations) with no request timeouts caused prolonged loading times whenever any task was checked or widget refreshed.
-* **Calendar Page Missing ROCIs Schedule Events**:
-  - `CalendarProvider` was instantiated without `AuthService`, relying on a single `setUser` call in `CalendarScreen.initState()`. If Firebase Auth was asynchronous, `uid` and `email` remained null permanently.
-  - Toggling `showRocisSchedule` ON in `CalendarFilterSheet` did not trigger `loadEvents()` when events were empty.
-  - In `calendar_screen.dart` `markerBuilder`, single events of type `SyncedScheduleEvent` did not set a title, leaving an empty box.
-  - `ScheduleFirestoreService._resolveScheduleUserId` did not check the secondary Firebase App (`rocis-schedule`) Auth instance, resulting in unnecessary Firestore queries.
-  - In `FullCalendarWidgetService.dart`, `full_calendar_show_rocis` was hardcoded to `false` instead of setting `full_calendar_show_schedule`.
-* **Purple Outline on Widget Filter Buttons**: `widget_filter_button_active_bg.xml` and `widget_pill_bg.xml` hardcoded `#6366F1` stroke instead of the brand coral red `#EF3842`.
+#### Problems & User Requirements
+* The Full Calendar widget was very slow to update after ticking a task.
+* ROCIs Schedule classes were missing from the Calendar page.
+* The widget's filter buttons had a purple outline instead of the brand red.
 
 #### Solutions Applied
-1. **Parallelization & 5-Minute In-Memory Caching in FullCalendarWidgetService**:
-   - Implemented concurrent `Future.wait` for Google events, colors, Schedule events, and localizations.
-   - Added in-memory TTL caching (5 minutes) across `CalendarService`, `ScheduleFirestoreService`, and `FullCalendarWidgetService`.
-   - Added 5-second timeouts on external Google Calendar REST API calls to prevent UI stalls.
-2. **Robust Schedule Event Sync in CalendarProvider & CalendarScreen**:
-   - Injected `AuthService` into `CalendarProvider` and subscribed to `authStateChanges` for automatic user credential updates and event reloading.
-   - Added fallback to `FirebaseAuth.instance.currentUser` in `loadEvents()`.
-   - Automatically trigger `loadEvents()` when `showRocisSchedule` is toggled ON if schedule events are empty.
-   - Expanded recurring schedule mapping range to +/- 1 year to ensure classes remain visible during month navigation.
-   - Handled `SyncedScheduleEvent` title formatting in `calendar_screen.dart` `markerBuilder`.
-   - Fixed `full_calendar_show_schedule` boolean persistence in `FullCalendarWidgetService`.
-3. **Android Widget Purple Outline Removal**:
-   - Replaced `#6366F1` and `#256366F1` with `#EF3842` and `#25EF3842` in `widget_filter_button_active_bg.xml` and `widget_pill_bg.xml` to match app branding and respect the purple ban.
-4. **Verification**:
-   - `flutter analyze`: 0 issues found.
-   - `flutter test`: 338/338 unit tests passed (100%).
+* Why slow: the widget fetched Google events, calendar colors, schedule classes and translations one after another, with no time limits.
+* Why missing: the calendar only got the signed-in user once when the screen opened, so if sign-in finished later it never knew the user. Turning the schedule on didn't load it. Single schedule classes showed as an empty box in month view. The widget saved the schedule setting under the wrong name.
+* The widget now fetches everything at the same time, keeps results for 5 minutes, and gives Google 5 seconds at most.
+* The calendar follows sign-in changes, loads the schedule when it is turned on, shows classes for a year either side, and shows class titles in month view.
+* The outline is now brand red (#EF3842).
+* **Technical:** `Future.wait` and 5-minute caches in `CalendarService`, `ScheduleFirestoreService`, `FullCalendarWidgetService`; `AuthService` injected into `CalendarProvider` (`authStateChanges`), fallback `FirebaseAuth.instance.currentUser`; `markerBuilder` in `calendar_screen.dart`; `full_calendar_show_rocis` vs `full_calendar_show_schedule`; `#6366F1` replaced in `widget_filter_button_active_bg.xml` and `widget_pill_bg.xml`.
 
-## ROCIs Schedule Sync & Calendar Theming Consolidation - 2026-09-12
+#### Testing
+* Tested: `flutter analyze` (0 issues), 338 of 338 tests passing.
 
-#### Problem & Root Causes
-* **Schedule Sync Not Showing Events**: ROCIs Schedule university timetable events were not appearing in the user's Calendar page or in the Android FullCalendar home widget.
-  - *Root Cause 1 (Cross-Project Auth UIDs)*: ROCIs Tasks (`rocis-todo`) and ROCIs Schedule (`rocis-schedule`) are separate Firebase projects. Users authenticated via Google Sign-In have differing Firebase Auth UIDs across projects. Querying by Tasks UID returned zero documents in the Schedule Firestore project.
-  - *Root Cause 2 (FullCalendar Widget Integration)*: `FullCalendarWidgetService.dart` hardcoded `showRocisSchedule = false` and did not query schedule events or merge them into the 42-day widget grid.
-  - *Root Cause 3 (Widget Schedule Filter Chip Missing)*: The Android native FullCalendar widget header lacked a filter toggle for ROCIs Schedule.
-* **Conflicting Calendar Color Pickers**: Users could change Google calendar coloring in two distinct places (`CalendarFilterSheet` and `CalendarColoringSheet` via theme palette button), causing state conflicts, duplicate settings, and unexpected color shifts.
+## ROCIs Schedule Sync & Calendar Theming Consolidation - 2026-09-12 (0.2.14+102)
+
+#### Problems & User Requirements
+* ROCIs Schedule university classes didn't appear in the Calendar page or the Full Calendar widget.
+* Google calendar colors could be changed in two different places, which fought each other.
 
 #### Solutions Applied
-1. **Cross-Project User Resolution in ScheduleFirestoreService**:
-   - Updated `ScheduleFirestoreService._resolveScheduleUserId()` to attempt direct UID lookup first, and seamlessly fall back to querying the `users` collection by Google account email (`where('email', isEqualTo: targetEmail).limit(1)`).
-   - Injected user email into `CalendarProvider` and `FullCalendarWidgetService` to resolve timetable data across project boundaries.
-2. **Android FullCalendar Widget Schedule Overlay**:
-   - Updated `FullCalendarWidgetService.dart` to fetch `SyncedScheduleEvent`s for the rendered month range and merge them into the day cell events summaries.
-   - Updated `FullCalendarWidgetProvider.kt` to conditionally display `widget_filter_rocis` chip in the widget header *only* when the beta feature (`beta_schedule_integration`) is enabled. Added `ACTION_FILTER_ROCIS` broadcast handling.
-   - Updated `FullCalendarWidgetService.kt` to respect `showSchedule` filter state when rendering event indicators.
-3. **Consolidated Calendar Theming Architecture**:
-   - In `CalendarFilterSheet`, removed the interactive color picker and replaced it with a non-interactive 16px indicator dot.
-   - Tapping the indicator dot pops the filter sheet, opens `CalendarColoringSheet`, and displays a localized snackbar (`calendarColorThemingHint`) directing the user to manage all calendar theming in one place.
-   - Added `calendarColorThemingHint` localization across all 8 supported languages (`en`, `he`, `es`, `de`, `fr`, `ar`, `hi`, `sv`).
-4. **Verification**:
-   - `flutter analyze`: 0 issues found.
-   - `flutter test`: 338 / 338 tests passed (100%), including new tests in `synced_schedule_event_test.dart`.
+* Why: ROCIs Tasks and ROCIs Schedule are separate Firebase projects, so the same Google user has a different account ID in each, and looking up the ROCIs Tasks ID in ROCIs Schedule found nothing. The widget never asked for schedule classes and had no schedule filter.
+* The app looks the schedule account up by ID first and then by Google email.
+* The widget shows schedule classes and has a ROCIs Schedule filter chip (visible only with the beta feature turned on).
+* Calendar colors are now changed in one place. The filter sheet shows a color dot that opens the coloring sheet, with a hint (in 8 languages).
+* **Technical:** `ScheduleFirestoreService._resolveScheduleUserId()` (`where('email', isEqualTo: ...)`); `FullCalendarWidgetService.dart` merges `SyncedScheduleEvent`s; `FullCalendarWidgetProvider.kt` `widget_filter_rocis` behind `beta_schedule_integration`, `ACTION_FILTER_ROCIS`; `CalendarFilterSheet` and `CalendarColoringSheet`; ARB key `calendarColorThemingHint`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 338 of 338 tests passing, including new tests in `synced_schedule_event_test.dart`.
 
 ## FullCalendar Home Widget Month Navigation Fix - 2026-09-12
 
-#### Problem & Root Causes
-* **Stale Dates on Month Navigation**: Tapping the month navigation arrows (`‹` and `›`) on the Android FullCalendar home widget updated the month name in the header, but left the previous month's dates intact.
-* **Root Causes**:
-  1. `FullCalendarWidgetFactory.onDataSetChanged()` previously consumed `full_calendar_grid_data` from SharedPreferences as the single source of truth for day cells. Since this JSON held the previously rendered month's dates, `generateFallbackCalendar` was never invoked and the old month's numbers were displayed.
-  2. In `FullCalendarWidgetService.dart`, empty-month grids (e.g. Navigating to an upcoming/past month with 0 tasks or events) triggered an early return that preserved the previous month's populated grid, preventing empty months from updating.
-  3. In `FullCalendarWidgetProvider.kt`, `editor.apply()` was executed after dispatching `backgroundIntent.send()`, creating a race condition for background isolate retrieval.
+#### Problems & User Requirements
+* Tapping the month arrows on the Full Calendar widget changed the month name but kept the old month's dates.
+
+Story: What did you see when the month name changed but the dates didn't? Did you think the widget was frozen?
 
 #### Solutions Applied
-1. **Dynamic Kotlin Month Grid Calculation**:
-   - Refactored `FullCalendarWidgetFactory.onDataSetChanged()` to dynamically generate the 42 day cells (6 weeks) for the current `PREF_OFFSET` natively in Kotlin, matching the zero-latency behavior of `MonthAgendaWidgetService`.
-   - Indexed summaries from `full_calendar_grid_data` by date (`yyyy-MM-dd`) so cached events overlay onto the correct dates immediately without waiting for Dart.
-2. **Empty Months Allowance for Non-Zero Offsets**:
-   - In `FullCalendarWidgetService.dart`, updated the empty-grid protection so it only preserves existing grids for the current month (`offset == 0`) to prevent offline wipes, but allows new month offsets (`offset != 0`) to persist cleanly.
-   - Added persistent saving of `full_calendar_offset` in SharedPreferences.
-3. **Deterministic Offset Passing & Selection Reset**:
-   - Appended `?offset=$newOffset` to the broadcast URI in `FullCalendarWidgetProvider.kt` and updated `BackgroundHandler` to consume `targetOffset` directly from query parameters.
-   - Cleared `full_calendar_selected_date` to `""` on month switch to prevent stale selected date highlights.
-   - Committed SharedPreferences via `.apply()` immediately prior to dispatching `backgroundIntent.send()`.
-4. **Verification**:
-   - `flutter analyze`: 0 issues found.
-   - `flutter test`: 333 / 333 tests passed (100%).
+* Why: the widget drew its days from the last saved month and never worked them out itself. A month with no tasks or events was never saved, so the old month stayed. And the month change was announced before it was saved.
+* The widget now works out each month's 42 days itself and lays saved events onto the right dates.
+* Empty months are saved for months other than the current one (the current month keeps its protection against being wiped while offline). The month is saved before the background update starts, and is passed in the update link. Switching months clears the selected day.
+* **Technical:** `FullCalendarWidgetFactory.onDataSetChanged()` builds the grid from `PREF_OFFSET` like `MonthAgendaWidgetService`; `full_calendar_grid_data` indexed by `yyyy-MM-dd`; `full_calendar_offset`; `?offset=$newOffset` read by `BackgroundHandler`; `full_calendar_selected_date` cleared; `editor.apply()` before `backgroundIntent.send()`.
 
-## ROCIs Schedule Synergy Integration & v0.2.14+101 Release - 2026-09-12
+#### Testing
+* Tested: `flutter analyze` (0 issues), 333 of 333 tests passing.
 
-#### Features & Architecture Implemented
-* **ROCIs Schedule Synergy (Beta)**:
-  - Enabled two-way cross-app synergy between ROCIs Tasks and ROCIs Schedule.
-  - Secret Easter Egg unlock in About Dialog (5 taps on version) reveals Beta Features and enables "ROCIs Schedule Synergy (Beta)".
-  - New "ROCIs Ecosystem" section in Settings with 1-tap open button to ROCIs Schedule and cloud sync status.
-* **University Timetable Overlay**:
-  - `ScheduleFirestoreService`: Connects to secondary Firebase app (`rocis-schedule`) with UID-based lookup to fetch courses and timetable events with backward-compatible method stubs (`setUserEmail`, `clearCache`).
-  - `CalendarProvider`: Merges university schedule events into the calendar alongside device calendar events, supporting recurring event rules and day-by-day mapping.
-  - `CalendarFilterSheet`: Added toggle switch for "ROCIs Schedule" filter with persistent storage in SharedPreferences.
-  - `CalendarScreen`: Renders rich `SyncedScheduleEvent` cards with school icons, course code badges, time ranges, locations, and "Open in ROCIs Schedule" action.
-* **Deep Link Receiver**:
-  - `HomeScreen` & `AddTaskScreen`: Parse incoming `rocistasks://add_task` queries (`title`, `notes`/`description`, `dueDate`, `priority`) to launch the pre-populated task creation dialog.
-* **Pro Feature Gating**:
-  - Gated ROCIs Schedule synergy behind `SubscriptionService.isPremium` (PRO).
-  - `CalendarFilterSheet`: Displays amber `PRO` badge next to timetable switch; triggers `subscriptionService.showPaywall()` when free users attempt to enable.
-  - `SettingsScreen`: Displays `PRO` badge on "ROCIs Schedule Synergy (Beta)" tile and triggers paywall on toggle; "ROCIs Ecosystem" section only appears for Pro users.
-  - `CalendarProvider`: Strictly verifies `isPremium` before blending timetable events into `getEventsForDay` and `getScheduleEventsForDay`.
-* **Version Bump**: Bumped to `v0.2.14+101` (`pubspec.yaml`, `app_config.dart`, `docs/CHANGELOG.md`).
+## ROCIs Schedule Synergy Integration & v0.2.14+101 Release - 2026-09-12 (0.2.14+101)
+
+#### Problems & User Requirements
+* Connect ROCIs Tasks with ROCIs Schedule, the sister app for university timetables.
+
+#### Solutions Applied
+* A hidden beta: tapping the version 5 times in About unlocks "ROCIs Schedule Synergy (Beta)". A "ROCIs Ecosystem" section in Settings opens ROCIs Schedule and shows sync status.
+* University classes show in the calendar next to device calendar events, with a "ROCIs Schedule" filter. Class cards show a school icon, course number, time, room and an "Open in ROCIs Schedule" button.
+* ROCIs Schedule can open ROCIs Tasks with a new task filled in (title, notes, due date, priority).
+* At first this was Pro only, with Pro badges and the paywall. (It was made free on 2026-09-15.)
+* **Technical:** `ScheduleFirestoreService` on the secondary `rocis-schedule` Firebase app; `CalendarProvider`, `CalendarFilterSheet`, `CalendarScreen` (`SyncedScheduleEvent` cards); `rocistasks://add_task` handled in `HomeScreen` and `AddTaskScreen`; `SubscriptionService.isPremium` gating.
+
+#### Testing
+* Not recorded. Version 0.2.14+101 in `pubspec.yaml`, `app_config.dart` and the CHANGELOG.
 
 ## Version Revert & Glassmorphic Category/Event Hue Tinting - 2026-09-11
 
-#### Problem & Requirements
-* **Version Revert**: Reverted unnecessary version bump from `0.2.14+100` back to `0.2.13+99` (`appVersion = '0.2.13'`) and synchronized `docs/CHANGELOG.md`.
-* **Glassmorphic Category Tinting**: When glassmorphism was enabled, `TaskTile` and calendar event cards were using the default primary theme color rather than reflecting their specific category or calendar colors in the frosted glass blend.
+#### Problems & User Requirements
+* The version had been raised to 0.2.14+100 without need and was set back to 0.2.13+99.
+* With the glass theme on, task cards and calendar events used the app's main color instead of their category or calendar color.
 
 #### Solutions Applied
-1. **Version Synchronization**:
-   - Reverted `pubspec.yaml` to `0.2.13+99`.
-   - Reverted `lib/core/config/app_config.dart` to `0.2.13`.
-   - Synchronized `docs/CHANGELOG.md` to keep `[0.2.13+99]` as the active release section.
-2. **`GlassContainer` `tintColor` Engine**:
-   - Added dedicated `tintColor` parameter to `GlassContainer`.
-   - In glass mode (`useGlass = true`), `tintColor` is lerped at 12-18% onto `baseColor` to produce a refined, subtle colored translucent backdrop.
-   - In non-glass mode (`useGlass = false`), `tintColor` does not override `color`, preserving the neutral `surfaceContainerLow` surface and preventing saturated solid color fills on Web and non-glass mobile.
-3. **Widget Integration**:
-   - `TaskTile` & `_MaskedPrivateTaskTile`: Now pass `tintColor: categories.isNotEmpty ? Color(categories.first.colorValue) : null`.
-   - `CalendarScreen`: Passes `tintColor: eventColor` for Google Calendar event cards.
-   - `KanbanCard`: Passes `tintColor: primaryCategory != null ? categoryColor : null`.
-4. **Verification**:
-   - `flutter analyze`: 0 issues found.
-   - `flutter test`: 332 / 332 tests passed (100%).
+* The version was set back in `pubspec.yaml`, `app_config.dart` and the CHANGELOG.
+* With the glass theme on, task cards, board cards and Google Calendar events get a light tint (12 to 18%) of their category or calendar color. With it off, they keep the plain card color.
+* **Technical:** new `tintColor` on `GlassContainer`, passed by `TaskTile`, `_MaskedPrivateTaskTile`, `CalendarScreen` and `KanbanCard`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 332 of 332 tests passing.
 
 ## Non-Glassmorphic Surface Styling & Category Stripe Alignment - 2026-09-11
 
-#### Problem & Requirements
-* **Broken Non-Glassmorphic Card Backgrounds**: When glassmorphism was turned off (which is configurable on mobile and always false on web), event cards in the calendar page were filled with opaque `primaryContainer` due to hardcoded `isSelected: true`, and Kanban cards were filled with 100% solid saturated `categoryColor` due to `color: categoryColor` passed into `GlassContainer`.
-* **Border Discard in `GlassContainer`**: When `!useGlass && !isSelected`, `GlassContainer` previously forced `Border.all(color: Colors.transparent)`, throwing away custom caller borders.
+#### Problems & User Requirements
+* With the glass theme off (a choice on phones, always off on the web), calendar events were filled with a strong solid color and board cards with their full category color.
+* Custom borders were thrown away in that mode.
 
 #### Solutions Applied
-1. **`GlassContainer` Fix**:
-   - Always respects explicit caller `border` in all modes instead of overriding with transparent border.
-   - Softened selection background fallback to `theme.colorScheme.primary.withValues(alpha: 0.12)`.
-2. **Calendar Events Refinement**:
-   - Set `isSelected: false` on the event `GlassContainer` in [`calendar_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/screens/calendar_screen.dart), allowing event cards to sit on clean `surfaceContainerLow` matching `TaskTile`.
-   - Added explicit 1px hairline border tinted with the event's subcalendar color (`eventColor.withValues(alpha: isDark ? 0.25 : 0.18)`).
-3. **Kanban Cards Refinement**:
-   - In [`kanban_card.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_card.dart), removed `color: categoryColor` so active cards cleanly use `surfaceContainerLow` matching `TaskTile`.
-   - Added 1px hairline border tinted with the primary category color (`categoryColor.withValues(alpha: isDark ? 0.25 : 0.18)`).
-   - Added a slim 3.5px rounded vertical category accent stripe on the left edge for immediate category identification at a glance.
-4. **Verification**:
-   - `flutter analyze`: 0 issues found.
-   - `flutter test`: 325 / 325 tests passed (100%).
+* Calendar events and board cards now sit on the same plain card color as task cards, with a thin border in their calendar or category color.
+* Board cards get a thin colored stripe on the left to show the category.
+* Custom borders are kept in every mode, and the selected background is softer.
+* **Technical:** `GlassContainer` keeps the caller's `border`; selection fallback `primary.withValues(alpha: 0.12)`; `isSelected: false` in [lib/features/calendar/presentation/screens/calendar_screen.dart](../lib/features/calendar/presentation/screens/calendar_screen.dart); `color: categoryColor` removed and a 3.5 px stripe added in [lib/features/tasks/presentation/widgets/kanban/kanban_card.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_card.dart).
 
-## Version 0.2.14+100 Release & Deployment Pipeline - 2026-09-11
+#### Testing
+* Tested: `flutter analyze` (0 issues), 325 of 325 tests passing.
 
-#### Summary & Operations
-* **Version Bump & Sync**: Synchronized `pubspec.yaml` and `lib/core/config/app_config.dart` to `0.2.14+100`.
-* **Changelog Compliance**: Added concise, <500 char release notes to `docs/CHANGELOG.md` covering UI/UX overhaul, Kanban enhancements, and Android widget refinements.
-* **Shorebird & Google Play Console Deployment**:
-  - Resolved Dart kernel binary mismatch (Flutter 3.44.9 host vs. Flutter 3.47.2 Shorebird) by clearing stale build hooks.
-  - Built Shorebird AAB release (`70.5 MB`, Release ID `824180`).
-  - Successfully published AAB v100 to Google Play Console `internal` track via `scripts/upload_aab_internal.py` with service account credentials.
-* **Standalone Release APK & GitHub Release**:
-  - Built signed release APK (`86.1 MB`).
-  - Created GitHub Release `v0.2.14+100` with attached release APK and release notes: [Release v0.2.14+100](https://github.com/RoeeIlouz/ROCIs-Tasks/releases/tag/v0.2.14%2B100).
-* **Code & Test Integrity**:
-  - 325 / 325 tests passed (100%).
-  - `flutter analyze`: 0 issues found.
+## Version 0.2.14+100 Release & Deployment Pipeline - 2026-09-11 (0.2.14+100, Internal Testing)
+
+#### Problems & User Requirements
+* Release the UI/UX overhaul, the board changes and the widget updates.
+
+#### Solutions Applied
+* Version 0.2.14+100 in `pubspec.yaml` and `app_config.dart`; CHANGELOG updated.
+* The build failed at first because the local Flutter (3.44.9) and Shorebird's Flutter (3.47.2) didn't match; clearing stale build hooks fixed it.
+* Shorebird release (70.5 MB) uploaded to Play internal testing; a signed APK (86.1 MB) attached to GitHub Release [v0.2.14+100](https://github.com/RoeeIlouz/ROCIs-Tasks/releases/tag/v0.2.14%2B100).
+* The same day the version was set back to 0.2.13+99 (see "Version Revert" above).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 325 of 325 tests passing.
+
 
 ## Mobbin UI/UX Optimization: Phase 4 (Android Home Screen Widgets Visual Overhaul) - 2026-09-11
 
-#### Problem & Requirements
-* **Legacy Widget Visual Language**: Android home screen widgets utilized older, harsh solid backgrounds (`#E0E0E0`, hardcoded coral `#EF3842`, opaque dark greys), low-contrast sharp corners (12dp–16dp), and flat navigation controls without frosted visual affordances benchmarked against top Mobbin apps (Amie, Linear).
-* **Strict RemoteViews & Zero-Breaking-Change Mandate**: Any layout or drawable upgrade had to strictly preserve RemoteViews XML compatibility (only `LinearLayout`, `RelativeLayout`, `FrameLayout`, `TextView`, `ImageView`, `ListView`), view types (e.g. Kotlin callers requiring `setTextViewText` on navigation views), exact IDs, and click fill-in intents for seamless interactivity.
+#### Problems & User Requirements
+* The home screen widgets looked dated next to well-designed apps collected on Mobbin (Amie, Linear): harsh solid backgrounds, sharp corners and flat buttons.
+* Rule for the work: widgets can only use the few layout types Android allows in widgets, and every existing ID, view type and tap action had to keep working.
 
-#### Solutions & Architecture Applied
-1. **Squircle Outer Container & Glass Background Hierarchy**:
-   * Upgraded [`widget_background.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_background.xml) to 24dp radius (Android 14/15 launcher standard) with `#B3101216` obsidian tint and `#25FFFFFF` border.
-   * Upgraded [`widget_background_glass.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_background_glass.xml) with `#B3121316` tint and `#28FFFFFF` frosted border.
-   * Synchronized 24dp squircle geometry across [`widget_background_dark.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_background_dark.xml) and [`widget_background_light.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_background_light.xml).
-2. **Standardized Floating Cards & Circular Frosted Nav Affordances**:
-   * Applied [`widget_card_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_card_bg.xml) (14dp radius, `#18FFFFFF` fill, `#22FFFFFF` hairline stroke) across all list item rows with 2dp margins for floating card elevation.
-   * Modernized [`widget_nav_icon_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_nav_icon_bg.xml) (translucent `#22808080` fill, `#33808080` stroke) and wired into circular action buttons across widgets.
-   * Upgraded [`widget_pill_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_pill_bg.xml) and [`widget_filter_button_active_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_filter_button_active_bg.xml) from hardcoded coral to primary indigo accent (`#256366F1` fill, `#6366F1` stroke).
-   * Upgraded [`widget_button_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_button_bg.xml) from solid `#E0E0E0` grey to translucent pill.
-3. **Comprehensive Layout Refinements**:
-   * [`widget_task_item.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_task_item.xml) & [`widget_kanban_item.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_kanban_item.xml): Floating card container, 3.5dp rounded category strip, 24dp circular checkbox, 13.5sp bold typography, and aligned metadata row.
-   * [`widget_today_agenda_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_today_agenda_layout.xml) & [`widget_today_agenda_item.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_today_agenda_item.xml): Equipped prev, next, jump, and add buttons with `widget_nav_icon_bg`; modernized 3.5dp strip, 24dp check, 20dp calendar event icon, and `#20FFFFFF` hairline divider.
-   * [`widget_timeline_agenda_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_timeline_agenda_layout.xml) & [`widget_timeline_event_item.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_timeline_event_item.xml): Frosted nav buttons, card padding, and aligned time/subtitle row.
-   * [`widget_month_agenda_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_month_agenda_layout.xml): Frosted navigation buttons, `#20FFFFFF` vertical divider.
-   * [`widget_up_next_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_up_next_layout.xml): Modernized strip, 24dp checkbox, 20dp calendar icon, and pill time badge.
-   * [`widget_full_calendar_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_layout.xml): Dynamic filter buttons wired with updated active state drawables and nav buttons.
-4. **Verification & Zero Regressions**:
-   * All 12 property tests in [`test/widget_data_serialization_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/widget_data_serialization_test.dart) passed.
-   * `flutter analyze`: **0 issues found**.
-   * `flutter test`: **325 / 325 unit & widget tests passed (100%)**.
+#### Solutions Applied
+* Widgets got rounder corners (24 dp, like Android 14/15 launchers), a dark translucent background with a thin light border, floating rounded cards for each row, round see-through navigation buttons, and a translucent pill for buttons that used to be solid grey.
+* Task and board rows have a thin rounded category strip, a larger round checkbox and bolder titles. The agenda, timeline, month, Up Next and Full Calendar widgets got the same buttons and dividers.
+* Filter buttons switched from coral to the indigo accent. (The next day this was reversed to brand red; see "FullCalendar Performance & Schedule Visibility & Widget Outline Fixes", 2026-09-12.)
+* **Technical:** drawables [widget_background.xml](../android/app/src/main/res/drawable/widget_background.xml), [widget_background_glass.xml](../android/app/src/main/res/drawable/widget_background_glass.xml), [widget_background_dark.xml](../android/app/src/main/res/drawable/widget_background_dark.xml), [widget_background_light.xml](../android/app/src/main/res/drawable/widget_background_light.xml), [widget_card_bg.xml](../android/app/src/main/res/drawable/widget_card_bg.xml), [widget_nav_icon_bg.xml](../android/app/src/main/res/drawable/widget_nav_icon_bg.xml), [widget_pill_bg.xml](../android/app/src/main/res/drawable/widget_pill_bg.xml), [widget_filter_button_active_bg.xml](../android/app/src/main/res/drawable/widget_filter_button_active_bg.xml), [widget_button_bg.xml](../android/app/src/main/res/drawable/widget_button_bg.xml); layouts [widget_task_item.xml](../android/app/src/main/res/layout/widget_task_item.xml), [widget_kanban_item.xml](../android/app/src/main/res/layout/widget_kanban_item.xml), `widget_today_agenda_layout.xml`, `widget_today_agenda_item.xml`, [widget_timeline_agenda_layout.xml](../android/app/src/main/res/layout/widget_timeline_agenda_layout.xml), [widget_timeline_event_item.xml](../android/app/src/main/res/layout/widget_timeline_event_item.xml), [widget_month_agenda_layout.xml](../android/app/src/main/res/layout/widget_month_agenda_layout.xml), [widget_up_next_layout.xml](../android/app/src/main/res/layout/widget_up_next_layout.xml), [widget_full_calendar_layout.xml](../android/app/src/main/res/layout/widget_full_calendar_layout.xml).
+
+#### Testing
+* Tested: all 12 tests in [test/widget_data_serialization_test.dart](../test/widget_data_serialization_test.dart); `flutter analyze` (0 issues); 325 of 325 tests passing.
+* Not recorded: whether the new look was checked on a device.
 
 ## Mobbin UI/UX Optimization: Phase 5 (Kanban Board View Evolution) - 2026-09-11
 
-#### Problem & Requirements
-* **Drag-and-Drop Interaction Disparity**: Desktop/Web mouse users had to hold click for 500ms due to `LongPressDraggable`, feeling sluggish compared to native Kanban boards like Linear and Trello.
-* **Column Card Creation Friction**: Adding tasks in a specific Kanban column required opening the full modal `AddTaskScreen`, breaking flow when quickly brainstorming or triaging cards.
-* **Drop Target Feedback**: When dragging a card across columns, only the column border changed without a luminous drop slot indicator showing where the card would land.
-* **Card Component Consistency**: `KanbanCard` used a manual circular container for checkmark without the spring bounce, micro-sparkles, or tactile feedback introduced in Phase 6, and subtasks lacked the sleek Linear-style progress pill.
+#### Problems & User Requirements
+* On the web and desktop, you had to hold the mouse for half a second before a board card would drag, which felt slow next to Linear or Trello.
+* Adding a card to a board column meant opening the full task screen.
+* While dragging, nothing showed where the card would land.
+* Board cards didn't have the new bouncing checkbox or the subtask progress pill.
 
-#### Solutions & Architecture Applied
-1. **Platform-Aware Drag & Drop**:
-   * Updated [`KanbanCard`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_card.dart) with platform detection: immediate `Draggable<Task>` on Web, macOS, Windows, and Linux for instant mouse drag; resilient `LongPressDraggable<Task>` on touchscreen mobile devices (iOS, Android) to avoid gesture conflicts with vertical/horizontal scrolling.
-   * Enhanced drag feedback card with 4-degree tilt (`-0.04` rad), 0.92 opacity, and glass elevation.
-2. **Integrated `BouncyCheckbox` & Tactile Feedback**:
-   * Replaced static checkbox container in `KanbanCard` with [`BouncyCheckbox`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/bouncy_checkbox.dart).
-   * Added safe theme feedback preference detection (`_isTaskFeedbackEnabled`).
-3. **Linear-Style Subtask Progress Pill**:
-   * Upgraded subtasks count pill: completed state displays radiant emerald (`#10B981`) with `✓ N/N`; in-progress state displays a compact 16px mini progress bar indicator alongside the count with overflow-safe flexible layout.
-4. **Fast Inline Card Creation**:
-   * Added `onInlineAddTask` callback to [`KanbanColumn`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_column.dart).
-   * Implemented inline creation card with autofocus `TextField`, Enter-to-submit, "Add", "Cancel", and an expand icon to transition into full `AddTaskScreen`.
-   * Added a quick `+` button in the column header next to the task count badge.
-   * Implemented glowing drop placeholder slot in `KanbanColumn` during `_isHovering`.
-5. **Kanban Board View Integration**:
-   * Wired `onInlineAddTask` into Status (To Do, In Focus, Done), Priority (High, Medium, Low), and Category columns in [`KanbanBoardView`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart).
-6. **Testing & Verification**:
-   * Expanded [`test/features/tasks/presentation/widgets/kanban_board_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/features/tasks/presentation/widgets/kanban_board_test.dart) with inline task creation and subtask indicator tests (6/6 tests passing).
-   * `flutter analyze`: **0 issues found**.
-   * `flutter test`: **325 / 325 unit & widget tests passed (100%)**.
+#### Solutions Applied
+* With a mouse (web, Windows, macOS, Linux), cards drag immediately; on touch screens they still need a long press so scrolling keeps working. The dragged card tilts slightly.
+* Each column has a "+" button and an inline "new card" box (Enter to add, or expand to the full screen). Works in the Status, Priority and Category boards.
+* A glowing slot shows where a dragged card will land.
+* Cards use the bouncing checkbox, and the subtask pill shows a small progress bar, or "✓ N/N" in green when all are done.
+* **Technical:** `Draggable<Task>` on desktop and web, `LongPressDraggable<Task>` on mobile in [kanban_card.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_card.dart); [bouncy_checkbox.dart](../lib/shared/ui/widgets/bouncy_checkbox.dart); `onInlineAddTask` in [kanban_column.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_column.dart) and [kanban_board_view.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart).
+
+#### Testing
+* Tested: [kanban_board_test.dart](../test/features/tasks/presentation/widgets/kanban_board_test.dart) (6 of 6, including inline add and the subtask pill); `flutter analyze` (0 issues); 325 of 325 tests passing.
 
 ## Mobbin UI/UX Optimization: Phase 6 (Micro-Interactions, Haptics & Delight) - 2026-09-11
 
-#### Problem & Requirements
-* **Checkbox Interaction Lack of Tactile Feedback**: Tapping checkboxes felt flat and instantaneous without a satisfying spring-physics bounce, completion particle burst, or multi-stage haptic curve.
-* **Subtask Completion Visibility**: Progress indicators showed raw numbers without celebrating 100% completion milestone or providing distinct haptic feedback on the final item.
-* **Inbox Zero Empty State**: When users completed all active tasks for the day, the screen fell back to generic "No tasks yet / create first task", missing the motivating "All caught up" celebration moment benchmarked in Amie and Things 3.
+#### Problems & User Requirements
+* Ticking a checkbox felt flat: no bounce, no sparkle, no vibration pattern.
+* Finishing the last subtask wasn't marked in any way.
+* When every task for the day was done, the screen showed the generic "No tasks yet" message instead of celebrating, as apps like Amie and Things 3 do.
 
-#### Solutions & Architecture Applied
-1. **Zero-Dependency Particle Burst Engine (`CelebrationParticleBurst`)**:
-   * Implemented [`CelebrationParticleBurst`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/celebration_particle_burst.dart) using a hardware-accelerated canvas `CustomPainter` with trigonometric velocity, particle rotation, alpha fade, and deceleration physics (`Curves.easeOutCubic`).
-   * Provides `CelebrationParticleBurst.triggerAt(context, globalCenter)` to dynamically spawn an overlay sparkle burst anywhere on tap.
-2. **Spring Bouncy Checkbox & Haptics (`BouncyCheckbox`)**:
-   * Implemented [`BouncyCheckbox`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/bouncy_checkbox.dart) with spring sequence physics ($1.0 \rightarrow 0.82 \rightarrow 1.18 \rightarrow 1.0$), double-pulse haptic feedback (`HapticFeedback.heavyImpact()` followed by `lightImpact()`), and localized sparkle burst.
-   * Integrated into [`TaskTile`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/task_tile.dart) and web views.
-3. **Subtask Completion Milestone & Haptics**:
-   * Upgraded subtasks progress indicator in `TaskTile`: when reaching 100% completion, progress bar transitions to radiant emerald (`#10B981`) with `✓ All done` badge.
-   * Completing the final subtask triggers double-pulse haptic feedback.
-4. **Inbox Zero Delight State**:
-   * Updated [`TaskListScreen`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/screens/task_list_screen.dart) to detect when active tasks are empty but tasks were completed today.
-   * Renders a celebratory "All done for today! 🎉" card with ambient emerald glow, live completed task counter pill, and localized motivating copy (`l10n.allCaughtUpToday`, `l10n.allCaughtUpSubtitle`).
-5. **Testing & Quality Assurance**:
-   * Created [`test/shared/ui/celebration_particle_burst_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/shared/ui/celebration_particle_burst_test.dart) (3 tests passing).
-   * Guarded against unstubbed mock errors in older tests (`MockTaskProvider.allTasks`, `MockThemeService.taskCompletionFeedback`).
-   * `flutter analyze`: **0 issues found**.
-   * `flutter test`: **323 / 323 unit & widget tests passed (100%)**.
+#### Solutions Applied
+* The checkbox now bounces, vibrates twice (strong then light) and throws a small sparkle burst.
+* When all subtasks are done, the progress bar turns green with "✓ All done", and the last tick vibrates twice.
+* When you've finished all of today's tasks, the list shows "All done for today! 🎉" with a count of what you completed.
+* **Technical:** [celebration_particle_burst.dart](../lib/shared/ui/widgets/celebration_particle_burst.dart) (`CustomPainter`, `CelebrationParticleBurst.triggerAt`); [bouncy_checkbox.dart](../lib/shared/ui/widgets/bouncy_checkbox.dart) (`heavyImpact` then `lightImpact`) used in [task_tile.dart](../lib/features/tasks/presentation/widgets/task_tile.dart); [task_list_screen.dart](../lib/features/tasks/presentation/screens/task_list_screen.dart) with ARB keys `allCaughtUpToday`, `allCaughtUpSubtitle`.
+
+#### Testing
+* Tested: [celebration_particle_burst_test.dart](../test/shared/ui/celebration_particle_burst_test.dart) (3 tests); older tests fixed for missing mock stubs; `flutter analyze` (0 issues); 323 of 323 tests passing.
 
 ## Mobbin UI/UX Optimization: Phase 3 (Web & Desktop Workspace Evolution) - 2026-09-11
 
-#### Problem & Requirements
-* **Desktop Keyboard First Ergonomics**: Navigating tasks, switching views, or triggering global commands required manual mouse clicks without a centralized command center.
-* **Workspace Density & Speed**: Center workspace lacked density controls (compact vs. comfortable) and inline fast capture.
-* **Inspector Form Clutter**: The task inspector functioned as a modal-like form with a rigid "Save Changes" button rather than a sleek, auto-saving Linear-style property panel with interactive subtasks checklist.
+#### Problems & User Requirements
+* On the web and desktop, everything needed the mouse; there was no command menu or keyboard shortcuts.
+* The workspace had no compact view and no quick way to add a task.
+* The task inspector was a form with a "Save Changes" button instead of a panel that saves as you type.
 
-#### Solutions & Architecture Applied
-1. **Linear-Style Command Palette (`⌘K` / `Ctrl+K`)**:
-   * Created [`CommandPaletteDialog`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/widgets/command_palette_dialog.dart) featuring full keyboard navigation (`↑`/`↓` to navigate, `Enter` to select, `Esc` to close) and real-time fuzzy search across actions, active tasks, and categories.
-   * Bound `Ctrl+K` and `Cmd+K` globally in [`WebHomeScreen`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart), and added a clickable `⌘K` badge inside the search bar.
-2. **Desktop Keyboard Ergonomics**:
-   * Single-key shortcut `C` for instant task capture (guarded against editable text focus).
-   * Key `/` to open search / command palette.
-   * Numeric keys `1`-`5` for instant workspace tab switching (Tasks, Board, Calendar, Categories, Settings).
-   * Key `Esc` to dismiss modals, deselect inspector, or clear active search.
-3. **Sidebar Live Badges & Navigation Rail**:
-   * Updated `_buildSidebarTab` with live numerical count badges showing active task totals in both comfortable and compact icon rail modes.
-4. **Center Workspace Polish & Inline Fast Capture**:
-   * Added an inline quick-add input bar at the head of the columns allowing rapid task capture with `Enter` directly into Today.
-   * Implemented a density toggle button (Comfortable vs. Compact) adjusting vertical card padding dynamically.
-5. **Linear-Style Property Inspector & Debounced Auto-Save**:
-   * Redesigned inspector with borderless title and notes editing in `GoogleFonts.outfit`.
-   * Built interactive property rows: Status toggle pill, due date picker with relative previews, 3-tier priority pills with colored dots, and category filter chips.
-   * Built an interactive subtasks checklist with checkboxes and an inline `+ Add subtask... (Enter)` input.
-   * Debounced auto-save (600ms) with a subtle `✓ Saved` / `Saving...` status badge.
-6. **Testing & Verification**:
-   * Created [`test/features/home/command_palette_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/features/home/command_palette_test.dart) (3 tests passing).
-   * `flutter analyze`: **0 issues found**.
-   * `flutter test`: **320 / 320 unit & widget tests passed (100%)**.
+#### Solutions Applied
+* A command menu (Ctrl+K or ⌘K) with arrow keys, Enter and Esc, searching actions, tasks and categories.
+* Shortcuts: C adds a task, / opens search, 1 to 5 switch tabs, Esc closes or clears.
+* Sidebar tabs show live task counts.
+* A quick-add bar at the top adds tasks to Today with Enter, and a button switches between comfortable and compact cards.
+* The inspector edits the title and notes in place, has clickable rows for status, due date, priority and categories, a subtask checklist with inline add, and saves automatically (0.6 seconds after you stop typing) with a "Saved" label.
+* **Technical:** [command_palette_dialog.dart](../lib/features/home/presentation/widgets/command_palette_dialog.dart); shortcuts and inspector in [web_home_screen.dart](../lib/features/home/presentation/screens/web_home_screen.dart) (`_buildSidebarTab`).
+
+#### Testing
+* Tested: [command_palette_test.dart](../test/features/home/command_palette_test.dart) (3 tests); `flutter analyze` (0 issues); 320 of 320 tests passing.
 
 ## Mobbin UI/UX Optimization: Phase 1 (Tokens & Glassmorphism) & Phase 2 (Mobile Overhaul) - 2026-09-11
 
-#### Problem & Requirements
-* **Mobile Task Card Ergonomics**: Tasks only supported one-way swipe to delete. Toggling completion required a tap on an off-center checkbox. Card typography lacked consistent visual weighting and subtask progress was rendered as an unconstrained vertical dump.
-* **Friction in Task Creation**: Creating a task opened a full-screen form modal (`AddTaskScreen`), disrupting quick capture workflows.
-* **Glassmorphic Precision**: Container borders needed tighter contrast bounds (`0.12` dark, `0.08` light) to match modern high-density benchmarks (Linear, Things 3).
+#### Problems & User Requirements
+* Task cards could only be swiped one way (to delete); completing a task meant tapping a small checkbox off to the side; subtasks were listed in a long column.
+* Adding a task opened a full-screen form, which slowed down quick capture.
+* Glass card borders needed finer contrast.
 
-#### Solutions & Architecture Applied
-1. **Glassmorphism Hairline Refinement**:
-   * Updated [GlassContainer](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/glass_container.dart) with calibrated border opacities (`0.12` dark mode, `0.08` light mode) and `1.5px` active highlight border for crisp edge definition.
-2. **Two-Way Swipe Gestures & Animated Task Card**:
-   * Upgraded [TaskTile](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/task_tile.dart) `Dismissible` to `DismissDirection.horizontal`.
-   * **Swipe Right (`startToEnd`)**: Toggles task completion with emerald green background, dynamic label ("Mark as Complete" / "Mark as Incomplete"), and `HapticFeedback.mediumImpact()` while bouncing back into place.
-   * **Swipe Left (`endToStart`)**: Deletes task with red error background and trash icon.
-   * Centered check-circle touch target and standardized typography on `GoogleFonts.outfit`.
-   * Implemented Linear-style compact subtask progress bar (`[━━━━░░] 3/5`) in subtask list header.
-3. **Smart NLP Quick Add Bottom Sheet**:
-   * Created [QuickAddTaskBottomSheet](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/quick_add_task_bottom_sheet.dart) docked above the software keyboard with autofocus.
-   * Live NLP tokenizer listening to keystrokes and rendering dynamic interactive tokens (Date/Time, Category, Priority chips) with 1-tap removal.
-   * Quick action buttons for Today, Tomorrow, Date Picker, Priority cycler, Category picker, and seamless "More Options" transition into full `AddTaskScreen`.
-   * Wired into [HomeScreen](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/home_screen.dart) FAB (`onTap` opens quick sheet, `onLongPress` opens full screen).
-   * Enforced $\ge 48\text{dp}$ touch target constraints in `HomeScreen._buildNavItem`.
-4. **Calendar Screen Integration**:
-   * Upgraded empty state in [CalendarScreen](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/screens/calendar_screen.dart) to launch `QuickAddTaskBottomSheet` with pre-selected date.
-   * Enabled two-way swipe gestures on calendar task cards.
-5. **Testing & Verification**:
-   * `flutter analyze`: **0 issues found**.
-   * `flutter test`: **317 / 317 unit & widget tests passed (100%)**.
+#### Solutions Applied
+* Swipe a task right to complete (or un-complete) it, with a green background and a vibration; swipe left to delete.
+* The check circle is centered and easier to hit; cards use the Outfit font; subtasks show a compact progress bar (like "3/5").
+* A new quick-add sheet sits above the keyboard and reads what you type: it turns dates, categories and priorities into chips you can remove with one tap. It has Today, Tomorrow, date, priority and category buttons, and "More Options" opens the full screen. Tap "+" for quick add; long-press it for the full screen. The calendar's empty day opens quick add with that date.
+* Glass borders got finer, and tap targets are at least 48 dp.
+* **Technical:** [glass_container.dart](../lib/shared/ui/widgets/glass_container.dart) (border opacity 0.12 dark, 0.08 light); `Dismissible` with `DismissDirection.horizontal` in [task_tile.dart](../lib/features/tasks/presentation/widgets/task_tile.dart); [quick_add_task_bottom_sheet.dart](../lib/features/tasks/presentation/widgets/quick_add_task_bottom_sheet.dart); [home_screen.dart](../lib/features/home/presentation/screens/home_screen.dart) (`_buildNavItem`); [calendar_screen.dart](../lib/features/calendar/presentation/screens/calendar_screen.dart).
 
-## Android Widget Idle Persistence, Calendar Color Overhaul & v0.2.13+99 Release - 2026-09-11
+#### Testing
+* Tested: `flutter analyze` (0 issues), 317 of 317 tests passing.
 
-#### Problem & Requirements
-* **Widget Blanking After Idle/Doze**: Homescreen widgets stopped rendering tasks and calendar events after the device remained idle overnight or dozed, caused by uncached events relying on in-memory collections not shared with background widget isolates, database lock timeouts, and missing native widget fallback data.
-* **Subcalendar Color Customization**: Users could not independently customize the color of each subcalendar (work, school, personal, etc.), nor retain Google's native calendar colors.
-* **Color Picker Flexibility**: Color picker was limited to a rigid preset list across category and app accent pickers.
-* **Release Artifacts**: Bump only `+` version (`0.2.13+99`), Shorebird cloud release & AAB upload to Play Console Internal Testing track, and APK upload to GitHub Releases.
+## Android Widget Idle Persistence, Calendar Color Overhaul & v0.2.13+99 Release - 2026-09-11 (0.2.13+99, Internal Testing)
 
-#### Solutions & Architecture Applied
-1. **Resilient Widget Data Engine**:
-   * Stored calendar events into a dedicated persistent Hive cache (`calendar_events_cache`) in [CalendarService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart) updated on every sync.
-   * Updated [FullCalendarWidgetService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/services/full_calendar_widget_service.dart) and [MonthWidgetService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/services/month_widget_service.dart) to query the persistent cache if in-memory events are empty.
-   * Added `readTasksSafelyWithRetry` and isolate-safe Hive lock recovery in [LocalTaskSource](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/data/datasources/local_task_source.dart) and [TaskWidgetService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/services/task_widget_service.dart).
-   * Hardened native Android Kotlin RemoteViews widget providers to gracefully fallback to SharedPreferences cached snapshots.
-2. **Subcalendar Custom Coloring**:
-   * Created [CalendarColorService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_color_service.dart) storing user color overrides per calendar ID.
-   * Created [AppColorPickerSheet](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/app_color_picker_sheet.dart) with curated preset swatches and an expandable HSV custom picker with hex input and opacity slider (0.05 to 1.0).
-   * Integrated into [CalendarColoringSheet](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/widgets/calendar_coloring_sheet.dart), Categories screen, and Settings accent picker.
-3. **Deployment**:
-   * Version bumped to `0.2.13+99`.
-   * Shorebird AAB generated and uploaded to Google Play Console Internal Testing track with release notes.
-   * Release APK built and published to GitHub Releases (`v0.2.13+99`).
+#### Problems & User Requirements
+* Home screen widgets went blank (no tasks, no events) after the phone sat idle overnight.
+* Each Google sub-calendar (work, school, personal) couldn't have its own color, and Google's own colors couldn't be kept.
+* Color pickers only offered a fixed list.
 
-## Landing Page Academic Planner Overhaul, PWA Offline Engine & Google Calendar RFC 5545 Audit - 2026-09-07
+Story: How many mornings did you wake up to blank widgets before this fix? What did you think was going on?
 
-#### Problem & Requirements
-* **Landing Page Conversion & Messaging Gap**:
-  * Copy was feature-centric rather than outcome-focused for students and academic workloads.
-  * Preview simulator math had a discrepancy (showing 66% instead of mathematically accurate 67% for 2 done out of 3).
-  * Missing interactive "try before sign-up" mechanism to demonstrate immediate value without friction.
-* **PWA & Offline Reliability**:
-  * Web PWA manifest lacked rich categories, launch URL query tracking, and service worker registration configuration.
-  * Offline mutations were vulnerable to lost network states without an exponential-backoff write queue or deterministic subtask conflict merging.
-  * No visual sync badge indicating offline/syncing/synced state.
-* **Google Calendar Integration & RFC 5545 Compliance**:
-  * All-day events were displayed across an extra day due to `event.allDay != true` in the day-span loop ignoring RFC 5545 exclusive midnight end dates.
-  * Lack of event deduplication led to duplicated events when device calendar and Google REST API both returned events for the same account.
-  * 401/403 unauthorized token responses did not invalidate cached tokens, leading to repeated failed calls.
+#### Solutions Applied
+* Why the widgets went blank: calendar events lived only in the running app's memory, which the widgets' background process couldn't see; the task storage could stay locked and time out; and the widgets had nothing saved to fall back on.
+* Calendar events are now saved on the phone after every sync and read from there when memory is empty. Task reads retry if storage is locked. The widgets fall back to their last saved snapshot.
+* Each sub-calendar can have its own color, and the new color picker has preset colors plus a custom picker with hex input and an opacity slider. It's used for calendars, categories and the app accent.
+* **Technical:** Hive cache `calendar_events_cache` in [calendar_service.dart](../lib/core/services/calendar_service.dart), read by [full_calendar_widget_service.dart](../lib/features/home/services/full_calendar_widget_service.dart) and [month_widget_service.dart](../lib/features/home/services/month_widget_service.dart); `readTasksSafelyWithRetry` in [local_task_source.dart](../lib/features/tasks/data/datasources/local_task_source.dart) and [task_widget_service.dart](../lib/features/tasks/services/task_widget_service.dart); [calendar_color_service.dart](../lib/core/services/calendar_color_service.dart); [app_color_picker_sheet.dart](../lib/shared/ui/widgets/app_color_picker_sheet.dart); [calendar_coloring_sheet.dart](../lib/features/calendar/presentation/widgets/calendar_coloring_sheet.dart).
 
-#### Solutions & Architecture Applied
-1. **Landing Page (`ROCIsApp.github.io`)**:
-   * Overhauled hero section with verified academic value propositions ("Turn academic deadlines into a realistic daily plan").
-   * Added 3-step visual workflow and interactive demo with client-side NLP parsing, auto-generated subtasks, and context preservation passing query parameters into web onboarding.
-   * Fixed dashboard preview math to exact 67% and stroke offset 37.32.
-2. **PWA & Offline Engine (`ROCIs-tasks`)**:
-   * Upgraded `web/manifest.json` for web.dev compliance.
-   * Migrated web bootstrap to clean Flutter 3.22+ standard: removed deprecated `web/flutter_bootstrap.js` template (resolving IDE syntax errors on `{{...}}` tokens and deprecation warnings) and moved `#loading` splash screen removal to `web/index.html` using the native `flutter-first-frame` DOM event.
-   * Implemented persistent `OfflineWriteQueueService` with operation collapsing, exponential backoff drain, and deterministic `TaskConflictResolver` (subtask ID merging + timestamp comparison).
-   * Integrated `SyncStatusBadge` using decoupled `ListenableBuilder` over singletons into mobile `AppBar` and web workspace header.
-   * Wired deep link draft task ingestion in `WebHomeScreen.initState`.
-3. **Google Calendar Audit & RFC 5545 Fix**:
-   * Removed `event.allDay != true` and enforced exclusive midnight boundary check for multi-day and single-day all-day events in `CalendarProvider`.
-   * Added composite event deduplication (`_deduplicateEvents`) by ID and title/time/allDay fingerprint.
-   * Implemented `invalidateToken` and `handleTokenRevokedOrExpired` across `GoogleOAuthManager`, `AuthService`, and `CalendarService`.
-4. **Dual Channel Release `v0.2.13+98` (GitHub & Google Play Internal Testing)**:
-   * Replaced corrupted 0-byte `.git/index` via index rebuild (`Remove-Item .git/index; git reset`) and re-linked `origin` tracking.
-   * Synchronized `pubspec.yaml`, `docs/CHANGELOG.md`, and `app_config.dart` to `0.2.13+98`.
-   * Built Shorebird release `0.2.13+98` and published signed Play Store App Bundle `app-release.aab` (70.2MB) to Google Play Console `internal` testing track using `scripts/upload_aab_internal.py`.
-   * Built standalone signed release APK `app-release.apk` (74.5MB, `versionCode=98`) and published to GitHub Releases `v0.2.13+98`.
-   * Synchronized both repositories: `RoeeIlouz/ROCIs-Tasks` (`main`) and `RoeeIlouz/ROCIsTasks-Public` (`Public`).
+#### Testing
+* Not recorded.
+* Released as 0.2.13+99: Shorebird release uploaded to Play internal testing with release notes; APK on GitHub Release `v0.2.13+99`.
+
+## Landing Page Academic Planner Overhaul, PWA Offline Engine & Google Calendar RFC 5545 Audit - 2026-09-07 (0.2.13+98, Internal Testing)
+
+#### Problems & User Requirements
+* The website's text listed features instead of what students get out of it, the preview showed 66% for 2 of 3 tasks done (should be 67%), and there was no way to try the app before signing up.
+* The web app (PWA) wasn't set up well for installing and offline use, offline changes could be lost, and nothing showed whether you were offline, syncing or synced.
+* Google Calendar all-day events showed on an extra day, the same event could appear twice (from the phone calendar and from Google), and a rejected Google token was reused again and again.
+
+Story: Who noticed all-day events taking two days? How long had it been like that?
+
+#### Solutions Applied
+* Website: a new student-focused headline ("Turn academic deadlines into a realistic daily plan"), a 3-step "how it works", and a demo that reads a typed task, suggests subtasks and carries it into web sign-up. The preview shows 67%.
+* Web app: a better install manifest; the loading screen hides on Flutter's first-frame event; offline changes wait in a queue that retries with growing delays and merges subtask edits; a sync badge in the top bar.
+* Calendar: all-day events end at the right midnight, duplicate events are removed, and a rejected token is thrown away.
+* A broken git index (an empty file) was rebuilt during the release.
+* **Technical:** site repo `ROCIsApp.github.io`; `web/manifest.json`, removed `web/flutter_bootstrap.js`, `flutter-first-frame` event in `web/index.html`; `OfflineWriteQueueService`, `TaskConflictResolver`, `SyncStatusBadge`; `CalendarProvider` (removed `event.allDay != true` from the day loop), `_deduplicateEvents`; `invalidateToken`, `handleTokenRevokedOrExpired` in `GoogleOAuthManager`, `AuthService`, `CalendarService`.
+
+#### Testing
+* Not recorded.
+* Released as 0.2.13+98: Shorebird release (70.2 MB) to Play internal testing; signed APK (74.5 MB) on GitHub Release `v0.2.13+98`; both repos synced (private `main`, public `Public` branch).
 
 ## Telegram Bot Interactive On-Demand Drafting & RAS (ROCI's AI System) Integration - 2026-09-06
 
-#### Problem & Requirements
-* **Lack of Interactive Inbound Control**:
-  * The marketing automation bot previously ran strictly as an outbound batch runner (every 6 hours) or manual CLI execution.
-  * Users had no way to initiate posts on-demand directly from Telegram chat (e.g. typing `/draft bsky <topic>` or `/draft all <topic>`).
-* **Multi-Platform Approval Gap**:
-  * When posting across multiple platforms (Bluesky, X, Mastodon, Threads, etc.), users required both a master 1-tap `[🚀 Approve All]` option and granular per-platform controls (`[Post Bsky]`, `[Post X]`, `[Post Mastodon]`, `[Post Threads]`), plus regenerate and cancel flows.
-* **Disconnection from RAS Core**:
-  * Marketing copy lacked automatic grounding in live app telemetry, active version, DAU/MAU metrics, and release notes managed by RAS (`ROCIs-AI-System`).
-  * Requirement: connect to RAS at `http://localhost:3000` with graceful offline fallback to local git history and `pubspec.yaml` when RAS is not active.
+This is about the marketing bot that lived in this repo at the time (`scripts/marketing_bot/`), not the app.
 
-#### Solutions & Architecture Applied
-1. **RAS Client Bridge (`ras_client.py`)**:
-   * Connects to RAS API at `http://localhost:3000` with snappy timeouts (`2.0s`).
-   * Ingests real-time telemetry from `/api/tasks/telemetry` (DAU, MAU, crash-free rates, sync latency, active releases).
-   * Optional cognitive routing via `/api/gemini/stream` (SSE/text response parsing).
-   * **Graceful Offline Fallback**: When RAS is offline, automatically extracts current app version from `pubspec.yaml` and latest commits from `git log` so social copy remains grounded and authentic without raising errors.
-2. **Interactive Telegram Listener Daemon (`telegram_listener.py`)**:
-   * Continuous long-polling loop with `offset` tracking via `/getUpdates`.
-   * **Slash Commands**:
-     * `/draft <platform> <topic>`: Drafts targeted posts for `bsky`, `x`, `mastodon`, `threads`, `devto`, `hashnode`, or `all`.
-     * `/status`: Displays connection and credential health for all platforms and the RAS bridge.
-     * `/analytics`: Dispatches weekly engagement and cross-platform traction report.
-     * `/launchkit`: Generates Show HN and Product Hunt launch cards with 1-tap copy.
-     * `/ras [query]`: Interacts with RAS intelligence or views live telemetry.
-     * `/help`: Detailed manual and syntax examples.
-   * **Callback Handlers**:
-     * `approve:<draft_id>` / `reject:<draft_id>` / `regen:<draft_id>`.
-     * `approve_all:<group_id>`: Concurrently publishes across all platforms and edits the message to show live confirmation URLs.
-     * `approve_single:<group_id>:<platform>`: Publishes a specific platform from a multi-post broadcast card.
-     * `reject_all:<group_id>`: Cancels the entire broadcast group.
-   * **Security Guard**: Restricts commands and callbacks to authorized user IDs (`TELEGRAM_ALLOWED_USERS` / `TELEGRAM_CHAT_ID`).
-3. **Unified Single-Post Publishing (`poster.py`)**:
-   * Added `publish_single_post(platform, text, title, media_url)` supporting Bluesky, X (with rate-limit safety guards), Mastodon, Threads, Dev.to, and Hashnode.
-4. **Interactive Cards (`telegram_bot.py`)**:
-   * `send_interactive_draft_card`: Formats preview block with `[✅ Approve & Post]`, `[🔄 Regenerate]`, `[❌ Cancel]`.
-   * `send_multi_platform_approval_card`: Formats all platform previews with master `[🚀 Approve & Post All]`, 2-column per-platform action buttons, and `[❌ Cancel All]`.
-5. **Verification**:
-   * Created comprehensive test suite in `scripts/marketing_bot/tests/test_ras_and_listener.py` (17 new test cases).
-   * All 60 test suite unit tests passing (`Ran 60 tests - OK`).
+#### Problems & User Requirements
+* The marketing bot only posted in batches every 6 hours or when run by hand; there was no way to ask it for a post from Telegram.
+* When posting to several networks (Bluesky, X, Mastodon, Threads and others), the user wanted one "approve all" button and per-network buttons, plus regenerate and cancel.
+* Posts weren't based on real app numbers. The request: connect to RAS (ROCI's AI System) running locally, and fall back to git history and the version file when it is off.
 
+#### Solutions Applied
+* The bot listens in Telegram for commands: `/draft <platform> <topic>`, `/status`, `/analytics`, `/launchkit` (Show HN and Product Hunt cards), `/ras` and `/help`.
+* Draft cards have Approve, Regenerate and Cancel buttons; multi-network cards add "Approve & Post All" and one button per network. Only allowed Telegram users can use the bot.
+* The bot reads live app numbers (daily and monthly users, crash-free rate, sync speed) from RAS, waiting at most 2 seconds; if RAS is off it uses the version from `pubspec.yaml` and recent commits.
+* **Technical:** `ras_client.py` (`http://localhost:3000`, `/api/tasks/telemetry`, `/api/gemini/stream`); `telegram_listener.py` (`/getUpdates` long polling, callbacks `approve`, `reject`, `regen`, `approve_all`, `approve_single`, `reject_all`; `TELEGRAM_ALLOWED_USERS`/`TELEGRAM_CHAT_ID`); `poster.py` `publish_single_post`; `telegram_bot.py` cards.
+
+#### Testing
+* Tested: 17 new tests in `scripts/marketing_bot/tests/test_ras_and_listener.py`; 60 of 60 bot tests passing.
 
 ## Google Calendar Subcalendar Custom Coloring & Unified Expandable Color Picker - 2026-09-05
 
-#### Problem & Requirements
-* **Single Global Google Calendar Color**:
-  * The app previously supported only a single monolithic Google Calendar color (`CalendarColorService.googleColor`), while event objects had distinct `calendarId` properties corresponding to individual subcalendars (e.g., Personal, Work, School, Family).
-  * Users had no mechanism to configure colors per subcalendar, nor to fall back to Google Calendar's native synced colors.
-* **Lack of Advanced / Custom Color Selection**:
-  * Color selection across the app (categories, app theme accent, calendar colors, home widget highlights) was constrained to hardcoded swatches without hex input, opacity tuning, or hue/saturation spectrums.
+#### Problems & User Requirements
+* All Google Calendar events had one color, even though they came from different calendars (Personal, Work, School, Family), and there was no way to use Google's own calendar colors.
+* Every color choice in the app was a fixed set of swatches: no hex code, no transparency, no full color range.
 
-#### Solutions & Architecture Applied
-1. **Per-Subcalendar Custom Color Management (`CalendarColorService`)**:
-   * Added persistent subcalendar color overrides keyed by `calendar_subcal_color_<calendarId>` in `SharedPreferences`.
-   * Added `getEffectiveSubcalendarColor(calendarId, {nativeColor})`:
-     1. Checks custom user override.
-     2. Checks native device/API calendar color.
-     3. Falls back to global `_googleColor` (`#4285F4`).
-   * Added `setSubcalendarColor(calendarId, color)` and `resetSubcalendarColor(calendarId)` (reverting back to Google native).
-   * Added automatic serialization of `calendar_subcal_colors` JSON map to `HomeWidget` data with defensive platform handling.
-2. **Calendar Service & Widget Data Sync**:
-   * Updated `CalendarService.getCalendarColors()` to overlay user overrides from `SharedPreferences`, ensuring `FullCalendarWidgetService`, `WidgetDataService`, and Android Home Widgets automatically display custom subcalendar colors.
-3. **Reusable Expandable Color Picker (`AppColorPickerSheet`)**:
-   * Implemented in [`lib/shared/ui/widgets/app_color_picker_sheet.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/app_color_picker_sheet.dart):
-     * Preset curated swatches (ROCIs + Google Calendar palette).
-     * "Expand" toggle revealing:
-       * Rainbow Hue spectrum slider (0°–360°).
-       * Saturation and Value/Brightness gradient sliders.
-       * Opacity/Alpha slider bounded between 20% (minimum visible) and 100%.
-       * Direct HEX code input (`#RRGGBB` / `#AARRGGBB`) with auto-formatting and validation.
-       * Live preview swatch and comparison.
-       * Optional "Reset to Default" action.
-4. **Integration Across the Entire App**:
-   * **Calendar Coloring Sheet** (`calendar_coloring_sheet.dart`): Dynamically lists all enabled subcalendars with current color swatches, "Custom" badges, and reset to Google native default.
-   * **Calendar Filter Sheet** (`calendar_filter_sheet.dart`): Interactive subcalendar secondary swatches launch the color picker.
-   * **Calendar Screen** (`calendar_screen.dart`): Event markers, day dots, and event list tiles render effective subcalendar colors with 10–18% glassmorphism border tints.
-   * **Categories Screen** (`categories_screen.dart`): Appends a custom color button to category swatches.
-   * **Settings Screen** (`settings_screen.dart`): Accent color picker upgraded to `AppColorPickerSheet`.
-   * **Widget Customization Screen** (`widget_customization_screen.dart`): Widget highlight picker upgraded with custom color support.
-5. **Localization & Verification**:
-   * Added ARB keys (`subcalendars`, `customColor`, `resetToGoogleDefault`, `hexCode`, `opacity`, `presets`, `expandCustomPicker`, `noEnabledCalendars`) across all 8 languages and regenerated localizations via `flutter gen-l10n`.
-   * Unit tests added in `test/core/services/calendar_color_service_test.dart` (5/5 passed).
-   * Calendar screen tests passed (2/2 passed).
-   * `flutter analyze`: **0 issues found**.
+#### Solutions Applied
+* Each Google calendar can have its own color. The app uses your choice first, then the calendar's own color, then Google blue (#4285F4). "Reset" goes back to Google's color. Widgets use the same colors.
+* A new color picker with preset swatches and an "expand" option: hue, saturation and brightness sliders, opacity (20% to 100%), hex input, a live preview and an optional reset.
+* It's used for calendar colors, categories, the app accent and widget highlights.
+* 8 new strings in all 8 languages.
+* **Technical:** `CalendarColorService` (`calendar_subcal_color_<calendarId>`, `getEffectiveSubcalendarColor`, `setSubcalendarColor`, `resetSubcalendarColor`, `calendar_subcal_colors` sent to HomeWidget); `CalendarService.getCalendarColors()`; [app_color_picker_sheet.dart](../lib/shared/ui/widgets/app_color_picker_sheet.dart); `calendar_coloring_sheet.dart`, `calendar_filter_sheet.dart`, `calendar_screen.dart`, `categories_screen.dart`, `settings_screen.dart`, `widget_customization_screen.dart`.
 
-## Android Homescreen Widgets Internationalization, Dynamic Formatting & Localization Architecture - 2026-09-03
+#### Testing
+* Tested: `test/core/services/calendar_color_service_test.dart` (5 of 5), calendar screen tests (2 of 2), `flutter analyze` (0 issues).
 
-#### Problem & Root Causes
-* **Issue 1 (Hardcoded English Month Title in SharedPreferences)**:
-  * In `FullCalendarWidgetService.dart` (lines 179 and 431) and `MonthWidgetService.dart` (line 177), `DateFormat('MMMM yyyy').format(targetMonth)` was called without a locale parameter, persisting English strings (e.g. `"August 2026"`) to `full_calendar_month_name` and `month_name`.
-  * In `FullCalendarWidgetProvider.kt`, `val savedMonthName = widgetData.getString("full_calendar_month_name", null)` was checked first, overriding native Kotlin date formatting and preventing the title from localizing or updating dynamically on month navigation.
-* **Issue 2 (Java Legacy Hebrew Language Code Mismatch `iw` vs `he`)**:
-  * On Android/Java, `Locale("he").language` and `Locale.getDefault().language` return `"iw"`.
-  * `WidgetLocaleHelper.kt` only checked `locale.language.lowercase() == "he"`, which never matched `"iw"`, causing all translations (`getTodayText`, `getAllDayText`, `getNoTasksText`) to fall back to English.
-* **Issue 3 (Broken Weekday Initial Extraction in Hebrew & Arabic)**:
-  * `extractShortSymbol` used `name.trim().take(1)` on localized day names. In Hebrew (`"יום א'"`, `"יום ב'"`...), this resulted in `"י", "י", "י", "י", "י", "י", "ש"` for the 7 columns. In Arabic (`"الأحد"`, `"الاثنين"`...), it collapsed all days into the prefix `"ا"`.
-* **Issue 4 (Hardcoded English Date Skeletons)**:
-  * Providers hardcoded `"EEE, MMM d"` and `"EEEE, MMM d"`, forcing English Month-before-Day ordering (e.g. `"יום ה׳, ספט׳ 3"` instead of `"יום חמישי, 3 בספט׳"`).
-* **Issue 5 (Unwired Weekday Headers in MonthAgendaWidgetProvider)**:
-  * `MonthAgendaWidgetProvider.kt` never set text on `widget_day_h0`..`widget_day_h6`, leaving them hardcoded to English `"S", "M", "T", "W", "T", "F", "S"`.
-* **Issue 6 (Hardcoded English UI Elements in Widgets)**:
-  * Filter buttons ("Tasks", "Google", "Schedule"), Kanban column titles ("To Do", "In Focus", "Done"), Task widget buttons ("Sort: Date", "Filter: All"), Quick Action labels ("Left", "New Task", "Calendar"), and empty views were hardcoded in English.
-* **Issue 7 (System Language Fallback Omission in ThemeService)**:
-  * When `_locale == null` (follow system), `ThemeService.init()` never saved `'app_language'` to `HomeWidget`, leaving it empty or stale.
 
-#### Solutions & Architecture Applied
-1. **Upgraded `WidgetLocaleHelper.kt`**:
-   * Added `getNormalizedLanguage(locale: Locale): String` to normalize `"iw"` -> `"he"`, `"in"` -> `"id"`, `"ji"` -> `"yi"`.
-   * Replaced naive `take(1)` weekday initial extraction with explicit single-letter day mappings for Hebrew (`א`, `ב`, `ג`, `ד`, `ה`, `ו`, `ש`), Arabic (`ح`, `ن`, `ث`, `ר`, `خ`, `ج`, `س`), Hindi (`र`, `सो`, `मं`, `बु`, `गु`, `शु`, `श`), Spanish, French, German, Swedish, and English.
-   * Added `getMonthYearTitle(cal, locale)` and `getDateTitle(cal, locale, full)` leveraging `android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton)` for locale-accurate date and month formatting.
-   * Added complete translation dictionaries for all 8 supported languages (`he`, `ar`, `es`, `de`, `fr`, `sv`, `hi`, `en`) for filter buttons, sort/filter pills, Kanban columns and subtitles, Quick Action buttons, and empty state views.
-2. **Native Android Providers Localization**:
-   * [`FullCalendarWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt): Month title dynamically formatted via `WidgetLocaleHelper.getMonthYearTitle()`; filter buttons ("Tasks", "Google", "Schedule") and empty view localized.
-   * [`MonthAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt): Weekday headers dynamically wired to `widget_day_h0`..`h6`; month title, selected date, and empty view localized.
-   * [`TodayAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/TodayAgendaWidgetProvider.kt): Date title and relative subtitle formatted via ICU best patterns; empty state localized.
-   * [`TimelineAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/TimelineAgendaWidgetProvider.kt): Title and empty view texts localized.
-   * [`TaskWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/TaskWidgetProvider.kt): Title, sort button, filter button, and empty view localized.
-   * [`KanbanWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/KanbanWidgetProvider.kt): Column title, subtitle count, tab pills, and empty column view localized.
-   * [`QuickActionWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt): "Left", "New Task", and "Calendar" localized.
-   * [`UpNextWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/UpNextWidgetProvider.kt): Empty state title and badge localized.
-3. **Dart Widget Services Synchronization**:
-   * [`full_calendar_widget_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/services/full_calendar_widget_service.dart) & [`month_widget_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/services/month_widget_service.dart): Passes active locale to `DateFormat('MMMM yyyy', localeCode)`.
-   * [`widget_data_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/widget_data_service.dart): Updated `_getAppLanguage()` to fallback to `PlatformDispatcher.instance.locale.languageCode`; localized static strings in `updateUpNextWidget` and `updateKanbanWidget`.
-   * [`theme_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/theme/theme_service.dart): Saves system language code to `HomeWidget`'s `'app_language'` on init when `_locale == null`.
-4. **Testing & Verification**:
-   * `./gradlew compileReleaseKotlin`: **BUILD SUCCESSFUL** (0 errors).
-   * `flutter analyze`: **No issues found!**
-   * `flutter test`: **296 / 296 tests passed (100%)**.
+## Android Homescreen Widgets Internationalization, Dynamic Formatting & Localization Architecture - 2026-09-03 (0.2.12+96)
 
-#### Problem & Root Causes
-* **Issue 1 (Small Icon Overwrite via Chart Large Icon)**:
-  * When `largeIconPath` was supplied from `TaskWidgetService.updateTaskWidget()` (a 200x200 complex RGBA rendered Flutter widget), `NotificationHelper.showTaskCountNotification()` decoded the chart into `bitmap` and passed it to `setSmallIcon(Icon.createWithBitmap(bitmap))`. Android's `NotificationManager` strictly requires status bar small icons to be compliant monochrome/alpha masks and rejected the notification with an `IllegalArgumentException` / `BadNotificationException`.
-  * Furthermore, `setLargeIcon()` was never invoked on the notification builder despite receiving the chart.
-* **Issue 2 (Silent Error Swallowing & False Channel Success)**:
-  * `NotificationHelper.kt` caught `Exception` silently without logging or returning an error status. `MainActivity.kt` always returned `result.success(null)`, preventing Flutter's `NotificationService.dart` from triggering its fallback `flutterLocalNotificationsPlugin.show(...)`.
-* **Issue 3 (Action Button Bitmap Misuse & Pre-Cancel Flicker)**:
-  * `Notification.Action.Builder` was passed the count/chart bitmap instead of a standard action icon drawable (`android.R.drawable.ic_input_add`).
-  * `notificationManager.cancel(notificationId)` was called right before `notify(...)`, causing race conditions and notification dismissal on ongoing notifications.
-* **Issue 4 (Notification Channel Importance & Sound Disturbance)**:
-  * Channel `rocis_tasks_persistent_v5` was configured with `IMPORTANCE_HIGH`, lights, and vibration, which caused conflict with persistent ongoing notifications and intrusive alerts whenever tasks were updated.
-* **Issue 5 (Cold Launch Omission)**:
-  * In `TaskProvider.init()`, `unawaited(_updateWidgets(showNotification: false))` explicitly disabled notification posting on app startup, leaving the status bar counter blank until manual user intervention.
+#### Problems & User Requirements
+* Home screen widgets stayed partly in English whatever the app language:
+  * The month title was saved in English ("August 2026") and the widget preferred that saved text over formatting it itself.
+  * Hebrew was never recognized: Android reports Hebrew with the old code "iw", and the widgets only looked for "he".
+  * Weekday letters were wrong in Hebrew (six columns of "י" and one "ש") and Arabic (every day "ا"), because the widget took the first letter of each day's full name.
+  * Dates were in English order ("Thu, Sep 3" style) even in other languages.
+  * The Month Agenda weekday headers were never set, so they stayed "S M T W T F S".
+  * Filter buttons, board column titles, task widget buttons, quick action labels and empty messages were all English.
+  * When the app followed the phone's language, it never told the widgets which language that was.
 
-#### Solutions & Architecture Applied
-1. **Decoupled Small and Large Icons**:
-   * Small icon in [`NotificationHelper.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/NotificationHelper.kt) is now strictly generated from `createCountBitmap(count, isDarkText)` with dynamic font scaling (42f for 1 digit, 34f for 2 digits, 26f for 3+ digits).
-   * Decoded `largeIconPath` is assigned exclusively to `setLargeIcon(largeBitmap)`.
-2. **Channel Modernization (`rocis_tasks_persistent_v6`)**:
-   * Upgraded channel to `rocis_tasks_persistent_v6` with `IMPORTANCE_LOW`, `enableLights(false)`, `enableVibration(false)`, and `setSound(null, null)`, deleting obsolete v5 channel.
-   * Synchronized fallback channel in [`notification_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/notification_service.dart).
-3. **Android 13+ Runtime Permission Checks**:
-   * Added `POST_NOTIFICATIONS` verification in Kotlin prior to building or posting notifications.
-4. **Resilient Native & Dart Fallback Cascade**:
-   * If native `Notification.Builder` with dynamic bitmap icon encounters an error on any OEM ROM, `NotificationHelper.kt` catches it and gracefully falls back to `NotificationCompat.Builder` with `R.mipmap.launcher_icon`.
-   * Returns a boolean status to `MainActivity.kt`, sending `result.error(...)` if both fail, which triggers Dart's `FlutterLocalNotificationsPlugin` fallback.
-5. **Startup Task Counter Notification Restoration**:
-   * In [`task_provider.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/task_provider.dart), updated startup initialization to `_updateWidgets(showNotification: true)`, ensuring the persistent counter is immediately populated on app launch and system reboot.
-6. **Testing & Verification**:
-   * `./gradlew compileReleaseKotlin`: **BUILD SUCCESSFUL** (0 errors).
-   * `flutter analyze`: **No issues found!**
-   * `flutter test`: **296 / 296 tests passed (100%)**.
+Story: Who noticed the widgets showing six "י" columns in Hebrew? What did it look like on your home screen?
+
+#### Solutions Applied
+* The widgets treat "iw" as Hebrew, use proper one-letter weekday names for Hebrew, Arabic, Hindi, Spanish, French, German, Swedish and English, and format dates and month titles the way each language writes them.
+* All widget labels and empty messages are translated into the 8 app languages, and the Month Agenda weekday headers are filled in.
+* The app saves the month title in the chosen language and always tells the widgets the current language, including when following the phone.
+* **Technical:** `WidgetLocaleHelper.kt` (`getNormalizedLanguage` maps `iw`→`he`, `in`→`id`, `ji`→`yi`; `getMonthYearTitle`, `getDateTitle` with `DateFormat.getBestDateTimePattern`); providers [FullCalendarWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt), [MonthAgendaWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt) (`widget_day_h0`..`h6`), `TodayAgendaWidgetProvider.kt`, [TimelineAgendaWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/TimelineAgendaWidgetProvider.kt), [TaskWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/TaskWidgetProvider.kt), [KanbanWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/KanbanWidgetProvider.kt), [QuickActionWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt), [UpNextWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/UpNextWidgetProvider.kt); `DateFormat('MMMM yyyy', localeCode)` in [full_calendar_widget_service.dart](../lib/features/home/services/full_calendar_widget_service.dart) and [month_widget_service.dart](../lib/features/home/services/month_widget_service.dart); `_getAppLanguage()` in [widget_data_service.dart](../lib/core/services/widget_data_service.dart); `app_language` saved in [theme_service.dart](../lib/shared/ui/theme/theme_service.dart).
+
+#### Testing
+* Tested: the Android Kotlin build (`compileReleaseKotlin`) succeeds; `flutter analyze` (no issues); 296 of 296 tests passing.
+* Not recorded: whether the widgets were checked in each language on a device.
+
+## Task Counter Notification Restored - 2026-09-03 (0.2.12+96)
+
+This entry was inside the previous one in the old file; its version comes from commit `e74aebb` ("persistent task counter notification restoration").
+
+#### Problems & User Requirements
+* The ongoing "tasks left" notification in the status bar didn't appear, or disappeared, and after a restart it stayed empty until you changed a task.
+
+Story: How long had the counter notification been missing before you noticed? Did you rely on it day to day?
+
+#### Solutions Applied
+* Why: the colored chart picture was used as the small status-bar icon, which Android only accepts as a plain one-color shape, so Android rejected the whole notification. The error was swallowed and reported as success, so the app's backup notification never ran. The "add" button used the wrong picture, the notification was cancelled right before being posted (which caused flicker), the channel was set to "high importance" with sound and vibration, and at startup the app deliberately didn't post it.
+* The status-bar icon is now a plain number (sized for 1, 2 or 3+ digits) and the chart is the large picture beside it.
+* A new quiet channel (low importance, no sound, light or vibration) replaces the old one.
+* The app checks the Android 13+ notification permission. If the custom notification fails, a simpler one is shown; if that fails too, the error goes back to the app, which uses its own backup.
+* The counter is posted when the app starts and after the phone restarts.
+* **Technical:** [NotificationHelper.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/NotificationHelper.kt) (`createCountBitmap`, `setLargeIcon`, fallback to `NotificationCompat.Builder` with `R.mipmap.launcher_icon`, `POST_NOTIFICATIONS` check, channel `rocis_tasks_persistent_v6` replaces `v5`); `MainActivity.kt` returns `result.error(...)`; [notification_service.dart](../lib/core/services/notification_service.dart); `_updateWidgets(showNotification: true)` at startup in [task_provider.dart](../lib/features/tasks/presentation/providers/task_provider.dart).
+
+#### Testing
+* Tested: the Android Kotlin build succeeds; `flutter analyze` (no issues); 296 of 296 tests passing.
 
 ## Google Sign-In Silent Background Token Refresh & Identity Persistence Architecture - 2026-09-03
 
-#### Problem & Root Causes
-* **Issue 1 (Cold Start Reprompt via Credential Manager)**:
-  * On mobile app startup, `AuthService._restoreGoogleUser()` called `_oauthManager.googleSignIn.attemptLightweightAuthentication()`. Under `google_sign_in: ^7.2.0` on Android, Credential Manager raised an interactive account-picker bottom sheet on every launch if multiple accounts existed or auto-selection was ambiguous.
-* **Issue 2 (Interactive Dialogs during Background Token Refresh)**:
-  * In `GoogleOAuthManager._performSilentTokenRefresh()`, if `authorizationForScopes` returned null, `authorizeScopes(googleTasksScopes)` was invoked (`promptIfUnauthorized: true`), popping up an interactive Google OAuth authorization intent over the user's active session during background sync.
-* **Issue 3 (Missing Google Account Identity Persistence)**:
-  * In-memory `_googleUser` was lost on app kill/restart. Only the raw token string and a timestamp were stored in `SharedPreferences`, omitting the user's Google account email and ID. Without an account email, native Android Google Play Services Identity API could not determine which account to authorize silently and reported `hasResolution() == true`, preventing true silent background token generation and triggering false expiration states.
+#### Problems & User Requirements
+* On Android, a Google account picker could pop up on every app launch.
+* While the app synced in the background, a Google permission screen could pop up over whatever you were doing.
+* After the app was closed, it forgot which Google account was signed in, so Google couldn't renew access quietly and the app wrongly showed it as expired.
 
-#### Solutions & Architecture Applied
-1. **Persistent Google Account Identity**:
-   * In [`GoogleOAuthManager`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), added `saveGoogleUserIdentity({required String email, String? id})` persisting `google_user_email` and `google_user_id` in `SharedPreferences`.
-   * Stored upon Google Sign-In (`signInWithGoogle`) and explicit linking (`linkGoogleTasks`) in [`AuthService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart).
-2. **Proactive Refresh Window (50-Minute Mark)**:
-   * Updated `GoogleOAuthManager.cacheGoogleAccessToken()` to set cached expiration to 50 minutes (5 minutes ahead of the 55-minute Google token expiry), proactively refreshing tokens during active requests to prevent transient 401 errors.
-3. **True Silent Background Token Refresh**:
-   * In `GoogleOAuthManager._performSilentTokenRefresh()`, completely eliminated `authorizeScopes()` and mobile `attemptLightweightAuthentication()`.
-   * Directly queries `GoogleSignInPlatform.instance.clientAuthorizationTokensForScopes` with `email: savedEmail` and `promptIfUnauthorized: false`. If authorization is cached in Google Play Services, it returns a fresh access token without ANY UI prompt.
-   * If refresh fails (due to offline state, connection loss, or revoked permissions), marks `isGoogleTasksTokenExpired = true` and returns `null`, strictly surfacing the quiet in-app banner ("Google Tasks Disconnected — Reconnect") without modal interruptions.
-4. **Clean Token Clearance on Sign Out**:
-   * Updated `signOut()` to call `GoogleSignInPlatform.instance.clearAuthorizationToken()` to flush cached tokens from OS-level Google Play Services, clearing `google_access_token`, `google_access_token_expires_at`, `google_user_email`, and `google_user_id` to prevent stale token reuse.
-5. **Non-Intrusive Cold Start**:
-   * In `AuthService._restoreGoogleUser()`, bypassed `attemptLightweightAuthentication()` on mobile. If an existing token is valid, it proceeds silently; if missing or expired, it initiates background silent resolution via `getGoogleAccessToken()`.
-6. **Testing & Verification**:
-   * Added unit tests in [`test/core/services/auth/google_oauth_manager_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/core/services/auth/google_oauth_manager_test.dart) covering identity persistence, proactive refresh window, and `signOut()` token cleanup.
-   * `flutter analyze`: **No issues found!**
-   * `flutter test`: **296 / 296 tests passed (100%)**.
+Story: Where were you when the Google permission screen popped up in the middle of using the app? How often did it happen?
 
-### Multi-Language Live Screenshot Capture & Play Store Asset Pipeline - 2026-09-03
+#### Solutions Applied
+* The app saves the Google account email and ID when you sign in or link Google Tasks.
+* Tokens are renewed 5 minutes early (at 50 minutes), during normal requests.
+* Background renewal never shows any screen. It asks Google Play Services quietly for the saved account; if that fails, the app just shows the "Google Tasks Disconnected — Reconnect" banner.
+* Startup on the phone no longer runs the step that opened the picker.
+* Signing out clears the saved tokens and account from Google Play Services too.
+* **Technical:** `saveGoogleUserIdentity` (`google_user_email`, `google_user_id`) in [google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart) and [auth_service.dart](../lib/core/services/auth_service.dart); `cacheGoogleAccessToken()` 50-minute expiry; `_performSilentTokenRefresh()` uses `GoogleSignInPlatform.instance.clientAuthorizationTokensForScopes` with `promptIfUnauthorized: false` (removed `authorizeScopes()` and mobile `attemptLightweightAuthentication()`); `signOut()` calls `clearAuthorizationToken()`.
 
-#### Problem & Root Causes
-* **Cloud Sync Data Contamination**: `TaskProvider.uploadLocalDataToCloud()` and `syncWithCloud()` synced locale-specific marketing tasks to Firestore under the shared `qa@rocisapps.com` account. When switching locales (e.g., French → English), the French tasks were pushed to Firestore and then pulled back into subsequent English sessions, producing mixed-language screenshots.
-* **False "Google Tasks Disconnected" Banner**: `CalendarService.getEvents()` on web sent `Authorization: Bearer null` when the QA email/password user had no Google token, triggering a `401 Unauthorized` → `GoogleTokenExpiredException` → persistent warning banner on the calendar screen.
-* **Missing Multi-Language Coverage**: Both baseline Play Store assets and Experiment Variant B assets only existed for English and Hebrew, missing 6 additional supported locales (es, de, fr, ar, sv, hi).
+#### Testing
+* Tested: new tests in [google_oauth_manager_test.dart](../test/core/services/auth/google_oauth_manager_test.dart) (saving the account, early renewal, sign-out cleanup); `flutter analyze` (no issues); 296 of 296 tests passing.
 
-#### Solutions & Implementation
-1. **Cloud Sync Isolation for Marketing Builds**:
-   * Added `disable_cloud_sync` preference guard to [`task_provider.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/task_provider.dart) in `uploadLocalDataToCloud()`, `_prefetchCompletedTasksIfNeeded()`, and `syncWithCloud()`.
-   * Set `disable_cloud_sync=true` and removed `google_access_token` in [`main_marketing.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/main_marketing.dart).
-2. **Calendar Token Guard for Non-Google Users**:
-   * In [`calendar_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart): `_getAccessToken()` returns null for non-Google provider users; `getEvents()` skips Google Calendar REST calls when `token == null`; `getAvailableCalendars()` only throws token exceptions for actual Google accounts.
-   * In [`auth_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart): `isGoogleTasksTokenExpired` guard requires `isGoogleUser`.
-3. **8-Language Live Capture Engine** (`capture_real_flutter_screens.py`):
-   * Captures 8 real Flutter web screens per language (Home Dark, NLP Input, Kanban, Calendar, Categories, Settings, Home Light + more) using Playwright against `flutter build web -t lib/main_marketing.dart`.
-   * Dynamic port discovery (8130–8160), address reuse, and locale-specific URL params (`?lang=xx`).
-   * Languages: en, he, es, de, fr, ar, sv, hi — all verified clean and authentic.
-4. **Baseline Play Store Assets** (`render_playstore_assets.py`):
-   * Re-rendered 8 screenshots (1080×1920) + feature graphic (1024×500) for all 8 Play Store locales: `en-US`, `iw-IL`, `es-ES`, `de-DE`, `fr-FR`, `ar`, `sv-SE`, `hi-IN`.
-5. **Experiment Variant B — Full 8-Language Expansion**:
-   * Expanded `locales_experiment_b.json` from 2 locales (en, he) to all 8, with complete slide narratives, widget-first hook copy, and feature graphic metadata per language.
-   * Re-rendered all Variant B assets into `docs/marketing/playstore_experiments/variant_b_widgets/{locale}/`.
-6. **Verification**:
-   * `flutter analyze`: **No issues found.**
-   * Visually inspected English and Hebrew baseline screenshots (no banner, correct language, Pro user data).
-   * All 8 × 9 = 72 baseline screenshots + 8 feature graphics confirmed present.
-   * All 8 × 9 = 72 Variant B screenshots + 8 feature graphics confirmed present.
-7. **Automated Publishing Engine & Metadata Provisioning (`upload_to_playstore.py`)**:
-   * Integrated Google Play Developer API (v3 `edits.images.upload` and `edits.listings.update`) with Service Account RS256 JWT auth (zero extra pip packages required, using built-in `cryptography` + `requests`).
-   * Created [`store_listings_metadata.json`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/store_listings_metadata.json) with localized app titles, short descriptions, and full descriptions for all 8 locales (`en-US`, `iw-IL`, `es-ES`, `de-DE`, `fr-FR`, `ar`, `sv-SE`, `hi-IN`).
-   * Implemented exponential backoff retry loop for transient Google 5xx / rate-limit responses.
-   * Fully executed dry run testing across all 8 locales (64 screenshots + 8 feature graphics), validating draft creation, listing configuration, image payload acceptance, and clean session rollback.
-   * **Live Publication**: Successfully committed all 8 live screenshots + 1 feature graphic for `en-US` to the Google Play Store production listing. Verified active listing reflects 8 phone screenshots and new feature graphic.
+## Multi-Language Live Screenshot Capture & Play Store Asset Pipeline - 2026-09-03
 
+This entry had a smaller heading inside the previous one in the old file; it is its own piece of work.
 
+#### Problems & User Requirements
+* Store screenshots came out with mixed languages: the screenshot account synced its sample tasks to the cloud, so French tasks came back into the English session.
+* A false "Google Tasks Disconnected" banner showed in the screenshots, because the web app called Google with no token for an email (non-Google) account.
+* Store images existed only in English and Hebrew; the other 6 app languages were missing.
 
-## Dual Distribution Architecture (Google Play + GitHub Releases) & Zero-Flag Secret Management - 2026-09-03
+#### Solutions Applied
+* The screenshot build turns cloud sync off, so each language keeps its own sample tasks.
+* Accounts that didn't sign in with Google no longer call Google Calendar or show the Google banner.
+* A script captures 8 real web-app screens in each of the 8 languages, and the store images (8 screenshots plus the feature graphic) were made for all 8 store languages. A second test design ("Variant B", leading with widgets) was also made in all 8.
+* A script uploads screenshots and store text to Google Play through its API, retrying when Google is busy.
+* **Technical:** `disable_cloud_sync` checked in [task_provider.dart](../lib/features/tasks/presentation/providers/task_provider.dart) and set in [main_marketing.dart](../lib/main_marketing.dart); `_getAccessToken()` returns null for non-Google users in [calendar_service.dart](../lib/core/services/calendar_service.dart), `isGoogleUser` check in [auth_service.dart](../lib/core/services/auth_service.dart); `capture_real_flutter_screens.py` (Playwright), `render_playstore_assets.py`, `locales_experiment_b.json`, `upload_to_playstore.py` (Play Developer API v3), `docs/marketing/store_listings_metadata.json`.
 
-#### Problem & Requirements
-* **Objective**: Enable simultaneous publishing to both the Google Play Store (App Bundle) and GitHub Releases (standalone APK), ensuring monetization and core app features work seamlessly across both.
-* **Secret Management Constraint**: Eliminate the requirement to manually pass `--dart-define=REVENUECAT_API_KEY_ANDROID=...` during local and CI builds, and guarantee zero secret leakage into the public repository.
+#### Testing
+* Tested: `flutter analyze` (no issues); the English and Hebrew screenshots were checked by eye (no banner, right language); all 72 baseline and 72 Variant B screenshots plus 8 feature graphics were confirmed present; an upload dry run for all 8 languages.
+* The 8 English screenshots and the feature graphic were published to the live Play listing, and the listing was checked.
 
-#### Architectural Decisions & Solutions Applied
-1. **Zero-Flag Secret Architecture (`AppSecrets`)**:
-   * Created [`lib/core/config/app_secrets.dart.example`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_secrets.dart.example) as the public git-tracked template.
-   * Registered `/lib/core/config/app_secrets.dart` in [`.gitignore`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.gitignore) to strictly prevent staging or committing real credentials.
-   * Created local [`lib/core/config/app_secrets.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_secrets.dart) populated with the active RevenueCat Android key.
-   * Updated [`lib/core/services/subscription_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/subscription_service.dart) to resolve `AppSecrets.revenueCatApiKeyAndroid` automatically when no `--dart-define` override is provided.
-   * Updated [`scripts/setup_ci_configs.py`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/scripts/setup_ci_configs.py) to dynamically generate `app_secrets.dart` in CI using the GitHub repository secret `REVENUECAT_API_KEY_ANDROID`.
-2. **Dual-Channel Monetization with Runtime Installer Detection (Shorebird Compatible)**:
-   * In [`android/app/src/main/kotlin/com/rocisapps/tasks/MainActivity.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/MainActivity.kt), added `getInstallerPackageName` via `getInstallSourceInfo` (SDK 30+) with deprecation fallback.
-   * In [`lib/core/config/app_config.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_config.dart), added `initDistributionChannel()` with a strict 2s timeout. Automatically resolves `isPlayStoreDistribution` (`installer == 'com.android.vending'`) vs `isGitHubDistribution` (`!isPlayStoreDistribution`).
-   * In [`lib/core/services/app_initializer.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/app_initializer.dart), triggers channel detection during foreground startup.
-   * In [`lib/features/premium/presentation/screens/paywall_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/premium/presentation/screens/paywall_screen.dart), routes sideloaded/GitHub users to Lemon Squeezy with user ID binding and Firestore sync, while Google Play Store installs strictly use native Google Play In-App Billing (RevenueCat).
-   * **Shorebird Advantage**: Eliminates the need for separate compile-time builds. The compiled Dart AOT bytecode across `.aab` and `.apk` is 100% identical, meaning **a single `shorebird patch android` updates both Google Play and GitHub APK users simultaneously**.
-3. **Automated Dual-Channel Release Pipeline**:
-   * Created [`.github/workflows/release.yml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.github/workflows/release.yml) triggered on version tags (`v*`) or manual `workflow_dispatch`.
-   * Builds standalone APK (`app-release.apk`) and publishes it directly to GitHub Releases.
-   * Builds Google Play App Bundle (`app-release.aab`) and uploads it as a workflow artifact.
-4. **Testing & Verification**:
-   * Verified git ignores `lib/core/config/app_secrets.dart` via `git check-ignore`.
-   * `flutter analyze`: **0 issues found**.
-   * `flutter test`: **295 / 295 tests passed (100%)**.
+## Dual Distribution Architecture (Google Play + GitHub Releases) & Zero-Flag Secret Management - 2026-09-03 (0.2.12+95)
+
+#### Problems & User Requirements
+* Publish the app both on Google Play and as a download on GitHub Releases, with payments and features working in both.
+* Stop having to pass the RevenueCat key by hand on every build, without ever putting secrets in the public repo.
+
+#### Solutions Applied
+* Secrets live in a local file that git ignores; a public example file shows its shape, and CI creates the real file from a GitHub secret.
+* The app checks which store installed it (2-second limit). Play installs pay through Google Play; GitHub installs pay through Lemon Squeezy, linked to the user's account.
+* Both builds contain the same app code, so one Shorebird patch updates Play and GitHub users together.
+* Pushing a version tag builds the APK and publishes it to GitHub Releases, and builds the Play bundle as a download.
+* **Technical:** [app_secrets.dart.example](../lib/core/config/app_secrets.dart.example), [.gitignore](../.gitignore), [subscription_service.dart](../lib/core/services/subscription_service.dart), [setup_ci_configs.py](../scripts/setup_ci_configs.py); `getInstallerPackageName` (`getInstallSourceInfo`) in [MainActivity.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/MainActivity.kt); `initDistributionChannel()` in [app_config.dart](../lib/core/config/app_config.dart), called from [app_initializer.dart](../lib/core/services/app_initializer.dart); [paywall_screen.dart](../lib/features/premium/presentation/screens/paywall_screen.dart); [release.yml](../.github/workflows/release.yml) on `v*` tags.
+
+#### Testing
+* Tested: `git check-ignore` confirms the secrets file is ignored; `flutter analyze` (0 issues); 295 of 295 tests passing.
 
 ## Autonomous Overnight Chaos QA Audit & Vulnerability Fix Suite - 2026-09-03
 
-#### Problem & Requirements
-* **Objective**: Execute autonomous overnight QA testing of `ROCIs-Tasks` with chaos user flows, boundary values, aspect ratio shifts, and concurrency checks under isolated test account `qa@rocisapps.com`, then patch all discovered bugs.
-* **Deliverables**: Severity-ranked findings with reproduction evidence, claimed-vs-observed capability matrix, deferred morning cleanup script, and direct bug fixes.
+#### Problems & User Requirements
+* Run an automated overnight test of the app with a separate test account: random user actions, extreme values, odd screen sizes and parallel actions. Fix what it finds.
 
-#### Solutions & Audit Fixes Applied
-1. **Double-Tap Submit Race Condition (`BUG-01`)**:
-   * In [`lib/features/tasks/presentation/screens/add_task_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/screens/add_task_screen.dart), added `_isSaving` submit lock and disabled Save button with CircularProgressIndicator during task submission to prevent duplicate records on rapid pointer clicks.
-2. **Kanban Status Drop Snap-Back (`BUG-02`)**:
-   * In [`lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart), properly handled dropping tasks from "In Focus" to "To Do" by setting `clearDueDate: true`, and assigning `dueDate = todayNoon` on drops into "In Focus".
-3. **Web Responsive Workspace Overflow (`BUG-03`)**:
-   * In [`lib/features/home/presentation/screens/web_home_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart), wrapped layout in `LayoutBuilder`. Added dynamic compact rail sidebar (`72px`) for viewports `< 800px`, dynamic clamp sizing for right inspector, and ultra-compact full-screen modal mode with back navigation for `< 600px` screens.
-4. **NLP Hour/Minute Out-of-Bounds Day Rollover (`BUG-04`)**:
-   * In [`lib/features/tasks/services/nlp_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/services/nlp_service.dart), validated hour (`0-23` or `1-12` with am/pm) and minute (`0-59`) bounds before constructing suggestion dates.
-5. **Ruthless QA Skill, Specialist Agent & Automation Suite Provisioned**:
-   * Created [`.agent/skills/ruthless-qa-tester/SKILL.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/skills/ruthless-qa-tester/SKILL.md) and [`.agent/agents/ruthless-qa-tester.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/agents/ruthless-qa-tester.md).
-   * Added [`.agent/skills/ruthless-qa-tester/scripts/chaos_runner.py`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/skills/ruthless-qa-tester/scripts/chaos_runner.py) (automated CLI runner supporting fuzzing, concurrency stress, network flapping, and telemetry collection).
-   * Added [`.agent/skills/ruthless-qa-tester/scripts/visual_snapper.py`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/skills/ruthless-qa-tester/scripts/visual_snapper.py) (multi-viewport layout glitch & overflow snapper).
-   * Added [`.agent/skills/ruthless-qa-tester/resources/payloads.json`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/skills/ruthless-qa-tester/resources/payloads.json) (100+ hostile test payloads: polyglots, RTL, emojis, ZWJ, time boundary bombs).
-   * Added [`.agent/reports/morning_review.html`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/reports/morning_review.html) (interactive single-file HTML morning triage portal with 1-click copy fix buttons).
-6. **Testing & Verification**:
-   * `flutter analyze`: **0 issues found**.
-   * `flutter test`: **295 / 295 tests passed (100%)**.
-   * Python scripts: Both `chaos_runner.py` and `visual_snapper.py` executed cleanly with exit code 0.
+Story: What was it like to wake up to the overnight report? Which finding surprised you most?
 
-## Google Play Store Visual Assets & Video Production with Live Flutter Web Integration - 2026-09-02
-#### Problem & Requirements
-* **Requirement**: Deliver a Google Play Store marketing suite, including 8x 9:16 (1080 × 1920) screenshots, 1x (1024 × 500) Feature Graphic, and promo videos (16:9 Google Play Trailer & 9:16 Vertical Shorts).
-* **Feedback & Polish Directives**:
-  * The task creation / NLP typing animation in promo videos appeared mechanical/unnatural.
-  * In both [`video_trailer_16_9.html`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/assets_generator/video_trailer_16_9.html) and [`video_shorts_9_16.html`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/assets_generator/video_shorts_9_16.html), redesigned Scene 2 with authentic character-by-character typing (`"Sprint review tomorrow 10am !high #work"`) in JetBrains Mono monospace font with a blinking cursor.
-  * Added auto-sliding NLP suggestion pill, priority/tag/date chips popping in dynamically, and instant transition to `"✓ Saved in 0.5s!"` state.
-  * Encoded production video MP4s via FFmpeg H.264:
-    * [`docs/marketing/videos/rocis_tasks_playstore_trailer_16x9.mp4`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/videos/rocis_tasks_playstore_trailer_16x9.mp4) (1920 × 1080, 30.0s @ 30fps, 955 KB)
-    * [`docs/marketing/videos/rocis_tasks_shorts_9x16.mp4`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/videos/rocis_tasks_shorts_9x16.mp4) (1080 × 1920, 15.0s @ 30fps, 651 KB)
-* **Play Store Screenshots Vertical Density & Spacing Stabilization**:
-  * **Frame & Flex Resolution**: Added `box-sizing: border-box;` and explicit `height: 1542px;` to `.device-screen-box` across Slides 3, 5, 6, 7, and 8, resolving Chromium flex container height collapse and ensuring `justify-content: space-between` distributes space cleanly.
-  * **Slide 1 (Hero NLP & Task List)**: 8 rich task cards with live subtask progress bars, priority badges, and floating speed pill (`⚡ Instant 0.5s NLP`).
-  * **Slide 2 (Smart NLP Task Creation Modal)**: Full modal with smart auto-detection, priority pills, category selectors, 4-item checklist, reminder toggle, recurrence toggle, and bottom action button.
-  * **Slide 3 (Native Home Screen Widgets)**: 12 app shortcuts (3 rows of 4 apps), 4x1 Quick Action Bar, 4x4 Focus Agenda with 5 tasks, 4x3 Month Calendar, 4x2 Focus Score (92%), Quick Filter Bar, Google Search pill, and Android Home Dock.
-  * **Slide 4 (Drag & Drop Kanban Board)**: Fully populated In Focus & Done columns with 6 rich cards each, subtask progress bars, and bottom navigation bar.
-  * **Slide 5 (Full Timeline View & Calendar Sync)**: Interactive August 2026 month calendar card + 9 hourly timeline events from 07:00 AM to 10:15 PM with category badges and 2-way Google Calendar sync pill.
-  * **Slide 6 (Categories & Customization)**: 8 custom category rows, embedded category creator modal with 24-icon picker and color palette, Accent selector, Smart Auto-Tagging banner, and Schema export.
-  * **Slide 7 (100% Offline & Privacy First)**: 100% Local Hive Engine shield card, 3 KPI stats (<2ms, 0 KB, 100% Offline), Local Architecture card, Storage & Memory Engine stats (1.2 MB, 42 tasks, 18 backups), 11 settings rows, Privacy Audit Certificate, and Zero Cloud Dependency Guarantee banner.
-  * **Slide 8 (Dual Theme Elegance)**: Side-by-side Dark Slate and Crisp Light phones with 12 rich task cards each (24 cards total) with live progress bars, Quick Add bar, and bottom navigation.
-  * Re-rendered all 8 screenshots (`screenshot_01.png` - `screenshot_08.png`) and `feature_graphic.png` in [`docs/marketing/playstore/`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/playstore/).
-  * In [`widget_quick_action_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_quick_action_layout.xml), assigned dedicated IDs to the inner `TextView`s (`widget_quick_btn_add_text`, `widget_quick_btn_cal_text`, `widget_quick_btn_add_icon`).
-  * In [`QuickActionWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt), set text colors on `TextView`s and applied `setColorFilter` to the calendar `ImageView`.
-  * Included `KanbanWidgetProvider::class.java` in [`WidgetLimitHelper.ALL_PROVIDERS`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLimitHelper.kt).
-* **Settings Screen Responsive Card Layout**:
-  * In [`settings_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/settings_screen.dart), replaced the squished `ListTile` with a full-width column card containing unconstrained typography and a prominent `FilledButton.tonalIcon` below the description.
-* **Streamlined Fast-Logging `AddTaskScreen`**:
-  * Reordered primary fields upfront: Title (with NLP parsing), Due Date quick chips & Date/Time picker, Priority pills, Category selector, and Description.
-  * Encapsulated secondary options (Attachments, Custom Lines, Recurrence, Switches, Subtasks) into a collapsible "More Options" card with active count badge (auto-expanded when editing tasks containing advanced data).
-* **Tappable Category Badges on Task Tiles**:
-  * Added `selectSingleCategoryFilter(String categoryId)` to [`TaskProvider`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/task_provider.dart) with toggle capability.
-  * Wrapped category chips in [`TaskTile`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/task_tile.dart) with `InkWell` and haptic feedback.
-* **Due Date & Time Intraday Chronological Sorting**:
-  * Added `TaskSortOption.dueDateTime` to [`TaskFilterService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/helpers/task_filter_service.dart).
-  * Added `Date & Time` sort pill in [`TaskSortFilterSheet`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/task_sort_filter_sheet.dart).
-  * Localized strings across all 8 ARB language files (`app_en.arb`, `app_he.arb`, `app_es.arb`, `app_de.arb`, `app_fr.arb`, `app_ar.arb`, `app_sv.arb`, `app_hi.arb`).
-* **Verification & Testing**:
-  * `flutter analyze`: **0 issues found**.
-  * `flutter test`: **294 / 294 tests passed (100%)**.
-  * Bumped version to `0.2.12+94`.
+#### Solutions Applied
+* Tapping Save twice quickly created the task twice; Save is now locked while saving. (BUG-01)
+* Dragging a board card from "In Focus" to "To Do" snapped back. The fix removed the due date on that move and set today at noon when moving into "In Focus". (BUG-02; the removal of the due date was reversed on 2026-09-18 at the user's request.)
+* The web layout overflowed on narrow windows; it now uses a slim side rail under 800 px and a full-screen inspector under 600 px. (BUG-03)
+* Typing an impossible time (like 25:70) in quick add rolled over to the next day; times are now checked first. (BUG-04)
+* A testing toolkit was added: a chaos runner, a screenshot tool for layout glitches at many sizes, 100+ hostile test inputs, and a morning review page.
+* **Technical:** `_isSaving` in [add_task_screen.dart](../lib/features/tasks/presentation/screens/add_task_screen.dart); `clearDueDate: true` and `todayNoon` in [kanban_board_view.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart); `LayoutBuilder` in [web_home_screen.dart](../lib/features/home/presentation/screens/web_home_screen.dart); bounds check in [nlp_service.dart](../lib/features/tasks/services/nlp_service.dart); `SKILL.md`, `ruthless-qa-tester.md`, `chaos_runner.py`, `visual_snapper.py`, `payloads.json`, `morning_review.html`.
 
-## Homescreen Widgets Language Synchronization & Mobile Google OAuth Token Refresh - 2026-08-29
+#### Testing
+* Tested: `flutter analyze` (0 issues), 295 of 295 tests passing; both Python scripts ran without errors.
 
-#### Problem & Root Causes
-* **Issue 1 (Homescreen Widget Language Synchronization)**:
-  * Switching language inside the app did not update Android home screen widgets (`FullCalendar`, `MonthAgenda`, `TodayAgenda`, `TimelineAgenda`).
-  * *Root Cause*: Kotlin widget providers hardcoded `Locale.getDefault()` (OS system locale) and static English weekday abbreviation strings (`M, T, W, T, F, S, S`), ignoring the user's selected in-app language. In Dart, `ThemeService.setLocale()` was not writing the language code to `HomeWidget` or requesting a widget update.
-* **Issue 2 (Google Calendar Token Expiry on Mobile)**:
-  * Google Calendar events and Google Tasks disappeared after ~55 minutes on mobile devices.
-  * *Root Cause*: `AuthService._restoreGoogleUser()` had an early return `if (!kIsWeb) return;`, leaving `_googleUser = null` upon mobile app restart. When the 55-minute access token expired, `GoogleOAuthManager._performSilentTokenRefresh()` failed to restore the Google user in the background, causing `_isGoogleTasksTokenExpired` to become true.
+## Google Play Store Visual Assets & Video Production with Live Flutter Web Integration - 2026-09-02 (0.2.12+94)
 
-#### Solutions & Architecture
-* **Android Kotlin Widget Localization**:
-  * Created [`WidgetLocaleHelper.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLocaleHelper.kt) to resolve active `Locale` from widget `SharedPreferences` (`app_language`), format localized month titles, selected dates, and compute single-letter weekday headers using `DateFormatSymbols`.
-  * Updated [`FullCalendarWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt), [`MonthAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt), and [`TodayAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/TodayAgendaWidgetProvider.kt).
-* **Flutter Dart Language Sync**:
-  * Updated [`ThemeService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/theme/theme_service.dart) to persist `app_language` to `HomeWidget.saveWidgetData` during `init()` and `setLocale()`.
-  * In [`SettingsScreen`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/settings_screen.dart), trigger `taskProvider.updateAllWidgets()` when the user selects a language.
-  * In [`WidgetDataService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/widget_data_service.dart), localized "All Day", "Today", "Tomorrow", "No Title", and date formatters with fallback safety.
-* **Proactive Silent Token Refresh**:
-  * In [`GoogleOAuthManager._performSilentTokenRefresh()`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart) and [`AuthService._restoreGoogleUser()`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart), enabled silent Google user restoration and background OAuth token refresh across all platforms.
-* **Verification & Testing**:
-  * `flutter analyze`: **0 issues found**.
-  * `flutter test`: **289 / 289 tests passed (100%)**.
-  * Bumped version to `0.2.11+93`.
+#### Problems & User Requirements
+* Make a Play Store set: 8 tall screenshots (1080 × 1920), a feature graphic (1024 × 500), a 16:9 trailer and a 9:16 short.
+* Feedback: the typing in the promo videos looked mechanical.
+* App issues found along the way: a cramped Settings card, a long new-task form, category badges that did nothing, and no way to sort by time within a day.
+
+#### Solutions Applied
+* Videos: the typing scene now types letter by letter with a blinking cursor, chips pop in, and it ends on "Saved in 0.5s". Rendered as a 30-second trailer and a 15-second short.
+* Screenshots: 8 slides (tasks, smart add, widgets, board, timeline, categories, offline and privacy, light and dark) re-rendered with fixed spacing.
+* The Quick Action widget's text and icon colors are set properly, and the board widget counts toward the free widget limit.
+* Settings uses a full-width card with a clear button.
+* The new-task screen puts the main fields first (title, date, priority, category, description) and folds the rest into "More Options", which opens by itself when editing a task that uses them.
+* Tapping a category badge on a task filters the list by that category (tap again to clear).
+* A new "Date & Time" sort, in all 8 languages.
+* **Technical:** `docs/marketing/assets_generator/video_trailer_16_9.html`, `video_shorts_9_16.html`, FFmpeg H.264 output in `docs/marketing/videos/`; screenshots in `docs/marketing/playstore/`; [widget_quick_action_layout.xml](../android/app/src/main/res/layout/widget_quick_action_layout.xml), [QuickActionWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt), [WidgetLimitHelper.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLimitHelper.kt); [settings_screen.dart](../lib/features/home/presentation/screens/settings_screen.dart); `selectSingleCategoryFilter` in [task_provider.dart](../lib/features/tasks/presentation/providers/task_provider.dart) and [task_tile.dart](../lib/features/tasks/presentation/widgets/task_tile.dart); `TaskSortOption.dueDateTime` in [task_filter_service.dart](../lib/features/tasks/presentation/providers/helpers/task_filter_service.dart) and [task_sort_filter_sheet.dart](../lib/features/tasks/presentation/widgets/task_sort_filter_sheet.dart).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 294 of 294 tests passing. Version 0.2.12+94.
+
+## Homescreen Widgets Language Synchronization & Mobile Google OAuth Token Refresh - 2026-08-29 (0.2.11+93)
+
+#### Problems & User Requirements
+* Changing the app language didn't change the language of the home screen widgets (Full Calendar, Month Agenda, Today Agenda, Timeline).
+* On phones, Google Calendar events and Google Tasks disappeared after about 55 minutes.
+
+Story: How did you notice Google events vanishing after about an hour? What did you think was happening?
+
+#### Solutions Applied
+* Why: the widgets used the phone's language and fixed English weekday letters, and the app never told them its language. On phones, the app skipped restoring the Google user after a restart, so when the token expired after 55 minutes it couldn't be renewed.
+* The widgets now use the app's language for month titles, dates and weekday letters; changing the language redraws them; "All Day", "Today", "Tomorrow" and "No Title" are translated.
+* The Google user is restored and tokens are renewed quietly on every platform.
+* **Technical:** new [WidgetLocaleHelper.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLocaleHelper.kt) (`app_language`, `DateFormatSymbols`) used by [FullCalendarWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt), [MonthAgendaWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt), `TodayAgendaWidgetProvider.kt`; `app_language` saved in [theme_service.dart](../lib/shared/ui/theme/theme_service.dart); `updateAllWidgets()` from [settings_screen.dart](../lib/features/home/presentation/screens/settings_screen.dart); [widget_data_service.dart](../lib/core/services/widget_data_service.dart); removed `if (!kIsWeb) return;` from `_restoreGoogleUser()` in [auth_service.dart](../lib/core/services/auth_service.dart) and [google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 289 of 289 tests passing. Version 0.2.11+93.
 
 ## Automated Marketing Growth Engine & Social Distribution Agent - 2026-08-29
 
-#### Architecture & Capabilities Added
-* **Automated Growth Engine CLI tool ([`.agent/scripts/growth_engine.py`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/scripts/growth_engine.py))**:
-  * Implemented an automated growth and social distribution suite supporting content generation, community opportunity scanning, anti-spam cooldown tracking, and Playwright browser automation.
-  * **Draft Generation (`--generate`)**: Automatically reads current features, version numbers, and changelogs to produce targeted channel-specific posts for `r/SideProject`, `r/androidapps`, `r/productivity`, `r/androidthemes`, X/Twitter threads, and TikTok/Shorts 15s video scripts in `docs/marketing/drafts/`.
-  * **Playwright Browser Bot (`--post`, `--login`)**: Handles authenticated browser sessions via persistent Chromium context, pre-filling Reddit title, body markdown, and handling automated submission without requiring API developer tokens.
-  * **Reddit Opportunity Scanner (`--scan-reddit`)**: Queries Reddit's search endpoints to detect users actively asking for to-do widgets, minimal task managers, or calendar sync apps.
-  * **Safety & Schedule Engine (`--schedule`)**: Enforces the 9:1 community ratio and per-subreddit cooldowns (7–14 days) in [`docs/MARKETING_SCHEDULE.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/MARKETING_SCHEDULE.md).
-* **Specialist Agent & Workflow**:
-  * Registered `growth-marketer` specialist in [`.agent/agents/growth-marketer.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/agents/growth-marketer.md) and [`.agent/ARCHITECTURE.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/ARCHITECTURE.md).
-  * Added `/market` workflow in [`.agent/workflows/market.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/workflows/market.md).
+This is about the marketing tools in the repo at the time, not the app.
+
+#### Problems & User Requirements
+* Unclear from the code what prompted it; the entry describes building a tool to help promote the app.
+
+#### Solutions Applied
+* A command-line tool that drafts posts for Reddit (r/SideProject, r/androidapps, r/productivity, r/androidthemes), X threads and short video scripts from the current features and changelog; posts through a logged-in browser; searches Reddit for people asking for apps like this; and enforces posting limits (a 9:1 ratio of community posts to promotion, and 7 to 14 days between posts in the same subreddit).
+* A "growth marketer" agent role and a `/market` workflow.
+* **Technical:** `growth_engine.py` (`--generate`, `--post`, `--login`, `--scan-reddit`, `--schedule`), drafts in `docs/marketing/drafts/`, `docs/MARKETING_SCHEDULE.md`, `growth-marketer.md`, `market.md`.
+
+#### Testing
+* Not recorded.
+
 
 ## Settings Page Copyable Firebase User ID Integration - 2026-08-29
 
-#### Feature & Enhancements
-* **Copyable Firebase User ID under Email in Settings**:
-  * In [`lib/features/home/presentation/screens/settings_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/settings_screen.dart), enhanced the user account profile `ListTile` subtitle to display a clean, monospace `UID: <user.uid>` row directly below the user's email address.
-  * Tapping the UID row copies the Firebase User ID to the system clipboard via `Clipboard.setData`, triggers light haptic feedback (`HapticFeedback.lightImpact`), and presents a localized floating success snackbar (`l10n.copiedToClipboard`).
-  * Features a copy icon (`Icons.copy_rounded`) matching the primary theme accent.
-* **Testing & Verification**:
-  * Added unit & widget test suite in [`test/features/home/settings_screen_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/features/home/settings_screen_test.dart) covering user profile rendering, UID tap-to-copy clipboard handling, and guest mode fallback.
-  * `flutter analyze`: **0 issues found**.
-  * `flutter test`: **289 / 289 tests passed (100%)**.
+#### Problems & User Requirements
+* Unclear from the code what prompted it. The change shows the user's account ID in Settings so it can be copied (useful for support).
+
+#### Solutions Applied
+* Settings shows "UID: ..." under your email. Tapping it copies the ID, with a light vibration and a "Copied" message.
+* **Technical:** account `ListTile` in [settings_screen.dart](../lib/features/home/presentation/screens/settings_screen.dart) (`Clipboard.setData`, `HapticFeedback.lightImpact`, `l10n.copiedToClipboard`).
+
+#### Testing
+* Tested: [settings_screen_test.dart](../test/features/home/settings_screen_test.dart) (account display, tap to copy, guest mode); `flutter analyze` (0 issues); 289 of 289 tests passing.
 
 ## Mobile Calendar Direct Google REST API + Device Calendar Merged Architecture - 2026-08-29
 
-#### Root Cause & Comprehensive Resolution
-* **Root Cause 1 (Mobile Silent Token Refresh Blocking)**: `_performSilentTokenRefresh()` previously contained a `kIsWeb` gate preventing mobile devices from attempting lightweight authentication to refresh expired Google OAuth tokens silently when fetching Google Calendar or Tasks.
-  * **Fix**: In [`GoogleOAuthManager._performSilentTokenRefresh()`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), enabled lightweight authentication on mobile during active token refresh requests, while preserving the cold-startup suppression in `_restoreGoogleUser()` so Android Credential Manager account pickers do not appear on app launch.
-* **Root Cause 2 (Empty Stored Calendar IDs Blocking Events)**: In [`CalendarProvider.loadFilters()`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/providers/calendar_provider.dart), if `full_calendar_selected_ids` was saved as an empty list `[]` in a past session when 0 calendars were loaded, `_selectedCalendarIds` was set to an empty set and never auto-selected available calendars.
-  * **Fix**: Updated `loadFilters()` to only assign non-empty saved calendar ID lists. If no calendars are selected or none match the available list, `CalendarProvider.loadEvents()` automatically defaults to selecting **all** available calendars and persisting them.
-* **Root Cause 3 (Mobile Calendar Dual Support & UI Sync Controls)**:
-  * In [`CalendarService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart), mobile now queries both Google Calendar REST API (via OAuth token) and native OS `DeviceCalendarPlugin`, merging and deduplicating both seamlessly.
-  * Added one-tap "Sync Device Calendar" action in [`CalendarScreen`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/screens/calendar_screen.dart) and [`CalendarFilterSheet`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart) allowing instant OS permission prompts and reload.
-* **Verification**:
-  * `flutter analyze`: **0 issues found**.
-  * `flutter test`: **287 / 287 tests passed (100%)**.
+#### Problems & User Requirements
+* On phones, Google Calendar events could stop loading when the Google token expired.
+* Some users saw no events at all: an earlier session had saved an empty list of chosen calendars, and the app never chose any again.
+
+Story: How did you find the saved empty calendar list? Were you staring at an empty calendar for a while?
+
+#### Solutions Applied
+* The phone can renew an expired Google token quietly while loading events, but still never shows an account picker at launch.
+* An empty saved choice is ignored; if no calendar is chosen, all available calendars are chosen and saved.
+* Phones now load events both from Google directly and from the phone's own calendar, merged without duplicates. A "Sync Device Calendar" button asks for permission and reloads.
+* **Technical:** `_performSilentTokenRefresh()` without the `kIsWeb` gate in [google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart) (startup suppression kept in `_restoreGoogleUser()`); `loadFilters()` and `loadEvents()` with `full_calendar_selected_ids` in [calendar_provider.dart](../lib/features/calendar/presentation/providers/calendar_provider.dart); Google REST plus `DeviceCalendarPlugin` in [calendar_service.dart](../lib/core/services/calendar_service.dart); button in [calendar_screen.dart](../lib/features/calendar/presentation/screens/calendar_screen.dart) and [calendar_filter_sheet.dart](../lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 287 of 287 tests passing.
 
 ## Mobile Google Calendar Direct API Integration & Scopes Unification - 2026-08-29
 
-#### Root Cause & Resolution
-* **Root Cause 1 (Mobile Scopes Missing)**: On mobile (`!kIsWeb`), `GoogleOAuthManager.googleTasksScopes` only requested `tasks` and excluded `calendar.readonly` / `calendar.events`. Consequently, mobile Google sign-in and reconnect tokens lacked Google Calendar permissions.
-* **Root Cause 2 (Mobile API Gating)**: `CalendarService` previously gated all Google Calendar REST API calls behind `kIsWeb`, forcing mobile devices to rely solely on native OS `DeviceCalendarPlugin`. Users who signed in with Google but did not have local Android calendar provider synchronization saw 0 calendars and 0 events.
-* **Fixes Applied**:
-  * **Unified OAuth Scopes**: In [`GoogleOAuthManager.googleTasksScopes`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), unified scopes across Mobile and Web to include `email`, `tasks`, `calendar.readonly`, and `calendar.events`.
-  * **Direct Google Calendar API on Mobile**: In [`CalendarService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart), enabled direct Google Calendar REST API querying whenever a Google OAuth token is present, while seamlessly merging with native device calendars if permissions are granted.
-* **Verification**:
-  * Updated unit tests in [`test/core/services/auth/google_oauth_manager_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/core/services/auth/google_oauth_manager_test.dart) and [`test/core/services/calendar_service_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/core/services/calendar_service_test.dart).
-  * `flutter analyze`: **0 issues found**.
-  * `flutter test`: **287 / 287 tests passed (100%)**.
+#### Problems & User Requirements
+* Phone users who signed in with Google but didn't sync Google Calendar to their Android calendar saw no calendars and no events.
+
+#### Solutions Applied
+* Why: on phones the app asked Google only for Tasks access, not Calendar, and it only read Google Calendar directly on the web.
+* Phones and web now ask for the same Google access (email, Tasks, Calendar read and events), and phones read Google Calendar directly when signed in, merged with the phone's calendars if allowed.
+* **Technical:** `googleTasksScopes` in [google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart) (`email`, `tasks`, `calendar.readonly`, `calendar.events`); `kIsWeb` gate removed in [calendar_service.dart](../lib/core/services/calendar_service.dart). This reverses part of "Mobile Auth Reprompt Elimination" (2026-08-27), which had limited phones to Tasks access.
+
+#### Testing
+* Tested: updated [google_oauth_manager_test.dart](../test/core/services/auth/google_oauth_manager_test.dart) and [calendar_service_test.dart](../test/core/services/calendar_service_test.dart); `flutter analyze` (0 issues); 287 of 287 tests passing.
 
 ## Ghost "Unnamed" Google Calendar Sanitization & Display Name Resolution - 2026-08-29
 
-#### Improvements & Fixes
-* **Eliminated Ghost "Unnamed" Calendars & Resolved Clean Titles**:
-  * In [`CalendarService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart), added `_sanitizeAndFilterCalendars(...)` pipeline:
-    * Automatically identifies and purges phantom/ghost calendar rows with empty/invalid names and no associated account information returned by native Android calendar providers and Web endpoints.
-    * Intelligently resolves friendly display names from `summaryOverride`, `summary`, `accountName`, or `id` instead of falling back to `"Unnamed"`.
-    * Deduplicates calendars by ID to prevent duplicate list tiles in the filter sheet.
-  * In [`CalendarFilterSheet`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart), refined calendar title and subtitle resolution logic to ensure clean labels without displaying `"Unnamed"` or duplicate subtitles.
-* **Verification**:
-  * Added unit test suite in [`test/core/services/calendar_service_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/core/services/calendar_service_test.dart).
-  * `flutter analyze`: **0 issues found**.
-  * `flutter test`: **287 / 287 tests passed (100%)**.
+#### Problems & User Requirements
+* The calendar filter list showed empty "Unnamed" calendars and duplicates.
+
+#### Solutions Applied
+* Empty calendar entries with no name and no account are removed, each calendar gets the best name available (its custom name, its title, the account name or its ID), and duplicates are removed.
+* **Technical:** `_sanitizeAndFilterCalendars(...)` in [calendar_service.dart](../lib/core/services/calendar_service.dart) (`summaryOverride`, `summary`, `accountName`, `id`); [calendar_filter_sheet.dart](../lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart).
+
+#### Testing
+* Tested: new tests in [calendar_service_test.dart](../test/core/services/calendar_service_test.dart); `flutter analyze` (0 issues); 287 of 287 tests passing.
 
 ## App Size & Startup Load Times Optimization Suite - 2026-08-29
 
-#### Improvements & Fixes
-* **Asset & Font Deduplication (~880 KB Raw Asset Purge)**:
-  * Eliminated duplicated `assets/fonts/` directory and unneeded variable font files (`Outfit-VariableFont_wght.ttf`, `Outfit.ttf`).
-  * Streamlined `pubspec.yaml` assets list to only bundle required static weights (`Regular`, `Medium`, `SemiBold`, `Bold`) in `google_fonts/`.
-  * Removed unused duplicate icon `assets/icons/google.svg`.
-* **Android Gradle, R8 Full Mode & Packaging Optimization**:
-  * Added `android.enableR8.fullMode=true` and `android.nonTransitiveRClass=true` in `android/gradle.properties` for aggressive dead code elimination, class merging, and method inlining.
-  * Added `packaging` resource exclusions (`META-INF/DEPENDENCIES`, `META-INF/LICENSE*`, `META-INF/NOTICE*`, `META-INF/*.kotlin_module`) in `android/app/build.gradle.kts` to eliminate APK metadata bloat.
-* **Startup Pipeline & Non-Blocking Load Times**:
-  * **Parallel Hive DB Warmup**: Updated `AppInitializer._initHive()` to eagerly open `tasksBox` and `categoriesBox` in parallel alongside `settings`, and guarded `LocalTaskSource._openBoxes()` with `Hive.isBoxOpen` to ensure zero startup I/O latency.
-  * **Deduplicated Platform Channel Calls**: Updated `TimezoneService.init()` to reuse already resolved device timezone from `tz.local.name`, avoiding redundant 2-second platform channel queries on startup.
-  * **Non-Blocking Secondary Services**: Converted `_scheduleService.initialize()` in `main.dart` and `_checkSubscriptionStatus()` in `SubscriptionService.init()` to background non-blocking tasks (`unawaited`), allowing the main task UI to mount and render instantaneously.
-  * **Guarded Connectivity Initialization**: Added `_isInitialized` guard to `ConnectivityService` preventing duplicated socket checks and subscriptions.
-* **Verification**:
-  * `flutter analyze`: **0 issues found**.
-  * `flutter test`: **284 / 284 tests passed (100%)**.
-  * Master audit checklist (`checklist.py`): **All checks PASSED**.
+#### Problems & User Requirements
+* Make the app smaller and faster to open. No specific complaint is recorded.
+
+#### Solutions Applied
+* About 880 KB of duplicate fonts and an unused icon were removed; only the four font weights in use are bundled.
+* Android builds strip more unused code and leftover license files.
+* At startup, the task and category storage open at the same time as settings; the time zone is read once instead of twice; the schedule service and subscription check run in the background; the network check can't start twice.
+* **Technical:** removed `assets/fonts/`, `Outfit-VariableFont_wght.ttf`, `Outfit.ttf`, `assets/icons/google.svg`; `android.enableR8.fullMode=true`, `android.nonTransitiveRClass=true` in `android/gradle.properties`; `packaging` excludes in `android/app/build.gradle.kts`; `AppInitializer._initHive()` opens `tasksBox` and `categoriesBox` in parallel, `Hive.isBoxOpen` check in `LocalTaskSource._openBoxes()`; `TimezoneService.init()` reuses `tz.local.name`; `unawaited` for `_scheduleService.initialize()` and `_checkSubscriptionStatus()`; `ConnectivityService._isInitialized`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 284 of 284 tests passing, the project audit script (`checklist.py`) passes.
+* Not recorded: how much faster startup became.
 
 ## 4 Core Productivity Features & Codebase Cleanup - 2026-08-29
 
-#### Enhancements & Fixes
-* **Resolved 48 Syntax / Semantic Errors**: Cleaned up duplicated blocks in [`AppInitializer`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/app_initializer.dart) and [`WebHomeScreen`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart), fixed missing `FocusNode` declarations and lifecycle disposals, and corrected test mock imports.
-* **4 Features Implemented & Verified**:
-  1. Smart Syntax & NLP Task Parsing (`!high`, `#tag`, `tonight`, `in N days`) in [`NlpService`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/services/nlp_service.dart) and [`AddTaskScreen`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/screens/add_task_screen.dart).
-  2. Non-blocking 7-day Hive DB Compaction in [`AppInitializer`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/app_initializer.dart) and [`LocalTaskSource`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/data/datasources/local_task_source.dart).
-  3. Desktop Web Keyboard Shortcuts (`Ctrl+N`, `/`, `1`-`5`, `Esc`) in [`WebHomeScreen`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart).
-  4. Granular Category Filtering for Android Widgets in [`WidgetDataService`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/widget_data_service.dart) and [`WidgetCustomizationScreen`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/widget_customization_screen.dart).
-* **Verification**:
-  * `flutter analyze`: **0 issues found**.
-  * `flutter test`: **284 / 284 tests passed (100%)**.
-  * Master audit checklist (`checklist.py`): **All checks PASSED**.
+#### Problems & User Requirements
+* The code had 48 errors from duplicated blocks and missing declarations.
+* Four features were added (what prompted them is not recorded).
+
+#### Solutions Applied
+* The duplicated code was cleaned up and the 48 errors fixed.
+* Smart typing in the task title: "!high" for priority, "#tag" for a category, "tonight", "in N days".
+* The local database is compacted every 7 days in the background.
+* Web keyboard shortcuts: Ctrl+N new task, / search, 1 to 5 tabs, Esc.
+* Widgets can be limited to chosen categories.
+* **Technical:** [app_initializer.dart](../lib/core/services/app_initializer.dart), [web_home_screen.dart](../lib/features/home/presentation/screens/web_home_screen.dart) (missing `FocusNode`s); [nlp_service.dart](../lib/features/tasks/services/nlp_service.dart), [add_task_screen.dart](../lib/features/tasks/presentation/screens/add_task_screen.dart); compaction in [local_task_source.dart](../lib/features/tasks/data/datasources/local_task_source.dart); [widget_data_service.dart](../lib/core/services/widget_data_service.dart), [widget_customization_screen.dart](../lib/features/home/presentation/screens/widget_customization_screen.dart).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 284 of 284 tests passing, `checklist.py` passes.
 
 ## Mobile App Launch Sign-In Reprompt Elimination - 2026-08-29
 
-#### Issue / Enhancement
-* The mobile version of the app was reprompting the user to sign in / choose a Google account via Credential Manager on every app launch.
-* Root cause 1: In `AuthService._restoreGoogleUser()`, when the 55-minute cached Google access token expired, `_oauthManager.googleSignIn.attemptLightweightAuthentication()` was called on startup. Under `google_sign_in: ^7.2.0` on Android, Credential Manager popped up the system account selection bottom sheet on every cold start.
-* Root cause 2: In `GoogleOAuthManager._performSilentTokenRefresh()`, `attemptLightweightAuthentication()` was called during task sync when `_googleUser` was `null`, prompting the user during background synchronization.
+#### Problems & User Requirements
+* On phones, the app asked the user to choose a Google account on every launch, and sometimes during background sync.
 
-#### Solutions & Verification
-* **Restricted Lightweight Authentication to Web**: In [`lib/core/services/auth_service.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart) and [`lib/core/services/auth/google_oauth_manager.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), restricted `attemptLightweightAuthentication()` strictly to Web (`kIsWeb`) where it operates silently via browser cookies.
-* **Non-Intrusive Mobile Startup & Expiration State**: On Mobile (`!kIsWeb`), the app relies on Firebase Auth's persistent session across restarts and never invokes interactive Credential Manager dialogs on launch or during background sync. Expired tokens cleanly set `isGoogleTasksTokenExpired = true`, displaying the in-app "Reconnect" banner only when relevant.
-* **Verification**:
-  * Added unit test in [`test/core/services/auth/google_oauth_manager_test.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/test/core/services/auth/google_oauth_manager_test.dart).
-  * `flutter analyze`: 0 issues found.
-  * `flutter test`: 278/278 tests passed (100%).
+Story: How many launches in a row did you get the account picker before you dug in? Did testers mention it?
+
+#### Solutions Applied
+* Why: when the saved Google token had expired (after 55 minutes), startup called a "lightweight sign-in" that, with version 7.2.0 of the Google sign-in package, opens the system account picker on Android. Background sync did the same when the Google user wasn't loaded.
+* That call now runs only on the web, where it works silently through browser cookies. On phones the app relies on the saved Firebase session and, when the token has expired, just shows the in-app "Reconnect" banner.
+* **Technical:** `attemptLightweightAuthentication()` limited to `kIsWeb` in `AuthService._restoreGoogleUser()` ([auth_service.dart](../lib/core/services/auth_service.dart)) and `GoogleOAuthManager._performSilentTokenRefresh()` ([google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart)); `isGoogleTasksTokenExpired`.
+
+#### Testing
+* Tested: a new test in [google_oauth_manager_test.dart](../test/core/services/auth/google_oauth_manager_test.dart); `flutter analyze` (0 issues); 278 of 278 tests passing.
 
 ## Google Cloud Console OAuth Scopes Alignment & Android Homescreen Calendar Widget Spacing - 2026-08-29
 
-#### Improvements & Fixes
-* **Google OAuth Scopes Alignment**:
-  * In [`lib/core/services/auth/google_oauth_manager.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), removed `https://www.googleapis.com/auth/calendar` (broad root scope) to strictly adhere to the scopes configured in Google Cloud Console: `https://www.googleapis.com/auth/calendar.readonly`, `https://www.googleapis.com/auth/calendar.events`, `https://www.googleapis.com/auth/tasks`, and `email`.
-  * Added unit test assertions in [`test/core/services/auth/google_oauth_manager_test.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/test/core/services/auth/google_oauth_manager_test.dart) ensuring the broad `calendar` scope is excluded.
-* **Android Homescreen Calendar Widget Row Height & Density Enhancement**:
-  * In [`widget_full_calendar_row.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_row.xml), increased day cell heights and week number root height from `52dp` to `62dp`.
-  * Increased row padding to `paddingTop="2dp"`, `paddingBottom="2dp"`, refined day number font size (`11.5sp`), and enhanced event badge box top margin (`1.5dp`) and typography (`8sp`).
-  * In [`widget_full_calendar_layout.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_layout.xml), adjusted weekday header vertical padding (`4dp`) for balanced visual hierarchy.
-  * In [`widget_month_agenda_row.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_month_agenda_row.xml), increased day cell height from `32dp` to `36dp` with `1dp` top/bottom padding.
-* **Verification**:
-  * `flutter analyze` completed with 0 issues.
-  * `flutter test` passed 277/277 tests (100%).
+#### Problems & User Requirements
+* The app asked Google for full Calendar access, more than what was set up in Google Cloud Console.
+* The Full Calendar and Month Agenda widget rows were cramped.
+
+#### Solutions Applied
+* The app now asks only for the access set up in Google Cloud: read calendars, manage events, Tasks and email.
+* Widget day cells are taller (Full Calendar from 52 to 62 dp, Month Agenda from 32 to 36 dp) with a bit more padding and adjusted text sizes.
+* **Technical:** removed `https://www.googleapis.com/auth/calendar` in [google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart); [widget_full_calendar_row.xml](../android/app/src/main/res/layout/widget_full_calendar_row.xml), [widget_full_calendar_layout.xml](../android/app/src/main/res/layout/widget_full_calendar_layout.xml), [widget_month_agenda_row.xml](../android/app/src/main/res/layout/widget_month_agenda_row.xml).
+
+#### Testing
+* Tested: a test checks the broad scope isn't requested ([google_oauth_manager_test.dart](../test/core/services/auth/google_oauth_manager_test.dart)); `flutter analyze` (0 issues); 277 of 277 tests passing.
 
 ## Startup Load Times & App Size Optimization - 2026-08-28
 
-#### Improvements & Fixes
-* **Offline Typography & Local Font Bundling**:
-  * Downloaded and bundled Google Fonts `Outfit` (`Outfit-Regular.ttf`, `Outfit-Medium.ttf`, `Outfit-SemiBold.ttf`, `Outfit-Bold.ttf`) into `assets/fonts/` and `google_fonts/`.
-  * Registered font paths in `pubspec.yaml`.
-  * Set `GoogleFonts.config.allowRuntimeFetching = false` in `AppInitializer.initialize()`, enforcing zero-network local font loading and eliminating layout shifts / FOUT on startup.
-* **Non-Blocking Startup Lifecycle**:
-  * In `AppInitializer._initRemoteConfig()`, configured local defaults immediately and converted `fetchAndActivate()` into an asynchronous background task (`unawaited`), removing startup network blocking.
-  * In `main.dart`, changed `_subscriptionService.syncWithAuthUserId(...)` to run asynchronously in the background, allowing `MaterialApp.router` to mount and display local tasks immediately.
-  * In `TaskProvider.init()`, removed redundant duplicate `_subscriptionService.init()` calls, and converted widget schedule service initialization and notification permission requests to non-blocking background routines.
-* **Surgical Android R8 / ProGuard Optimization**:
-  * Refined `android/app/proguard-rules.pro` by removing broad blanket rules (`-keep class io.flutter.**` and `-keep class com.rocisapps.tasks.**`), allowing R8 full-mode optimization to aggressively inline, merge classes, and strip unused bytecode.
-* **Verification**:
-  * `flutter analyze` completed with 0 issues.
-  * `flutter test` passed 277/277 tests (100%).
+#### Problems & User Requirements
+* The app downloaded its font on startup, which could make text jump; startup also waited on the network for remote settings and the subscription check.
+
+#### Solutions Applied
+* The Outfit font is bundled with the app and never downloaded.
+* Remote settings start from local defaults and update in the background; the subscription sync, widget setup and notification permission request no longer hold up the first screen; a duplicate subscription start-up was removed.
+* Broad "keep everything" rules were removed from the Android code shrinker so it can shrink more.
+* **Technical:** `Outfit-Regular/Medium/SemiBold/Bold.ttf` in `assets/fonts/` and `google_fonts/`; `GoogleFonts.config.allowRuntimeFetching = false` in `AppInitializer.initialize()`; `fetchAndActivate()` unawaited in `_initRemoteConfig()`; `syncWithAuthUserId` in `main.dart`; `TaskProvider.init()`; `android/app/proguard-rules.pro`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 277 of 277 tests passing.
 
 ## FullCalendar Widget Visual Polish, Smart Event Cells & Homescreen Widgets Skill Update - 2026-08-28
 
-#### Improvements & Fixes
-* **In-Cell Event Badges with Colored Border & Tint Fill**:
-  * Created [`widget_event_badge_fill.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_event_badge_fill.xml) and [`widget_event_badge_stroke.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_event_badge_stroke.xml).
-  * In [`widget_full_calendar_row.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_row.xml) and [`FullCalendarWidgetService.kt`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetService.kt), configured dynamic color-filtering on each event badge: 15% opacity tint fill + 50% opacity colored border + event color text matching the in-app `BoxDecoration` calendar styling.
-* **Refined Header Controls to Match App Design**:
-  * Added [`widget_nav_icon_bg.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_nav_icon_bg.xml) circular glass backdrops for previous (`‹`), next (`›`), today (`⦿`), and add (`+`) buttons.
-  * Synchronized month/year title, chevrons, and today action colors with the theme and brand scheme.
-* **Homescreen Widgets AI Skill (`flutter-homescreen-widgets`) Updated**:
-  * Added Section 7 detailing critical rules: RemoteViews XML tag whitelisting (never `<View>`), static XML row templates for ListView adapters, self-healing native calendar generation, smart in-cell information density (snippets vs. dots), transparent sub-headers, and brand color alignment.
-* **Eliminated Glaring Weekdays White Background**:
-  * Removed `@drawable/widget_item_background` from the weekdays strip in [`widget_full_calendar_layout.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_layout.xml), providing seamless transparent blending with dark and glass themes.
-* **Eliminated Purple/Indigo from All Widget Drawables**:
-  * Updated [`widget_filter_button_active_bg.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_filter_button_active_bg.xml), [`widget_pill_bg.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_pill_bg.xml), [`widget_selected_today_background.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_selected_today_background.xml), [`widget_today_background.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_today_background.xml), [`values/colors.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/values/colors.xml), and [`values-night/colors.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/values-night/colors.xml) to use ROCIs brand Crimson Red (`#EF3842`).
-* **Verification**: `flutter analyze` passed with 0 issues; `flutter test` passed 277/277 tests (100%).
+#### Problems & User Requirements
+* The Full Calendar widget's look didn't match the in-app calendar: plain event labels, a bright white weekday strip, and purple accents.
+
+#### Solutions Applied
+* Events inside day cells look like the app's: a light tint of the event color, a colored border and colored text.
+* The previous, next, today and add buttons have round glass backgrounds, and the header colors follow the theme.
+* The white weekday strip is gone, and all purple in the widgets was replaced by the brand red (#EF3842).
+* The project's AI instructions for home screen widgets got a section of rules learned here (for example, never use a plain `<View>` in a widget layout).
+* **Technical:** [widget_event_badge_fill.xml](../android/app/src/main/res/drawable/widget_event_badge_fill.xml), [widget_event_badge_stroke.xml](../android/app/src/main/res/drawable/widget_event_badge_stroke.xml), [widget_full_calendar_row.xml](../android/app/src/main/res/layout/widget_full_calendar_row.xml), `FullCalendarWidgetService.kt`; [widget_nav_icon_bg.xml](../android/app/src/main/res/drawable/widget_nav_icon_bg.xml); [widget_full_calendar_layout.xml](../android/app/src/main/res/layout/widget_full_calendar_layout.xml); [widget_filter_button_active_bg.xml](../android/app/src/main/res/drawable/widget_filter_button_active_bg.xml), [widget_pill_bg.xml](../android/app/src/main/res/drawable/widget_pill_bg.xml), [widget_selected_today_background.xml](../android/app/src/main/res/drawable/widget_selected_today_background.xml), [widget_today_background.xml](../android/app/src/main/res/drawable/widget_today_background.xml), [colors.xml](../android/app/src/main/res/values/colors.xml), [values-night/colors.xml](../android/app/src/main/res/values-night/colors.xml); skill `flutter-homescreen-widgets`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 277 of 277 tests passing.
 
 ## Application Startup Exceptions & Android Widget Fixes - 2026-08-28
 
-#### Issues
-* `Couldn't add widget` / `Error inflating RemoteViews`: Android's `RemoteViews` threw `android.view.InflateException: Class not allowed to be inflated android.view.View` because `<View>` tags were used as vertical spacers in `widget_full_calendar_row.xml` and `widget_full_calendar_day_item.xml`.
-* `DotEnv has not been initialized` error occurred when `SubscriptionService` or `FirebaseConfig` accessed `dotenv.env` before or without dotenv loading.
-* `Location with the name "GMT" doesn't exist` crashed `NotificationService.init` when device returned non-standard IANA identifier `"GMT"`.
-* Flutter framework assertion: `ListTile background color or ink splashes may be invisible` because `ListTile` inside `GlassContainer` lacked an immediate `Material` parent.
+#### Problems & User Requirements
+* Adding the Full Calendar widget failed with "Couldn't add widget".
+* Startup errors: "DotEnv has not been initialized"; a crash when the phone reported its time zone as "GMT"; and a Flutter warning that list items inside glass cards might not show their background or tap ripple.
 
-#### Solutions & Verification
-* **Eliminated Forbidden `<View>` Tags in RemoteViews Layouts**:
-  * Replaced all `<View>` spacer tags with whitelisted `<FrameLayout>` tags in [`widget_full_calendar_row.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_row.xml) and [`widget_full_calendar_day_item.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_day_item.xml). Verified zero `<View>` tags remain across all layout XML files.
-* **DotEnv Safe Access**: Added `dotenv.isInitialized` checks before accessing `dotenv.env` in [`SubscriptionService.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/subscription_service.dart) and [`FirebaseConfig.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/config/firebase_config.dart).
-* **Timezone GMT/Alias Fallback**: In [`NotificationService.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/notification_service.dart), checked `tz.timeZoneDatabase.locations.containsKey(timeZoneName)` with safe fallback to `UTC`.
-* **GlassContainer Material Hierarchy**: Wrapped `child` with `Material(type: MaterialType.transparency, borderRadius: radius, clipBehavior: Clip.antiAlias)` inside [`GlassContainer.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/glass_container.dart).
-* **Native Android Calendar Self-Healing & Startup Update**:
-  * Implemented `generateFallbackCalendar()` in [`FullCalendarWidgetService.kt`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetService.kt) to compute and render calendar grid even before Dart writes data.
-  * Added fallback month title formatting in [`FullCalendarWidgetProvider.kt`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt).
-  * Triggered initial home screen widget sync in [`TaskProvider.init()`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/task_provider.dart).
-* **Verification**: `flutter analyze` 0 issues, `flutter test` 277/277 passed (100%).
+Story: How did you track down "Couldn't add widget" to a single forbidden tag in the layout?
+
+#### Solutions Applied
+* Why the widget failed: Android widgets only allow certain view types, and the layout used plain `<View>` spacers, which Android refuses to build.
+* The spacers were replaced with an allowed type, and no `<View>` tags are left in any layout.
+* Settings files are only read once they are loaded; an unknown time zone falls back to UTC; glass cards give list items the background they need.
+* The Full Calendar widget can draw the month itself before the app has sent any data, and the app updates the widget at startup.
+* **Technical:** `<FrameLayout>` instead of `<View>` in [widget_full_calendar_row.xml](../android/app/src/main/res/layout/widget_full_calendar_row.xml) and [widget_full_calendar_day_item.xml](../android/app/src/main/res/layout/widget_full_calendar_day_item.xml) (`InflateException: Class not allowed to be inflated android.view.View`); `dotenv.isInitialized` in [subscription_service.dart](../lib/core/services/subscription_service.dart) and [firebase_config.dart](../lib/core/config/firebase_config.dart); `tz.timeZoneDatabase.locations.containsKey` in [notification_service.dart](../lib/core/services/notification_service.dart); `Material(type: MaterialType.transparency)` in [glass_container.dart](../lib/shared/ui/widgets/glass_container.dart); `generateFallbackCalendar()` in `FullCalendarWidgetService.kt`, [FullCalendarWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt), [task_provider.dart](../lib/features/tasks/presentation/providers/task_provider.dart).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 277 of 277 tests passing.
 
 ## ROCIs Brand Identity System & `/brand` Workflow - 2026-08-28
 
-#### Issue / Enhancement
-* Users requested updating the brand identity and design tokens to align with the official ROCIs app icon (signature stylized 'R' clipboard with vibrant Crimson Red checkmark on deep Onyx slate).
+#### Problems & User Requirements
+* The user asked for the brand colors to match the app icon: a stylized "R" clipboard with a crimson red check mark on a dark slate background.
 
-#### Solutions & Verification
-* **Aligned Brand Guidelines (`docs/brand-guidelines.md`)**:
-  * Updated primary brand color to **ROCIs Crimson Red** (`#EF3842`) mirroring the app icon's signature checkmark.
-  * Defined deep Onyx Slate dark surfaces (`#2E3138` / `#1E2026`) matching the icon's background circle.
-  * Retained secondary Emerald (`#10B981`), Amber (`#F59E0B`), Electric Blue (`#3B82F6`), and Indigo (`#6366F1`) accents.
-* **Synchronized Tokens (`assets/design-tokens.json`, `assets/design-tokens.css`)**:
-  * Re-synced design tokens using `sync-brand-to-tokens.cjs` to generate updated CSS and JSON token scales for `#EF3842`.
+#### Solutions Applied
+* The main brand color became ROCIs Crimson Red (#EF3842), with dark slate surfaces (#2E3138, #1E2026); green, amber, blue and indigo stayed as secondary colors.
+* The design token files were regenerated from the brand guide.
+* **Technical:** `docs/brand-guidelines.md`, `assets/design-tokens.json`, `assets/design-tokens.css`, `sync-brand-to-tokens.cjs`.
+
+#### Testing
+* Not applicable (design files only).
 
 ## FullCalendar Android Home Screen Widget Redesign & Loading Fix - 2026-08-28
 
-#### Issue / Enhancement
-* The updated FullCalendar home screen widget was stuck showing "Loading" instead of rendering days, caused by dynamic nested `RemoteViews.addView()` calls inside the ListView's `RemoteViewsFactory.getViewAt()`.
-* Users requested fixing the loading error and elevating the UI/UX design following `/ui-ux-pro-max`, `/atomic-design-system-auditor`, and `/mobile-design`.
+#### Problems & User Requirements
+* The redesigned Full Calendar widget was stuck on "Loading" and never showed the days.
+* The user also asked for a better look, following the project's design skills.
 
-#### Solutions & Verification
-* **Static Row Architecture (`widget_full_calendar_row.xml`)**:
-  * Replaced dynamic `addView()` and nested RemoteViews inflation with a single, high-performance static XML row layout containing the 8 pre-defined columns (1 week number + 7 days with soft fills, strokes, day labels, and micro-dot indicators).
-  * Completely eliminated Binder transaction bottlenecks and `RemoteViewsAdapter` inflation crashes, allowing the widget to load immediately with zero lag.
-* **Refined Design & Visual Tokens (`FullCalendarWidgetService.kt`, `widget_full_calendar_layout.xml`)**:
-  * Clean day alignment: Exact column weights matching between weekday header strip (`weight="1.0"`) and row day cells.
-  * Today highlight: Soft primary rounded card fill (`12dp` radius, 20% opacity) with bold primary day number.
-  * Selected date highlight: Refined outline stroke.
-  * Weekend accents: Coral Red (`#EF4444`) for Sunday and Electric Blue (`#3B82F6`) for Saturday.
-  * Outside month fade: 30% faded opacity (`#4DFFFFFF` / `#4D1C1C1E`) providing instant month separation.
-  * Event micro-dots: Symmetrical 4dp colored dots mapped to category and Google Calendar colors.
-* **Testing & Verification**:
-  * Ran full test suite `flutter test`: all 277/277 tests passed (100%).
-  * Ran `flutter analyze`: 0 issues found.
+Story: How long was the widget stuck on "Loading" before you found the cause?
+
+#### Solutions Applied
+* Why: each row built its day cells on the fly inside the widget's list, which Android widgets don't handle well.
+* Each week row is now one fixed layout with the week number and 7 days, so the widget loads immediately.
+* Design: weekday header and days line up; today has a soft rounded fill and bold number; the selected day has an outline; Sunday is red and Saturday blue; days from other months are faded; small colored dots for events.
+* **Technical:** static `widget_full_calendar_row.xml` instead of `RemoteViews.addView()` in `RemoteViewsFactory.getViewAt()`; `FullCalendarWidgetService.kt`, `widget_full_calendar_layout.xml`; weekend colors #EF4444 and #3B82F6.
+
+#### Testing
+* Tested: `flutter test` (277 of 277) and `flutter analyze` (0 issues).
+* Not recorded: whether the widget was checked on a device after the fix.
 
 ## Android Home Screen Kanban Board Widget - 2026-08-27
 
-#### Issue / Enhancement
-* Users requested a dedicated Android Home Screen Widget for the Kanban Board, allowing them to view and navigate columns (*To Do*, *In Focus*, *Done*), complete tasks, and jump into the app's Kanban board directly from their launcher.
+#### Problems & User Requirements
+* Users asked for a home screen widget for the board: see the To Do, In Focus and Done columns, switch between them, complete tasks, and jump to the board in the app.
 
-#### Solutions & Verification
-* **Native Android RemoteViews & Service**:
-  * Implemented `KanbanWidgetProvider` (`android/app/src/main/kotlin/com/rocisapps/tasks/KanbanWidgetProvider.kt`) supporting theme-adaptive backgrounds (light/dark/amoled/glass), column switching (`To Do`, `In Focus`, `Done`), segment pill indicators with count badges, and deep link intents.
-  * Native state shift: Calculates and persists active column index shifts in SharedPreferences directly in Kotlin before notifying Dart, adhering to Android Home Widget project rules.
-  * Implemented `KanbanWidgetService` (`android/app/src/main/kotlin/com/rocisapps/tasks/KanbanWidgetService.kt`) with `RemoteViewsFactory` to parse `kanban_data` JSON and render cards with category strips, due date chips, priority tags, and interactive checkmarks.
-  * Created XML layouts and metadata: `res/layout/widget_kanban_layout.xml`, `res/layout/widget_kanban_item.xml`, `res/xml/kanban_widget_info.xml`.
-  * Registered provider and service in `AndroidManifest.xml`.
-* **Dart Data Serialization & Deep Linking**:
-  * Implemented `WidgetDataService.updateKanbanWidget()` in `lib/core/services/widget_data_service.dart` to split tasks into `column_todo`, `column_infocus`, and `column_done` and push payload to HomeWidget.
-  * Connected `kanban_sync` handler in `lib/core/services/background_handler.dart`.
-  * Added `open_kanban` and `task_detail` deep link handling in `lib/features/home/presentation/screens/home_screen.dart` to instantly launch and switch to Kanban board view.
-* **Testing & Verification**:
-  * Added unit test `test/core/services/widget_data_service_kanban_test.dart` verifying data serialization and column distribution.
-  * Ran full test suite `flutter test`: all 277/277 tests passed (100%).
-  * Ran `flutter analyze`: 0 issues found.
+#### Solutions Applied
+* A new Board widget with light, dark, AMOLED and glass themes, column tabs with counts, cards with category strip, due date, priority and a checkbox, and a tap that opens the board.
+* Switching columns is worked out and saved by the widget itself before telling the app (a project rule for widgets).
+* **Technical:** `KanbanWidgetProvider.kt`, `KanbanWidgetService.kt` (`kanban_data`), `widget_kanban_layout.xml`, `widget_kanban_item.xml`, `kanban_widget_info.xml`, `AndroidManifest.xml`; `WidgetDataService.updateKanbanWidget()` (`column_todo`, `column_infocus`, `column_done`); `kanban_sync` in `background_handler.dart`; `open_kanban` and `task_detail` in `home_screen.dart`.
+
+#### Testing
+* Tested: `test/core/services/widget_data_service_kanban_test.dart`; `flutter test` (277 of 277); `flutter analyze` (0 issues).
+* Not recorded: whether the widget was checked on a device.
 
 ## Interactive Kanban Board View Feature - 2026-08-27
 
-#### Issue / Enhancement
-* Users requested a visual, interactive Kanban Board view (`/enhance` Option 3) to organize tasks horizontally across customizable columns, supporting drag-and-drop workflow updates on both mobile and web.
+#### Problems & User Requirements
+* Users asked for a board view: tasks in columns side by side, moved by drag and drop, on phones and the web.
 
-#### Solutions & Verification
-* **Glassmorphic Kanban Cards & Columns**:
-  * Implemented `KanbanCard` (`lib/features/tasks/presentation/widgets/kanban/kanban_card.dart`) with `LongPressDraggable<Task>` (mobile touch-safe) and feedback preview, category tinting (10-18% tint via `GlassContainer`), priority indicators, due date badges, subtask indicators, and tap-to-open detail view.
-  * Implemented `KanbanColumn` (`lib/features/tasks/presentation/widgets/kanban/kanban_column.dart`) with `DragTarget<Task>`, empty placeholder state, scrollable task list, and quick task creation button.
-* **Flexible Multi-Dimensional Groupings**:
-  * Implemented `KanbanBoardView` (`lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart`) supporting 3 grouping modes:
-    1. **Status**: `To Do`, `In Focus` (today/overdue/pinned), `Done` (drops toggle completion).
-    2. **Priority**: `High`, `Medium`, `Low` (drops re-prioritize task).
-    3. **Category**: Dynamic columns per custom category + `Uncategorized` (drops re-categorize task).
-* **Multi-Platform Navigation Integration**:
-  * **Web**: Added dedicated "Board" tab in `WebHomeScreen` sidebar (`lib/features/home/presentation/screens/web_home_screen.dart`).
-  * **Mobile**: Added view switcher toggle icon in `HomeScreen` AppBar (`lib/features/home/presentation/screens/home_screen.dart`), toggling seamlessly between List View and Kanban Board View.
-* **Localization (i18n)**:
-  * Added full localization for all new keys (`boardView`, `listView`, `groupBy`, `groupByStatus`, `groupByPriority`, `groupByCategory`, `columnToDo`, `columnInFocus`, `columnDone`, `emptyColumn`, `uncategorized`, `highPriority`, `mediumPriority`, `lowPriority`) across all 8 supported languages (`en`, `he`, `es`, `de`, `fr`, `sv`, `ar`, `hi`).
-* **Testing & Verification**:
-  * Added widget tests in `test/features/tasks/presentation/widgets/kanban_board_test.dart` covering card rendering, column generation, mode switching (Status, Priority, Category), and task completion interactions.
-  * Ran `flutter test` (all 276/276 tests passing, 100%).
-  * Ran `flutter analyze` (0 issues found).
+#### Solutions Applied
+* A board with three ways to group: by status (To Do, In Focus = today, overdue or pinned, Done), by priority (High, Medium, Low), or by category (plus Uncategorized). Dropping a card in a column updates the task to match.
+* Cards show the category tint, priority, due date and subtasks, and open the task on tap. On phones, cards need a long press to drag so scrolling still works.
+* A "Board" tab on the web, and a list/board switch in the phone's top bar.
+* New strings in all 8 languages.
+* **Technical:** `KanbanCard` (`LongPressDraggable<Task>`), `KanbanColumn` (`DragTarget<Task>`), `KanbanBoardView` in `lib/features/tasks/presentation/widgets/kanban/`; `web_home_screen.dart`, `home_screen.dart`; ARB keys `boardView`, `listView`, `groupBy`, `groupByStatus`, `groupByPriority`, `groupByCategory`, `columnToDo`, `columnInFocus`, `columnDone`, `emptyColumn`, `uncategorized`, `highPriority`, `mediumPriority`, `lowPriority`.
+
+#### Testing
+* Tested: `test/features/tasks/presentation/widgets/kanban_board_test.dart` (cards, columns, grouping modes, completing); `flutter test` (276 of 276); `flutter analyze` (0 issues).
 
 ## Mobile Auth Reprompt Elimination & Android Navigation Bar Insets Fix - 2026-08-27
 
-#### Issue / Enhancement
-* On mobile devices, the app was repeatedly presenting users with interactive Google authentication / authorization dialogs on startup and during background sync.
-* Root cause 1: `GoogleOAuthManager._performSilentTokenRefresh()` and `AuthService._restoreGoogleUser()` were calling `authorizationClient.authorizeScopes(...)`, which triggers interactive system dialogs/activities in background startup and silent token refresh flows.
-* Root cause 2: `GoogleOAuthManager.googleTasksScopes` requested sensitive Web Calendar REST API scopes (`calendar`, `calendar.readonly`, `calendar.events`) on mobile devices, even though mobile handles Google Calendar natively via Android's `device_calendar` plugin.
-* On Android devices using 3-button navigation (Back, Home, Recents), the system navigation bar (height ~48dp) was covering and overlapping the app's floating glass bottom navigation bar.
-* Root cause 3: In `home_screen.dart`, `bottomNavigationBar` was wrapped in a fixed `EdgeInsets.only(bottom: 12)` without respecting `SafeArea` or system window bottom insets.
+#### Problems & User Requirements
+* On phones, Google sign-in and permission screens kept popping up at startup and during background sync.
+* On Android phones with the 3-button navigation bar, the system bar covered the app's floating bottom bar.
 
-#### Solutions & Verification
-* **Platform-Aware OAuth Scopes**: In [GoogleOAuthManager.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), configured `googleTasksScopes` to only request `email` and `https://www.googleapis.com/auth/tasks` on mobile, while keeping full REST API calendar scopes on Web (`kIsWeb`).
-* **Non-Interactive Silent Token Refresh**: In [GoogleOAuthManager.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart) and [AuthService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart), removed `authorizeScopes(...)` fallbacks from background token refresh and startup restoration routines. Background token fetching now strictly queries non-interactive `authorizationForScopes(...)`.
-* **System Window Insets Safe Navigation**: In [home_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/home_screen.dart), wrapped `bottomNavigationBar` in `SafeArea(top: false, ...)` so that the floating glass navigation bar and Floating Action Button (FAB) are dynamically offset above both 3-button system navigation bars and gesture navigation bars.
-* **Testing & Verification**:
-  * Added `test/features/home/home_screen_navigation_test.dart` verifying `HomeScreen` bottom navigation bar `SafeArea` protection under Android 3-button navigation insets.
-  * Updated `test/core/services/auth/google_oauth_manager_test.dart` verifying platform-specific mobile scopes.
-  * Ran `flutter test` (all 272/272 unit, widget, and property tests passing, 100%).
-  * Ran `flutter analyze` with 0 issues found.
+Story: How did you notice the bottom bar hidden under the system buttons? Was it on your own phone?
+
+#### Solutions Applied
+* Why the pop-ups: startup and background renewal asked Google for permissions in a way that opens a screen, and phones asked for Calendar access they didn't use (phones read the calendar from the device at that time).
+* Phones now ask only for email and Tasks access (the web keeps Calendar), and background renewal only checks quietly, never opening a screen. (Calendar access on phones came back on 2026-08-29; see "Mobile Google Calendar Direct API Integration".)
+* The bottom bar and "+" button now sit above the system navigation bar, whether it is 3 buttons or gestures.
+* **Technical:** `googleTasksScopes` by platform and removed `authorizeScopes(...)` fallbacks in favor of `authorizationForScopes(...)` in [google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart) and [auth_service.dart](../lib/core/services/auth_service.dart); `SafeArea(top: false)` instead of `EdgeInsets.only(bottom: 12)` around `bottomNavigationBar` in [home_screen.dart](../lib/features/home/presentation/screens/home_screen.dart).
+
+#### Testing
+* Tested: new `test/features/home/home_screen_navigation_test.dart` (bar stays clear of 3-button navigation); updated `google_oauth_manager_test.dart`; `flutter test` (272 of 272); `flutter analyze` (0 issues).
 
 ## Google Calendar Web Visibility & OAuth Session Fix - 2026-08-22
 
-#### Issue / Enhancement
-* Users on Web could not see their Google Calendar even after re-authenticating and granting all required scopes.
-* Root cause 1: In `CalendarService.getEvents()`, URLs were constructed via string interpolation and parsed with `Uri.parse()`. Subscribed calendars containing `#` in their ID (such as `he.israel#holiday@group.v.calendar.google.com` or `addressbook#contacts`) had their path split at the `#` fragment boundary by browsers, sending malformed requests to Google Calendar API that returned HTTP `404`/`403`.
-* Root cause 2: `CalendarService.getEvents()` threw an unhandled `GoogleTokenExpiredException` when *any* secondary/subscribed calendar failed with `403` or `404`, which caused `CalendarProvider.loadEvents()` to wipe out all events (including successfully fetched primary calendar events) and display the disconnected banner.
-* Root cause 3: In `AuthService._restoreGoogleUser()`, restoring `_googleUser` was skipped on Web (`kIsWeb`), preventing silent token renewal after the initial 55-minute OAuth token expired.
+#### Problems & User Requirements
+* On the web, users couldn't see their Google Calendar at all, even after signing in again and granting every permission.
 
-#### Solutions & Verification
-* **REST URL Safety with `Uri.https`**: In [CalendarService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart), migrated all REST API endpoints (`calendarList`, `events`, `createOrUpdateTaskEvent`, `deleteEvent`) to `Uri.https` with query parameter maps, preventing URI fragment truncation.
-* **Resilient Multi-Calendar Error Isolation**: In `CalendarService.getEvents()`, isolated secondary calendar `403`/`404` errors to log warnings and skip individual secondary calendars without aborting the loop or discarding primary calendar events. Only actual `401` responses (or complete primary failures) throw `GoogleTokenExpiredException`.
-* **Web OAuth Session Hydration & Silent Refresh**: In [AuthService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart) and [GoogleOAuthManager.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), enabled silent lightweight authentication on Web startup and in `_performSilentTokenRefresh()` so `_googleUser` is restored and access tokens renew automatically.
-* **Verification**: `flutter analyze` completed with 0 issues; all 271/271 unit, widget, and service tests passed.
+Story: How long did you spend re-signing in before you realized a holiday calendar with a "#" in its name was breaking everything?
+
+#### Solutions Applied
+* Why: subscribed calendars with "#" in their ID (for example the Israeli holidays calendar or the contacts birthday calendar) broke the request address, because the browser treats "#" as the start of a page anchor. Google answered with an error, and one failing calendar made the app throw away every event, including the main calendar's, and show the disconnected banner. Separately, the web never restored the Google user, so access couldn't be renewed after the first hour.
+* Request addresses are now built safely; a failing extra calendar is skipped with a warning; only a real "not authorized" counts as disconnected; the web restores the Google user and renews access quietly.
+* **Technical:** `Uri.https` with query maps for `calendarList`, `events`, `createOrUpdateTaskEvent`, `deleteEvent` in [calendar_service.dart](../lib/core/services/calendar_service.dart) (IDs like `he.israel#holiday@group.v.calendar.google.com`, `addressbook#contacts`); per-calendar 403/404 handling in `CalendarService.getEvents()`; `_restoreGoogleUser()` and `_performSilentTokenRefresh()` in [auth_service.dart](../lib/core/services/auth_service.dart) and [google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 271 of 271 tests passing.
 
 ## R8 / ProGuard Keep Rules Optimization - 2026-08-22
 
-#### Issue / Enhancement
-* Executed `/r8-analyzer optimize` workflow to audit and streamline ProGuard / R8 keep rules in `android/app/proguard-rules.pro`.
-* Identified overly broad and redundant keep rules that hindered R8 compiler optimizations (inlining, class merging, member stripping, and obfuscation).
-* Removed broad blanket rules:
-  * Package-wide `-keep class com.rocisapps.tasks.** { *; }` (AAPT2 natively extracts and retains all declared components from `AndroidManifest.xml`).
-  * Package-wide `-keep class io.flutter.** { *; }` and subpackage rules (embedded automatically by Flutter engine/plugin AARs).
-  * Google Play Services Auth & Common rules (embedded in respective library AAR consumer rules).
-  * Redundant `AppWidgetProvider` and `RemoteViewsService` keeps (handled natively by AAPT2 manifest rules).
-  * Inapplicable Dart Hive rules.
-* Retained `-assumenosideeffects class android.util.Log` (log stripping in release) and `-dontwarn com.google.android.play.core.**`.
+#### Problems & User Requirements
+* The Android code shrinker's "keep" rules were too broad, so it couldn't shrink or optimize much.
 
-#### Solutions & Verification
-* **Optimized Rules**: Updated [android/app/proguard-rules.pro](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/proguard-rules.pro) with minimal, surgical rules.
-* **Verification**: Ran `flutter analyze` (0 issues), `flutter test` (271/271 passed, 100%), and `flutter build appbundle --release` (successfully built `app-release.aab` with R8 Full Mode optimization).
+#### Solutions Applied
+* Broad rules that kept the whole app package, all of Flutter, Google Play Services, widget classes and Hive were removed, because the build tools and libraries already keep what they need. Kept: removing log calls from release builds, and silencing warnings for Play Core.
+* **Technical:** [proguard-rules.pro](../android/app/proguard-rules.pro); removed `-keep class com.rocisapps.tasks.** { *; }` and `-keep class io.flutter.** { *; }`; kept `-assumenosideeffects class android.util.Log` and `-dontwarn com.google.android.play.core.**`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 271 of 271 tests passing, and a release app bundle builds.
+* Not recorded: whether the shrunk release build was run on a device.
+
 
 ## App Launch Crash Resolution: SecureStorage Keystore Resilience & QuickActions Drawables - 2026-08-22
 
-#### Issue / Enhancement
-* App was crashing immediately upon launch when launched as a release build.
-* Root cause 1: `EncryptionService` was calling `_secureStorage.read()` without `resetOnError: true`. Any Keystore corruption or signature mismatch threw an unhandled `KeyStoreException` / `BadPaddingException` during `_initEncryption()`, causing `AppInitializer.initialize()` to crash before `runApp()`.
-* Root cause 2: `QuickActionsService.initialize()` registered shortcuts with icon names (`ic_add`, `ic_delete`, `ic_sync`) that did not exist in Android's drawable resources, and was not wrapped in a try/catch, causing `ShortcutManager` resource lookup failures.
-* Root cause 3: Unhandled errors or timeout in secondary services inside `AppInitializer.initialize()` rethrew to `main()`, aborting Flutter execution before the root widget tree could mount.
+#### Problems & User Requirements
+* Release builds of the app crashed immediately on launch.
 
-#### Solutions & Verification
-* **Keystore Resilience**: Updated [EncryptionService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/encryption_service.dart) to use `AndroidOptions(resetOnError: true)` and catch Keystore read failures, automatically resetting corrupted storage and falling back to a securely generated key rather than crashing the app.
-* **Shortcut Drawables & Safe Init**: Added vector drawables [ic_add.xml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/ic_add.xml), [ic_delete.xml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/ic_delete.xml), and [ic_sync.xml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/ic_sync.xml) to `res/drawable/` and wrapped [QuickActionsService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/quick_actions_service.dart) initialization in a try-catch block.
-* **Guaranteed Startup**: In [AppInitializer.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/app_initializer.dart) and [main.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/main.dart), made secondary service timeouts non-fatal and wrapped `AppInitializer.initialize()` in `main()` to ensure `runApp(const AppRoot())` is always called.
-* **Verification**: Ran `flutter analyze` (0 issues), `flutter test` (271/271 passed), and verified successful Gradle compile and Shorebird release build.
+Story: How did you find out release builds crashed on launch? Was it right before a release? What did you check first?
 
+#### Solutions Applied
+* Why: reading the encryption key from secure storage could fail (for example after Android's key store was damaged or the app's signature changed), and that error wasn't caught, so startup crashed before the first screen. The home screen shortcuts pointed to icons that didn't exist. And any error or time-out in a secondary service at startup stopped the app from starting at all.
+* A broken key store is now reset and a new key is made instead of crashing.
+* The missing shortcut icons were added, and shortcut setup can't crash the app.
+* Secondary services can fail or time out without stopping startup; the app always reaches its first screen.
+* **Technical:** `AndroidOptions(resetOnError: true)` in [encryption_service.dart](../lib/core/services/encryption_service.dart) (`KeyStoreException`/`BadPaddingException` in `_initEncryption()`); [ic_add.xml](../android/app/src/main/res/drawable/ic_add.xml), [ic_delete.xml](../android/app/src/main/res/drawable/ic_delete.xml), [ic_sync.xml](../android/app/src/main/res/drawable/ic_sync.xml); try/catch in [quick_actions_service.dart](../lib/core/services/quick_actions_service.dart); [app_initializer.dart](../lib/core/services/app_initializer.dart) and [main.dart](../lib/main.dart) always call `runApp(const AppRoot())`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 271 of 271 tests passing; the Gradle build and a Shorebird release build succeed.
+* Not recorded: whether the fixed release build was launched on a device.
 
 ## Android Gradle Plugin 9 (AGP 9), Gradle 9.1.0 & Kotlin 2.3.20 Upgrade - 2026-08-22
 
-#### Issue / Enhancement
-* Upgraded Android build system to Android Gradle Plugin (AGP) version `9.0.1`, Gradle wrapper `9.1.0`, and Kotlin Gradle Plugin `2.3.20` following the `/agp-9-upgrade` workflow.
-* Migrated root `build.gradle.kts` configuration logic from deprecated `com.android.build.gradle.BaseExtension` to public `com.android.build.api.dsl.CommonExtension`.
-* Configured `android.newDsl=false` and `android.builtInKotlin=false` in `android/gradle.properties` to ensure binary compatibility with third-party Flutter plugin Gradle hooks (`dev.flutter.flutter-gradle-plugin`, `cloud_firestore`, etc.) that currently reference legacy extension types.
+#### Problems & User Requirements
+* Upgrade the Android build tools (no user-visible change).
 
-#### Solutions & Verification
-* **Gradle Wrapper**: Updated [android/gradle/wrapper/gradle-wrapper.properties](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/gradle/wrapper/gradle-wrapper.properties) to `gradle-9.1.0-all.zip`.
-* **Plugin Versions**: Updated [android/settings.gradle.kts](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/settings.gradle.kts) to `id("com.android.application") version "9.0.1"` with `id("org.jetbrains.kotlin.android") version "2.3.20"`.
-* **DSL & Kotlin Compile**: Updated [android/build.gradle.kts](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/build.gradle.kts) to use `CommonExtension` with `compileSdk = 36` and direct `KotlinCompile` task configuration.
-* **Verification**: Verified `./gradlew help` (`BUILD SUCCESSFUL`), `./gradlew build --dry-run` (`BUILD SUCCESSFUL`), `flutter analyze` (0 issues), and `flutter test` (271/271 tests passing).
+#### Solutions Applied
+* Android Gradle Plugin 9.0.1, Gradle 9.1.0 and Kotlin 2.3.20. Two compatibility switches were left on because some Flutter plugins still use the old build APIs.
+* **Technical:** [gradle-wrapper.properties](../android/gradle/wrapper/gradle-wrapper.properties), [settings.gradle.kts](../android/settings.gradle.kts), [build.gradle.kts](../android/build.gradle.kts) (`CommonExtension` instead of `BaseExtension`, `compileSdk = 36`); `android.newDsl=false`, `android.builtInKotlin=false` in `android/gradle.properties`.
+
+#### Testing
+* Tested: `./gradlew help` and `./gradlew build --dry-run` succeed; `flutter analyze` (0 issues); 271 of 271 tests passing.
 
 ## Side-by-Side Calendar Month Navigation, Date Selection & Dynamic Accent Colors - 2026-08-22
 
-#### Issue / Enhancement
-* Side-by-side Month + Agenda widget was not switching month grid when pressing next/previous month (title changed but grid stayed static) because Kotlin was relying on Dart's static cached grid for offset 0.
-* Day click in the month grid always defaulted to Sunday because all 7 child day views in `widget_month_agenda_row.xml` shared the same view ID dynamically added via `addView`, causing Android RemoteViews click dispatcher to match the first child.
-* Switching to the Calendar or Settings screen inside the app crashed due to `LazyInitializationWidget` state violations, `displayName?[0]` RangeError on empty strings, and unsafe `availableCalendars` lookup.
-* Widget highlight colors still showed purple references instead of reading and applying the user's chosen accent color from Widget Customization settings.
+#### Problems & User Requirements
+* On the Month & Agenda widget, next and previous month changed the title but not the days.
+* Tapping any day in that widget always selected Sunday.
+* Opening the Calendar or Settings screen in the app could crash.
+* Widgets still used purple instead of the accent color chosen in widget settings.
 
-#### Solutions & Verification
-* **Native Month Grid Generation**: In [MonthAgendaWidgetService.kt](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetService.kt), `MonthAgendaGridFactory` now natively computes the 42-day month grid using `Calendar` + `PREF_MONTH_OFFSET`, instantly updating the grid on next/prev month clicks and cross-referencing event dots from agenda data.
-* **Unique Day Cell View IDs**: In [widget_month_agenda_row.xml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_month_agenda_row.xml), defined 7 static child cells with unique IDs (`widget_month_day_0` .. `widget_month_day_6`, `widget_month_bg_0` .. `widget_month_bg_6`, `widget_month_text_0` .. `widget_month_text_6`, `widget_month_dot_0` .. `widget_month_dot_6`), enabling 100% accurate per-day selection via fill-in intents.
-* **In-App Navigation Stability**: In [home_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/home_screen.dart), removed `LazyInitializationWidget` and mounted `CalendarScreen` directly in `PageView`. In [settings_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/settings_screen.dart) and [web_home_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart), added `displayName.isNotEmpty` checks before accessing `[0]`. In [calendar_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/screens/calendar_screen.dart), made calendar lookups safe and bounded TableCalendar dates.
-* **Dynamic Widget Accent Color**: In `MonthAgendaWidgetService.kt`, `TodayAgendaWidgetService.kt`, `TimelineAgendaWidgetService.kt`, `UpNextWidgetProvider.kt`, `QuickActionWidgetProvider.kt`, and `widget_customization_screen.dart`, all widgets read `full_calendar_highlight_color` (defaulting to Modern Indigo `#6366F1`) and dynamically apply it to highlights, indicators, priority badges, and button tints. Replaced default purple in `CalendarColorService` with Sky Blue (`#0284C7`).
-* **Verification**: Ran `flutter analyze` (0 issues), `flutter test` (271/271 passed), and `gradlew compileDebugKotlin` (BUILD SUCCESSFUL).
+Story: Tapping any day selected Sunday. How did you work out why?
 
+#### Solutions Applied
+* Why the days didn't change: the widget reused the app's saved grid instead of working out the new month. Why Sunday: the 7 day cells in a row were added in code with the same ID, so Android matched every tap to the first one.
+* The widget now works out the 42 days of each month itself, and each day cell has its own ID, so taps select the right day.
+* The app crashes were fixed: the calendar screen loads normally, an empty display name no longer crashes, and calendar lookups and date ranges are safe.
+* All widgets use the chosen accent color (default indigo #6366F1); the app's default calendar purple became sky blue (#0284C7).
+* **Technical:** `MonthAgendaGridFactory` with `PREF_MONTH_OFFSET` in [MonthAgendaWidgetService.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetService.kt); IDs `widget_month_day_0..6` and others in [widget_month_agenda_row.xml](../android/app/src/main/res/layout/widget_month_agenda_row.xml); removed `LazyInitializationWidget` in [home_screen.dart](../lib/features/home/presentation/screens/home_screen.dart); `displayName.isNotEmpty` in [settings_screen.dart](../lib/features/home/presentation/screens/settings_screen.dart) and [web_home_screen.dart](../lib/features/home/presentation/screens/web_home_screen.dart); [calendar_screen.dart](../lib/features/calendar/presentation/screens/calendar_screen.dart); `full_calendar_highlight_color` read by the widget services and `widget_customization_screen.dart`; `CalendarColorService`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 271 of 271 tests passing, `compileDebugKotlin` succeeds.
 
 ## Android Widgets Task Filtering, Contrast & Layout Collision Resolution - 2026-08-22
 
-#### Issue / Enhancement
-* Completed/deleted tasks were appearing in Today Agenda, Month Agenda, and Timeline widgets because `isCompleted` was not filtered. Undated tasks were leaking across date filters.
-* Widget text was unreadable in default/system theme because Kotlin services evaluated `else` to `#1C1C1E` (dark grey) on top of `#B3000000` (dark glass background).
-* Default widget color fallbacks in `WidgetDataService.dart`, `colors.xml`, and drawables used purple `#6C63FF` / `#BB86FC` (violating Purple Ban).
-* Quick Actions widget was displaying stat number text directly on top of the circular chart bitmap image due to conflicting FrameLayout positioning.
-* Side-by-side calendar was missing event dates because `updateTodayAgendaWidget` range was restricted to 30 days and had invisible dark text.
+#### Problems & User Requirements
+* Completed and deleted tasks showed in the Today Agenda, Month Agenda and Timeline widgets, and tasks without a date leaked into date views.
+* Widget text was dark grey on a dark background with the default theme, so it couldn't be read.
+* Default widget colors were purple, against the project's "no purple" rule.
+* The Quick Actions widget showed its numbers on top of its chart.
+* The Month & Agenda widget missed event dates (only 30 days were loaded) and had invisible text.
 
-#### Solutions & Verification
-* **Task Filtering**: In [lib/core/services/widget_data_service.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/widget_data_service.dart), filtered out all completed (`!t.isCompleted`) and deleted tasks across all widget update methods. Bound undated tasks specifically to today (`dateDisplay: yyyy-MM-dd`) and expanded the sync window to [-60, +120] days.
-* **Contrast & Purple Ban**: Updated `values/colors.xml`, `values-night/colors.xml`, and all widget drawables (`widget_pill_bg.xml`, `widget_selected_background.xml`, `widget_selected_today_background.xml`, `widget_today_background.xml`, `ic_check_circle_filled.xml`) with Modern Indigo (`#6366F1`) and pure white text (`#FFFFFF`) with `#94A3B8` secondary contrast.
-* **Kotlin Services Text Color**: In `MonthAgendaWidgetService.kt`, `TodayAgendaWidgetService.kt`, `TimelineAgendaWidgetService.kt`, `UpNextWidgetProvider.kt`, and `QuickActionWidgetProvider.kt`, default/dark themes resolve text to `#FFFFFF` for guaranteed contrast on dark glass backgrounds.
-* **Quick Actions Overlap**: In `QuickActionWidgetProvider.kt` and `widget_quick_action_layout.xml`, conditionally hide the stat text container when the circular chart bitmap is rendered.
-* **Verification**: Ran `flutter analyze` (0 issues) and `flutter test` (271/271 tests passing).
+#### Solutions Applied
+* Widgets skip completed and deleted tasks; tasks without a date count as today; widgets load 60 days back and 120 days ahead.
+* Text is white with a light grey for secondary text on dark backgrounds; purple defaults became indigo.
+* Quick Actions hides the numbers when the chart is shown.
+* **Technical:** [widget_data_service.dart](../lib/core/services/widget_data_service.dart); `values/colors.xml`, `values-night/colors.xml`, `widget_pill_bg.xml`, `widget_selected_background.xml`, `widget_selected_today_background.xml`, `widget_today_background.xml`, `ic_check_circle_filled.xml` (#6366F1 instead of #6C63FF and #BB86FC); `MonthAgendaWidgetService.kt`, `TodayAgendaWidgetService.kt`, `TimelineAgendaWidgetService.kt`, `UpNextWidgetProvider.kt`, `QuickActionWidgetProvider.kt`, `widget_quick_action_layout.xml`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 271 of 271 tests passing.
 
 ## CI/CD Google Services, FirebaseConfig & Crashlytics Mapping Resolution - 2026-08-22
 
-#### Issue / Enhancement
-* CI build failed on `Execution failed for task ':app:processReleaseGoogleServices' > File google-services.json is missing.` during `flutter build appbundle --release`.
-* Local release builds failed on `Execution failed for task ':app:uploadCrashlyticsMappingFileRelease' > java.net.UnknownHostException (firebasecrashlyticssymbols.googleapis.com)` during offline/restricted internet builds.
-* Root cause: `android/app/google-services.json` was ignored in `.gitignore` without a template file, and Crashlytics attempted network uploads of obfuscation maps synchronously during Gradle packaging.
+#### Problems & User Requirements
+* The CI release build failed because the Firebase config file for Android was missing (it is kept out of git and had no example file).
+* Local release builds failed without internet, because Crashlytics tried to upload its code map during the build.
 
-#### Solutions & Verification
-* Created [android/app/google-services.json.example](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/google-services.json.example) containing valid schema placeholders for package `com.rocisapps.tasks`.
-* Configured `mappingFileUploadEnabled = false` inside `buildTypes.release` in [android/app/build.gradle.kts](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/build.gradle.kts) to prevent offline release packaging failures.
-* Created `scripts/setup_ci_configs.py` with multi-format validation (Base64 vs raw string, JSON syntax check, and automatic example fallback) to eliminate CI `MalformedJsonException` errors.
-* Updated [.github/workflows/flutter-ci.yml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/.github/workflows/flutter-ci.yml) to run `python scripts/setup_ci_configs.py` and build installable release APKs (`app-release.apk`).
-* Verified with `flutter build appbundle --release` (successfully compiled in 181.7s) and `flutter test` (271/271 passing).
+#### Solutions Applied
+* An example Firebase config file was added, and CI fills in the real one from a secret, checking its format and falling back to the example.
+* Crashlytics no longer uploads the code map during the build.
+* CI now builds an installable release APK.
+* **Technical:** [google-services.json.example](../android/app/google-services.json.example); `mappingFileUploadEnabled = false` in [build.gradle.kts](../android/app/build.gradle.kts); `scripts/setup_ci_configs.py` (Base64 or raw, JSON check, example fallback); [flutter-ci.yml](../.github/workflows/flutter-ci.yml).
+
+#### Testing
+* Tested: `flutter build appbundle --release` succeeds (181.7 s); 271 of 271 tests passing.
 
 ## Android Free 1-Widget Limit & Side-by-Side Calendar Integration - 2026-08-22
 
-#### Issue / Enhancement
-* Free users 1-widget limit was bypassed in debug runs due to `BuildConfig.DEBUG` / `FLAG_DEBUGGABLE` check in `WidgetLimitHelper.kt`.
-* Side-by-side Month & Agenda widget needed comprehensive Google Calendar integration (multi-day event spans, true calendar colors, and full date range coverage).
+#### Problems & User Requirements
+* The free plan's one-widget limit didn't apply in debug builds, so it couldn't be tested.
+* The Month & Agenda widget needed full Google Calendar support: events over several days, real calendar colors and the whole date range.
 
-#### Solutions & Verification
-* Updated `WidgetLimitHelper.isWidgetAllowed` to strictly check `isPremium` across all 7 providers. Non-primary widgets for free users display the `widget_pro_overlay` paywall banner while keeping adapters bound.
-* Synchronized `is_premium` state to `HomeWidget` in `SubscriptionService.init()` and during updates.
-* Enhanced `WidgetDataService.updateTodayAgendaWidget` and `updateMonthAgendaWidget` to fetch calendar colors via `_calendarService.getCalendarColors()` and expand multi-day event spans across each date they cover.
-* Verified with `flutter analyze` (0 issues) and `flutter test` (271/271 passing).
+#### Solutions Applied
+* The limit now depends only on Pro status, for all 7 widgets. Extra widgets on the free plan show the Pro banner. The app tells the widgets whether the user is Pro.
+* The Month & Agenda and Today Agenda widgets use the real calendar colors and show multi-day events on every day they cover.
+* **Technical:** `WidgetLimitHelper.isWidgetAllowed` (removed the `BuildConfig.DEBUG`/`FLAG_DEBUGGABLE` check), `widget_pro_overlay`; `is_premium` saved to HomeWidget in `SubscriptionService.init()`; `WidgetDataService.updateTodayAgendaWidget` and `updateMonthAgendaWidget` with `_calendarService.getCalendarColors()`.
 
-
-
-
+#### Testing
+* Tested: `flutter analyze` (0 issues), 271 of 271 tests passing.
 
 ## Lemon Squeezy Production Checkout URLs & Lifetime Web Paywall UI - 2026-08-21
 
-#### Goals / Requirements
-* **Production Lemon Squeezy URLs**:
-  * Updated [lib/core/config/app_config.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_config.dart) with live Lemon Squeezy checkout URLs for Monthly (`5833ecbc-c8c9-4044-974c-782c1fd47e4b`), Yearly (`9afcddf6-d31c-4031-8d49-38e4afdbcee4`), and Lifetime (`40f6b2af-ab2f-4bef-ab3f-32da7f417930`) plans.
-* **3-Tier Web Paywall UI**:
-  * Integrated **Lifetime Pro** option (`_buildPlanCard` index 2) alongside Monthly and Yearly in [lib/features/premium/presentation/screens/paywall_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/premium/presentation/screens/paywall_screen.dart).
-  * Added responsive `FittedBox` text scaling, compact padding, and "Best Value" badge.
-  * Added full localization for Lifetime plan title, price, and badge across all 8 supported languages (`en`, `he`, `es`, `fr`, `de`, `ar`, `sv`, `hi`).
-* **Verification**:
-  * `flutter analyze` completed with 0 issues.
-  * All 271/271 unit and widget tests passed (100%).
+#### Problems & User Requirements
+* Switch the web checkout to the live Lemon Squeezy store and offer a Lifetime plan.
 
-## Version 0.2.10+81 & Kotlin 2.2.20 Upgrade - 2026-08-21
+#### Solutions Applied
+* The web paywall links to the live Monthly, Yearly and Lifetime checkouts.
+* It shows three plans, with "Best Value" on Lifetime, and text that shrinks to fit. Lifetime texts in all 8 languages.
+* **Technical:** checkout URLs in [app_config.dart](../lib/core/config/app_config.dart); `_buildPlanCard` (index 2) and `FittedBox` in [paywall_screen.dart](../lib/features/premium/presentation/screens/paywall_screen.dart).
 
-#### Goals / Requirements
-* **Version Alignment**:
-  * Synchronized app version across [pubspec.yaml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/pubspec.yaml) (`0.2.10+81`), [lib/core/config/app_config.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_config.dart) (`0.2.10`), and [docs/CHANGELOG.md](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/docs/CHANGELOG.md) (`## [0.2.10+81] - 2026-08-21`).
-* **Android Build Fix**:
-  * Upgraded Kotlin Gradle Plugin (`org.jetbrains.kotlin.android`) in [android/settings.gradle.kts](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/settings.gradle.kts) from `2.1.10` to `2.2.20` to fulfill Flutter's minimum supported version requirement for Android Gradle builds.
+#### Testing
+* Tested: `flutter analyze` (0 issues), 271 of 271 tests passing.
+* Not recorded: whether a live purchase was tried.
+
+## Version 0.2.10+81 & Kotlin 2.2.20 Upgrade - 2026-08-21 (0.2.10+81)
+
+#### Problems & User Requirements
+* The Android build needed a newer Kotlin version than the project used (Flutter's minimum had moved).
+
+#### Solutions Applied
+* Kotlin raised from 2.1.10 to 2.2.20, and the version set to 0.2.10+81 everywhere.
+* **Technical:** [settings.gradle.kts](../android/settings.gradle.kts) (`org.jetbrains.kotlin.android`); [pubspec.yaml](../pubspec.yaml), [app_config.dart](../lib/core/config/app_config.dart), [CHANGELOG.md](../docs/CHANGELOG.md).
+
+#### Testing
+* Not recorded.
 
 ## UI/UX Pro Max: 5-Pillar App-Wide Interaction & Aesthetics Enhancement Suite - 2026-08-21
 
-#### Goals / Requirements
-* **Quick Date Chips in Task Creation & Edit (`add_task_screen.dart`)**:
-  * Added 1-tap dynamic date chips (`Today`, `Tomorrow`, `This Weekend`, `Next Week`) above the custom date picker with active selection highlighting, checkmark toggle, and tactile haptic response.
-* **Multi-Color Category Calendar Dots (`calendar_screen.dart`)**:
-  * Upgraded calendar markers from stacked uniform bars to a centered horizontal cluster of distinct colored dots derived from task category colors and device/Google calendar colors with `+N` badge support when >3 events.
-  * Added `SingleChildScrollView` wrapper to empty state prevents any bottom overflow on smaller heights.
-* **Empty State Starter Templates & Collapsible Completed Section (`task_list_screen.dart`)**:
-  * Added 4 interactive quick-starter templates (`🛒 Grocery & Shopping List`, `💻 Work Sprint Task`, `🌅 Daily Routine`, `📚 Study & Assignment`) with subtasks and instant 1-tap creation.
-  * Re-architected task list into active tasks and an accordion-style `ExpansionTile` for completed tasks (`Completed (X)`), keeping focus on pending work.
-  * Added celebratory `_buildCelebrationBanner` ("All done for today! 🎉") when all tasks are complete.
-* **Modern Segmented Pills in Sort & Filter Sheet (`task_sort_filter_sheet.dart` & `task_provider.dart`)**:
-  * Replaced vertical radio buttons with horizontal segmented sort pill buttons.
-  * Added `resetAllFilters()` method in `TaskProvider` and a 1-tap "Reset All" action in the header when filters/sort are active.
-* **Inline Quick Reschedule Menu on Task Tiles (`task_tile.dart`)**:
-  * Enabled direct tap interaction on due date chips opening a quick reschedule bottom sheet with `+1 Day`, `+1 Week`, and contextual `Move to Today` options.
-* **Automated Verification**:
-  * `flutter analyze` completed with **0 issues found** (clean codebase).
-  * Full test suite: **271/271 tests passing (100%)** including new widget tests in `test/features/tasks/presentation/widgets/quick_date_chips_test.dart`, `task_sort_filter_sheet_test.dart`, `task_tile_reschedule_test.dart`, and `test/features/calendar/presentation/calendar_screen_test.dart`.
+#### Problems & User Requirements
+* A round of interaction and design improvements across the app (the trigger is not recorded beyond the project's `/ui-ux-pro-max` design skill named in the title).
 
-#### Goals / Requirements
-* **Multi-Widget Live Preview Switcher in `WidgetCustomizationScreen`**:
-  * Implemented an interactive horizontal switcher allowing users to preview and configure all 6 Android home widgets (Full Calendar, Day Agenda, Month & Agenda, Schedule Timeline, Quick Actions, and Up Next Pill).
-  * Built dynamic, pixel-accurate live preview mockups that adapt in real time to the selected theme (System, Light, Dark, Glassmorphic) and custom accent color with smooth animated transitions.
-* **Tactile Micro-Interactions & Haptics**:
-  * Integrated `HapticFeedback.selectionClick()` on bottom navigation tab selection, PageView swipe transitions, and widget picker toggles.
-  * Added `HapticFeedback.lightImpact()` on Floating Action Button (FAB) and empty state creation triggers.
-* **Elevated Empty State Experiences**:
-  * Upgraded zero-task and empty calendar day states with themed iconography badges, supportive copy, and direct one-tap action triggers (`AddTaskScreen` pre-populated with `initialDueDate`).
-* **Automated Verification**: `flutter analyze` completed with 0 issues; all 262/262 automated tests passing (100%).
+#### Solutions Applied
+* New-task screen: one-tap date chips (Today, Tomorrow, This Weekend, Next Week).
+* Calendar: days show a row of dots in each task's category or calendar color, with "+N" past 3; the empty day view scrolls instead of overflowing.
+* Task list: 4 starter templates when the list is empty (Grocery & Shopping, Work Sprint, Daily Routine, Study & Assignment), completed tasks folded into a "Completed (N)" section, and an "All done for today! 🎉" banner.
+* Sort and filter: pill buttons instead of radio buttons, and a "Reset All" button.
+* Tapping a task's due date opens a quick reschedule menu (+1 day, +1 week, Move to Today).
+* **Technical:** `add_task_screen.dart`, `calendar_screen.dart`, `task_list_screen.dart` (`ExpansionTile`, `_buildCelebrationBanner`), `task_sort_filter_sheet.dart`, `TaskProvider.resetAllFilters()`, `task_tile.dart`.
 
+#### Testing
+* Tested: new widget tests `quick_date_chips_test.dart`, `task_sort_filter_sheet_test.dart`, `task_tile_reschedule_test.dart`, `calendar_screen_test.dart`; `flutter analyze` (0 issues); 271 of 271 tests passing.
+
+## Widget Preview Gallery, Haptics & Empty States - 2026-08-21
+
+This entry was inside the previous one in the old file. Its date comes from commit `12fc244` ("multi-widget live preview gallery, tactile haptics, and elevated empty states").
+
+#### Problems & User Requirements
+* Unclear from the code what prompted it. The work adds previews of every widget to widget settings, more vibration feedback, and better empty screens.
+
+#### Solutions Applied
+* Widget settings has a switcher to preview and set up all 6 home screen widgets (Full Calendar, Day Agenda, Month & Agenda, Schedule Timeline, Quick Actions, Up Next), and the previews follow the chosen theme and accent color live.
+* Light vibrations on tab changes, swipes between pages, the widget picker, the "+" button and empty-state buttons.
+* Empty task lists and empty calendar days have an icon, a short message and a button that opens a new task (for that day).
+* **Technical:** `WidgetCustomizationScreen`; `HapticFeedback.selectionClick()` and `lightImpact()`; `AddTaskScreen` with `initialDueDate`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 262 of 262 tests passing.
 
 ## ROCIs-Schedule: 8-Language Localization Suite Parity - 2026-08-20
 
-#### Goals / Requirements
-* **8-Language Parity with ROCIs-tasks**:
-  * Implemented complete localized translations for all 8 supported languages: **English (`en`)**, **Hebrew (`he`)**, **Spanish (`es`)**, **German (`de`)**, **French (`fr`)**, **Arabic (`ar`)**, **Hindi (`hi`)**, and **Swedish (`sv`)**.
-  * Full support for Right-To-Left (RTL) layouts in Arabic and Hebrew.
-  * Added language selector modal in `SettingsScreen` supporting System Default and all 8 languages with native display names (English, עברית, Español, Deutsch, Français, العربية, हिन्दी, Svenska).
-  * Registered `AppLocalizations.supportedLocales` in `MaterialApp.router`.
-* **Automated Testing**: Added `test/unit/l10n_test.dart` verifying all 8 language translations and delegates. 36/36 tests passing in `ROCIs-Schedule` with 0 analyzer issues across both projects.
+This entry is about ROCIs Schedule, the sister app, not ROCIs Tasks.
+
+#### Problems & User Requirements
+* Give ROCIs Schedule the same 8 languages as ROCIs Tasks.
+
+#### Solutions Applied
+* Full translations in English, Hebrew, Spanish, German, French, Arabic, Hindi and Swedish, with right-to-left layouts for Arabic and Hebrew, and a language picker in Settings (system default or any of the 8).
+* **Technical:** `AppLocalizations.supportedLocales` in `MaterialApp.router`; `SettingsScreen`.
+
+#### Testing
+* Tested: `test/unit/l10n_test.dart`; 36 of 36 ROCIs Schedule tests passing; no analyzer issues in either project.
 
 ## ROCIs-Schedule: Full Auth Suite & Guest Mode Parity - 2026-08-20
 
-#### Goals / Requirements
-* **Release Keystore Error Resolution**: Fixed trailing whitespace in `ROCIs-Schedule/android/key.properties` (`storePassword=<password> `) and verified keystore fingerprints via `keytool` (SHA-1: `90:98:BD:98:55:EB:EB:4E:E7:3C:1A:40:4E:DA:55:D1:06:CC:5E:E8`).
-* **Complete Auth Feature Parity with ROCIs-tasks**:
-  * Added Email & Password authentication (`signInWithEmailAndPassword`, `signUpWithEmailAndPassword`, and `sendPasswordResetEmail`) in `AuthService`.
-  * Implemented seamless **Guest Mode** (`continueAsGuest`, `isGuest`, `effectiveUserId = 'guest'`) allowing offline local use of the app without mandatory login.
-  * Overhauled `LoginScreen` with top-bar "Skip for now" / Guest action, email & password fields with password visibility toggle, forgot password action, divider, Google Sign-In button, and link to register.
-  * Created `RegisterScreen` (`/register`) with matching password validation and smooth onboarding redirection.
-  * Updated `ProfileScreen` and `SettingsScreen` to handle guest mode gracefully with dedicated call-to-action cards ("Sign in to sync your schedule").
-  * Added localized strings in English and Hebrew in `app_localizations.dart`.
-* **Automated Testing**: 26/26 tests passing in `ROCIs-Schedule` and 262/262 tests passing in `ROCIs-tasks` with 0 analyzer issues across both codebases.
+This entry is about ROCIs Schedule, not ROCIs Tasks.
+
+#### Problems & User Requirements
+* ROCIs Schedule's release signing failed.
+* ROCIs Schedule only had Google sign-in; it should match ROCIs Tasks (email and password, and a guest mode).
+
+#### Solutions Applied
+* Why signing failed: a space at the end of the keystore password line. It was removed and the signing key was checked with `keytool`.
+* Email and password sign-in, sign-up and password reset; a guest mode to use the app offline without an account.
+* A new login screen ("Skip for now", email and password, forgot password, Google button, link to register), a register screen, and guest-friendly profile and settings ("Sign in to sync your schedule").
+* **Technical:** `ROCIs-Schedule/android/key.properties` (`storePassword`); `AuthService` (`signInWithEmailAndPassword`, `signUpWithEmailAndPassword`, `sendPasswordResetEmail`, `continueAsGuest`, `isGuest`, `effectiveUserId = 'guest'`); `LoginScreen`, `RegisterScreen` (`/register`), `ProfileScreen`, `SettingsScreen`; English and Hebrew strings in `app_localizations.dart`.
+
+#### Testing
+* Tested: 26 of 26 ROCIs Schedule tests and 262 of 262 ROCIs Tasks tests passing; no analyzer issues.
 
 ## ROCIsApps Ecosystem: ROCIs Schedule Cross-App Synergy & Deep Linking - 2026-08-20
 
-#### Goals / Requirements
-* **Deep Linking URL Scheme**: Configured `rocisschedule://` custom URI scheme and `https://schedule.rocisapps.com` app links in Android Manifest with query visibility (`<queries>`) for `com.rocisapps.tasks` and `rocistasks://`.
-* **CrossAppBridgeService**: Created `CrossAppBridgeService` in `ROCIs-Schedule` enabling 1-tap assignment export (`sendAssignmentToTasks`) and launching `ROCIs-tasks` with automated fallback to Google Play Store and web.
-* **Assignment Export UI**: Added "Send to ROCIs Tasks" button on assignment cards in `AssignmentListScreen` with micro-haptic response and feedback snackbars.
-* **Ecosystem Settings**: Added "ROCIs Suite Ecosystem" section in `SettingsScreen` allowing direct cross-app navigation to `ROCIs Tasks`.
-* **Automated Testing**: 22/22 tests passing in `ROCIs-Schedule` and 262/262 tests passing in `ROCIs-tasks` with 0 analyzer issues across both projects.
+This entry is mostly about ROCIs Schedule.
+
+#### Problems & User Requirements
+* Let ROCIs Schedule send assignments to ROCIs Tasks and open it directly.
+
+#### Solutions Applied
+* ROCIs Schedule can be opened by link (`rocisschedule://` and `https://schedule.rocisapps.com`) and can see whether ROCIs Tasks is installed.
+* A "Send to ROCIs Tasks" button on each assignment opens ROCIs Tasks with the assignment, or the Play Store or web app if it isn't installed.
+* A "ROCIs Suite Ecosystem" section in ROCIs Schedule's settings.
+* **Technical:** Android manifest with `<queries>` for `com.rocisapps.tasks` and `rocistasks://`; `CrossAppBridgeService.sendAssignmentToTasks`; `AssignmentListScreen`; `SettingsScreen`.
+
+#### Testing
+* Tested: 22 of 22 ROCIs Schedule tests and 262 of 262 ROCIs Tasks tests passing; no analyzer issues.
 
 ## ROCIsApps Ecosystem: ROCIs Schedule Feature Suite & rocisapps.com Showcase - 2026-08-20
 
-#### Goals / Requirements
-* **Smart Notifications**: Created `NotificationService` for `ROCIs-Schedule` supporting pre-class alarms (10/15/30 min prior), location & instructor alerts, and assignment due date reminders.
-* **Exam Countdown Carousel**: Added pinned, live countdown banner to `ScheduleScreen` for upcoming exams (days/hours left with crimson accent glow and location tag).
-* **GPA & Academic Calculator**: Added `grade` property to `Course` model, SQLite database schema migration (v3), and top glassmorphic **Academic Overview** metric cards (Total Credits, 4.0 GPA, and Average Grade) in `CourseListScreen`.
-* **University .ICS Calendar Importer**: Created `IcsImportService` to parse standard `.ics` / iCalendar exports from Canvas/Moodle, automatically extracting recurring weekly rules, locations, event types (Exam, Lab, Class), and deduplicating courses.
-* **rocisapps.com Ecosystem Showcase**: Added dedicated **ROCIs Schedule** showcase section on `rocisapps.com` (`ROCIsApp.github.io`) with interactive simulator preview, feature list, and glowing `[ In Active Development • Coming Soon ]` badge.
-* **Automated Testing**: 20/20 unit and widget tests passing in `ROCIs-Schedule` and 262/262 tests passing in `ROCIs-tasks` with 0 analyzer issues across both projects.
+This entry is about ROCIs Schedule and the rocisapps.com website.
+
+#### Problems & User Requirements
+* Add core student features to ROCIs Schedule and present it on rocisapps.com.
+
+#### Solutions Applied
+* Reminders before class (10, 15 or 30 minutes), with room and lecturer, and for assignment due dates.
+* A countdown banner for upcoming exams.
+* Grades on courses, with total credits, GPA (4.0 scale) and average grade.
+* Import of `.ics` calendar files from Canvas or Moodle, picking up weekly repeats, rooms and event types, without duplicate courses.
+* A ROCIs Schedule section on rocisapps.com with a preview and a "Coming Soon" badge.
+* **Technical:** `NotificationService`, `ScheduleScreen`, `Course.grade` with SQLite schema version 3, `CourseListScreen`, `IcsImportService`; site repo `ROCIsApp.github.io`.
+
+#### Testing
+* Tested: 20 of 20 ROCIs Schedule tests and 262 of 262 ROCIs Tasks tests passing; no analyzer issues.
 
 ## ROCIsApps Ecosystem Expansion: ROCIs Schedule Phase 2 (UI/UX & Glassmorphism Transformation) - 2026-08-20
 
-#### Goals / Requirements
-* Ported `GlassContainer` with Gaussian backdrop blur, 10–18% dynamic color tinting based on course or primary theme color, and subtle tinted borders to `ROCIs-Schedule`.
-* Added `useGlassmorphism` preference to `ThemeProvider` with toggle in `SettingsScreen` and complete localized translations in English and Hebrew (`app_localizations.dart`).
-* Overhauled `ScheduleScreen`: replaced static containers with `GlassContainer` widgets tinted by individual course colors, added course color glow indicators, week strip selector with glowing selection pill, and formatted time/event-type badges.
-* Overhauled `AssignmentListScreen`: wrapped items in course-tinted `GlassContainer`, added priority badge pills (`HIGH`, `MED`, `LOW`), swipe-to-delete dismissible, and micro-haptic pulses (`HapticFeedback.lightImpact()`) on assignment completion.
-* Overhauled `CourseListScreen`: added glassmorphic course cards with circular initials badge, event counts, credit badges, and draggable modal bottom sheet for course details.
-* Automated testing: Added comprehensive unit and widget screen tests (`test/unit/glass_container_test.dart`, `test/unit/screens_smoke_test.dart`, `test/unit/sync_and_models_test.dart`). 15/15 tests passing in `ROCIs-Schedule` and 262/262 tests passing in `ROCIs-Tasks` with 0 analyzer issues across both projects.
+This entry is about ROCIs Schedule.
+
+#### Problems & User Requirements
+* Give ROCIs Schedule the same glass design as ROCIs Tasks.
+
+#### Solutions Applied
+* The glass card was brought over, tinted by course color, with an on/off switch in Settings (English and Hebrew).
+* The schedule, assignments and courses screens were redesigned: course-colored cards, a week strip, priority pills, swipe to delete, a light vibration when an assignment is completed, and course details in a pull-up sheet.
+* **Technical:** `GlassContainer`, `ThemeProvider.useGlassmorphism`, `ScheduleScreen`, `AssignmentListScreen`, `CourseListScreen`.
+
+#### Testing
+* Tested: `test/unit/glass_container_test.dart`, `screens_smoke_test.dart`, `sync_and_models_test.dart`; 15 of 15 ROCIs Schedule tests and 262 of 262 ROCIs Tasks tests passing.
 
 ## ROCIsApps Ecosystem Expansion: ROCIs Schedule Phase 1 (Sync & Auth Reliability) - 2026-08-20
 
-#### Goals / Requirements
-* Cloned and configured `ROCIs-Schedule` (`https://github.com/<username>/ROCIs-Schedule`) in parent directory `c:\Users\<username>\Documents\rocis_apps\ROCIs-Schedule` as part of the unified ROCIsApps ecosystem.
-* Resolved `material_color_utilities: ^0.13.0` dependency conflict with Flutter SDK.
-* Implemented Phase 1: bidirectional Firestore download & merge for Courses, Events, and Assignments, offline SQLite database isolation per user (`rocis_schedule_<uid>.db`), safe sign-out cache clearance in `LocalDbService.clearCache()`, sync-safe provider methods without re-triggering remote loops, and unit tests (7/7 passing).
-* Established alignment with `ROCIs-Tasks`'s existing `ScheduleFirestoreService` for cross-app timetable and assignment synchronization.
+This entry is about ROCIs Schedule.
+
+#### Problems & User Requirements
+* Bring ROCIs Schedule into the ROCIs apps family and make its sync reliable.
+
+#### Solutions Applied
+* ROCIs Schedule was set up in its own folder, and a package version conflict with Flutter was fixed.
+* Courses, events and assignments now download from the cloud and merge with what's on the phone; each user gets their own local database; signing out clears it; syncing no longer triggers itself again in a loop.
+* This lines up with the ROCIs Tasks code that reads timetables and assignments from ROCIs Schedule.
+* **Technical:** `material_color_utilities: ^0.13.0` conflict; database `rocis_schedule_<uid>.db`; `LocalDbService.clearCache()`; ROCIs Tasks `ScheduleFirestoreService`.
+
+#### Testing
+* Tested: 7 of 7 new unit tests passing.
 
 ## Fix: Android RemoteViews Inflation Crash ("Couldn't load widget") - 2026-08-20
 
-#### Problem
-* Placing any of the new home screen widgets resulted in the Android launcher displaying `"Couldn't load widget"` in the top left corner of the widget frame.
+#### Problems & User Requirements
+* Every new home screen widget showed "Couldn't load widget" when placed.
 
-#### Root Cause
-* Android's `RemoteViews` enforces a strict whitelist of view classes that can be inflated in the launcher process. Using `<View ... />` (which is not annotated with `@RemoteView`) causes an immediate `android.view.InflateException: Class not allowed to be inflated in RemoteViews: android.view.View`.
-* The new layouts used `<View>` for dividers and category/accent color strips (`widget_today_agenda_layout.xml`, `widget_today_agenda_item.xml`, `widget_month_agenda_layout.xml`, `widget_timeline_agenda_layout.xml`, `widget_timeline_header_item.xml`, `widget_timeline_event_item.xml`, and `widget_up_next_layout.xml`).
-* In addition, `android:background="?android:attr/selectableItemBackgroundBorderless"` was used in button headers (which causes theme resolution failures on third-party launchers) and `android:tint` was used in `widget_quick_action_layout.xml` on `ImageView`.
+Story: You had just built five new widgets and every one said "Couldn't load widget". How did that moment feel? How did you find the cause?
 
-#### Solution
-1. Replaced all `<View>` tags with `<FrameLayout>` (which is on the `RemoteViews` whitelist and supports background colors/drawables).
-2. Removed `?android:attr/selectableItemBackgroundBorderless` and `android:tint` from RemoteViews layout XMLs.
-3. Added ProGuard/R8 keep rules for `AppWidgetProvider` and `RemoteViewsService` in `proguard-rules.pro`.
-4. Verified with `flutter analyze` (0 issues) and `flutter test` (262/262 passed).
+#### Solutions Applied
+* Why: Android widgets only allow a short list of view types, and the new layouts used plain `<View>` elements for dividers and color strips, which Android refuses to build. Some buttons also used a theme effect that fails on other launchers, and one image used a tint attribute.
+* All `<View>` elements became an allowed type, and the theme effect and tint attribute were removed.
+* **Technical:** `<FrameLayout>` instead of `<View>` in `widget_today_agenda_layout.xml`, `widget_today_agenda_item.xml`, `widget_month_agenda_layout.xml`, `widget_timeline_agenda_layout.xml`, `widget_timeline_header_item.xml`, `widget_timeline_event_item.xml`, `widget_up_next_layout.xml` (`InflateException: Class not allowed to be inflated in RemoteViews: android.view.View`); removed `?android:attr/selectableItemBackgroundBorderless` and `android:tint` (`widget_quick_action_layout.xml`); keep rules for `AppWidgetProvider` and `RemoteViewsService` in `proguard-rules.pro`.
 
-## Android Home Screen Widgets Suite, Direct Task Completion & Freemium 1-Widget Limit - 2026-08-20
+#### Testing
+* Tested: `flutter analyze` (0 issues), 262 of 262 tests passing.
+* Not recorded: whether the fixed widgets were placed on a device. (Later commits on 2026-08-21 and 08-22 kept fixing widget loading, so it was not fully solved here.)
 
-#### Goals / Requirements
-* Create 5 new Android home screen widgets: **Day Agenda** (day-by-day navigation), **Month & Agenda** (Samsung-style split month grid + day list), **Schedule Timeline** (Google-style multi-day continuous scroll timeline), **Quick Actions & Progress Ring** (1-tap creation + live progress), and **Up Next Pill** (minimalist upcoming item card with countdown).
-* Implement **Direct One-Tap Task Completion** straight from widget check icons without having to open the app.
-* Implement a **Freemium Widget Limit**: All widgets are accessible to free users, but free users can place at most 1 active widget on their home screen; Pro users can place unlimited widgets. Additional widgets placed by free users render an upgrade card with deep link to the paywall (`rocistasks://paywall`).
-* Adhere strictly to project rules: Native Android Kotlin state shifts for widget navigation, background isolate isolation, glassmorphism design system, 100% i18n across 8 languages, and 100% passing tests.
+## Android Home Screen Widgets Suite, Direct Task Completion & Freemium 1-Widget Limit - 2026-08-20 (0.2.9)
 
-#### Changes/Fixes
-1. **Android Native Layouts & Drawables (`android/app/src/main/res/`)**:
-   - Created vector drawables: `ic_circle_outline.xml`, `ic_check_circle_filled.xml`, `ic_lock_pro.xml`, `widget_card_bg.xml`, and `widget_pill_bg.xml`.
-   - Built RemoteViews layouts: `widget_today_agenda_layout.xml`, `widget_month_agenda_layout.xml` (with split grid and agenda), `widget_timeline_agenda_layout.xml`, `widget_quick_action_layout.xml`, and `widget_up_next_layout.xml`.
-   - Added Pro Upgrade overlay layout to `widget_layout.xml` and all new widget layouts.
-2. **Native Kotlin Providers, Limit Helper & Services (`android/app/src/main/kotlin/com/rocisapps/tasks/`)**:
-   - `WidgetLimitHelper.kt`: Queries `AppWidgetManager` across all 7 providers to count placed instances; enforces 1-widget limit for free users and attaches `rocistasks://paywall` intent.
-   - `TodayAgendaWidgetProvider.kt` & `TodayAgendaWidgetService.kt`: Native day offset shifting, day navigation broadcasts, RemoteViews list factory, and direct completion fill-in intents (`rocistasks://complete?id=...`).
-   - `MonthAgendaWidgetProvider.kt`, `MonthAgendaWidgetService.kt`, `MonthAgendaGridService.kt`: Native month offset calculation and date selection.
-   - `TimelineAgendaWidgetProvider.kt` & `TimelineAgendaWidgetService.kt`: Multi-day grouped feed with section headers and item completion.
-   - `QuickActionWidgetProvider.kt` & `UpNextWidgetProvider.kt`: Fast task entry and immediate next task badge.
-   - Registered all receivers and services in `AndroidManifest.xml`.
-3. **Dart Serialization, Background Interactivity & UI (`lib/`)**:
-   - `WidgetDataService`: Added `updateAllWidgets()`, `updateTodayAgendaWidget()`, `updateMonthAgendaWidget()`, `updateTimelineAgendaWidget()`, `updateQuickActionWidget()`, and `updateUpNextWidget()`.
-   - `BackgroundHandler`: Added support for widget day/month navigation sync and triggers full widget suite refresh upon completing tasks in background isolates.
-   - `TaskProvider`: Integrated `_widgetDataService.updateAllWidgets()` on every task CRUD and sync cycle.
-   - `WidgetCustomizationScreen`: Added interactive showcase gallery displaying all 6 available home widgets with badges and setup guides.
-4. **Localization (i18n) & Testing**:
-   - Added localized widget titles and descriptions across 8 languages (`app_en.arb`, `app_he.arb`, `app_ar.arb`, `app_de.arb`, `app_es.arb`, `app_fr.arb`, `app_hi.arb`, `app_sv.arb`) and ran `flutter gen-l10n`.
-   - Added unit test suite `test/features/home/new_widgets_data_test.dart` covering data serialization for all new widgets.
-   - Verified 0 analyzer errors (`flutter analyze`) and 100% passing tests (262/262 passed via `flutter test`).
+#### Problems & User Requirements
+* Build 5 new home screen widgets: Day Agenda (move day by day), Month & Agenda (month grid next to a day list), Schedule Timeline (a scrolling multi-day timeline), Quick Actions & Progress Ring (one-tap add and live progress), and Up Next (the next item with a countdown).
+* Let tasks be completed straight from a widget without opening the app.
+* Free users can use every widget type but place only one widget at a time; Pro users can place any number. Extra widgets on the free plan show an upgrade card that opens the paywall.
 
+#### Solutions Applied
+* The 5 widgets were built, with navigation (day, month) handled by the widget itself, as the project rules require.
+* Ticking a task in a widget completes it in the background, and then all widgets refresh.
+* The limit counts placed widgets across all 7 widget types and shows the upgrade card on the extra ones.
+* The app updates all widgets after every task change and sync. Widget settings shows a gallery of all 6 widgets with setup guides. Widget names and descriptions are in all 8 languages.
+* **Technical:** drawables `ic_circle_outline.xml`, `ic_check_circle_filled.xml`, `ic_lock_pro.xml`, `widget_card_bg.xml`, `widget_pill_bg.xml`; layouts for each widget and a Pro overlay; `WidgetLimitHelper.kt`; `TodayAgendaWidgetProvider/Service.kt` (`rocistasks://complete?id=...`), `MonthAgendaWidgetProvider/Service.kt`, `MonthAgendaGridService.kt`, `TimelineAgendaWidgetProvider/Service.kt`, `QuickActionWidgetProvider.kt`, `UpNextWidgetProvider.kt`; `WidgetDataService.updateAllWidgets()` and per-widget updates; `BackgroundHandler`; `TaskProvider`; `WidgetCustomizationScreen`; deep link `rocistasks://paywall`.
 
-## Custom Lines, Recurring Tasks, CI SHA Pinning & Open-Source Public Release - 2026-08-20
+#### Testing
+* Tested: `test/features/home/new_widgets_data_test.dart`; `flutter analyze` (0 issues); 262 of 262 tests passing.
+* Not tested on a device at this point: placing them showed "Couldn't load widget" (see the entry above).
 
-#### Goals / Requirements
-* Implement **Custom Lines** (interactive contacts, locations, web links, custom notes) with tap-to-act support.
-* Implement **Pro Recurring Tasks** (daily, weekday, weekly, monthly, yearly, custom repeat rules) with auto-creation on completion.
-* Prepare the repository for public release (`ROCIsTasks-Public`), scrub private keys/secrets, and resolve CI action deprecations and analyzer issues.
+## Custom Lines, Recurring Tasks, CI SHA Pinning & Open-Source Public Release - 2026-08-20 (0.2.8+78)
 
-#### Changes/Fixes
-1. **Custom Lines (`custom_field.dart`, `custom_field_action_service.dart`, `task_custom_fields_section.dart`)**:
-   - Built domain model `CustomField` and action dispatcher `CustomFieldActionService` to launch dialer, mail client, maps, and web links.
-   - Built interactive UI section with quick-add chips in task details and creation screen.
-2. **Recurring Tasks (`task_recurrence_service.dart`, `recurrence_picker_sheet.dart`)**:
-   - Implemented recurrence calculation engine and picker bottom sheet for daily, weekday, weekly, monthly, yearly, and custom schedules.
-   - Automatically generates the next recurring instance upon completing a task for Pro users.
-3. **CI & Workflow Hardening (`.github/workflows/flutter-ci.yml`, `.gitignore`)**:
-   - Added pre-build template copy step (`.env.example`, `firebase_options.dart.example`, `firebase_schedule_options.dart.example`) to resolve missing config in CI clones.
-   - Upgraded `actions/cache` to `v4.2.2` (`d4323d4df104b026a6aa633fdb11d772146be0bf`) and pinned all actions to immutable 40-character commit SHAs.
-   - Replaced `.github/` ignore rule with `.github/copilot-instructions.md` so GitHub Actions workflows are tracked properly.
-4. **Testing & Synchronization**:
-   - 256/256 unit and widget tests passing (`flutter test`).
-   - 0 static analysis issues found (`flutter analyze`).
-   - Clean orphan open-source release pushed to public repo `remote/main` and complete development branch pushed to `AG/Public`.
+#### Problems & User Requirements
+* Add "custom lines" on tasks (contacts, places, links, notes) that you can tap to act on.
+* Add recurring tasks for Pro users.
+* Prepare a public, open-source copy of the repo: remove private keys and secrets, and fix CI problems.
 
-## Guest Mode, Lifetime Paywall Plan & Onboarding Revamp - 2026-08-20
+#### Solutions Applied
+* Custom lines: tapping one calls, emails, opens maps or opens the link. Quick-add chips in the task screens.
+* Recurring tasks: daily, weekdays, weekly, monthly, yearly or custom, picked from a sheet. For Pro users, completing a task creates the next one.
+* CI: example config files are copied in for clean checkouts; GitHub Actions are pinned to exact versions; workflow files are now tracked in git.
+* A clean public copy (without history) was pushed to the public repo.
+* **Technical:** `custom_field.dart`, `CustomFieldActionService`, `task_custom_fields_section.dart`; `task_recurrence_service.dart`, `recurrence_picker_sheet.dart`; `.github/workflows/flutter-ci.yml` (`.env.example`, `firebase_options.dart.example`, `firebase_schedule_options.dart.example`; `actions/cache` v4.2.2 pinned by SHA); `.gitignore`.
 
-#### Goals / Requirements
-* Eliminate signup friction with **Guest Mode / Delayed Authentication** (try all features immediately).
-* Add a **Lifetime Pro Plan** on the Web Paywall to maximize conversion from users resisting subscriptions.
-* Revamp **Onboarding Screen** to emphasize Google Tasks & Calendar 2-Way Sync, Glassmorphism UI, and Widgets.
-* Maintain 100% localization (8 languages), unit tests, and version synchronization.
+#### Testing
+* Tested: 256 of 256 tests passing; `flutter analyze` (0 issues).
 
-#### Changes/Fixes
-1. **Guest Mode Core & Routing (`auth_service.dart`, `router.dart`)**:
-   - Added `isGuestMode`, `continueAsGuest()`, and `exitGuestMode()` in `AuthService` with persistent `SharedPreferences` flag `is_guest_mode`.
-   - Updated `AppRouter` redirect logic to grant immediate app access to guests (`hasAccess = isLoggedIn || isGuestMode`).
-   - Automatically cleans up guest mode upon Google/Email authentication or explicit sign-out.
-2. **Guest Mode UI & Banners (`login_screen.dart`, `settings_screen.dart`, `task_list_screen.dart`)**:
-   - Added *"Continue as Guest"* action with person icon on `LoginScreen`.
-   - Added guest status card in `SettingsScreen` with direct *"Sign In"* CTA and omitted unnecessary sign-out actions for guests.
-   - Added a dismissible/non-intrusive `GlassContainer` guest banner on `TaskListView` encouraging users to sign in to sync with Google Tasks and secure cloud backups.
-3. **Lifetime Pro Web Paywall (`app_config.dart`, `paywall_screen.dart`)**:
-   - Configured `AppConfig.lemonSqueezyLifetimeUrl` checkout link.
-   - Replaced 2-card web paywall layout with a 3-tier responsive selector (Monthly, Yearly with savings badge, Lifetime with Best Value badge).
-4. **Onboarding Screen Revamp (`onboarding_screen.dart`)**:
-   - Updated onboarding slides and iconography to showcase Google Tasks 2-way sync (`Icons.sync_alt_rounded`), Glassmorphic design (`Icons.auto_awesome_rounded`), and interactive widgets/habits (`Icons.widgets_rounded`).
-5. **Localization & Testing**:
-   - Added all new strings across 8 languages (`en`, `he`, `es`, `fr`, `de`, `ar`, `sv`, `hi`) and ran `flutter gen-l10n`.
-   - Added unit test in `login_screen_test.dart` for guest mode flow.
-   - Verified `flutter analyze` (0 issues) and `flutter test` (222/222 passing).
-   - Bumped version to `0.2.7+75` in `pubspec.yaml`, `app_config.dart`, and `docs/CHANGELOG.md`.
+## Guest Mode, Lifetime Paywall Plan & Onboarding Revamp - 2026-08-20 (0.2.7+75)
+
+#### Problems & User Requirements
+* Let people try the app without signing up.
+* Offer a Lifetime Pro plan on the web for people who don't want a subscription.
+* Update the onboarding to show Google Tasks and Calendar sync, the glass design and widgets.
+
+#### Solutions Applied
+* "Continue as Guest" on the login screen gives full access right away. Settings shows a guest card with "Sign In", and the task list shows a small banner suggesting sign-in for sync and backup. Guest mode ends when you sign in or sign out.
+* The web paywall offers Monthly, Yearly (with savings badge) and Lifetime (Best Value).
+* New onboarding slides for two-way Google sync, the glass design and widgets.
+* All new strings in 8 languages.
+* **Technical:** `AuthService.isGuestMode`, `continueAsGuest()`, `exitGuestMode()` (`is_guest_mode`); `AppRouter` (`hasAccess = isLoggedIn || isGuestMode`); `login_screen.dart`, `settings_screen.dart`, `task_list_screen.dart`; `AppConfig.lemonSqueezyLifetimeUrl`, `paywall_screen.dart`; `onboarding_screen.dart`.
+
+#### Testing
+* Tested: a guest-mode test in `login_screen_test.dart`; `flutter analyze` (0 issues); 222 of 222 tests passing. Version 0.2.7+75.
+
 
 ## Timezone Selection & Calendar Synchronization - 2026-08-15
 
-#### Goals / Requirements
-* Add user option in Settings to change the app timezone (Automatic vs manual IANA selection).
-* Ensure calendar events and timestamps sync accurately to the user-selected timezone.
-* Provide full internationalization (8 languages) and unit test coverage.
+#### Problems & User Requirements
+* Let users choose the app's time zone in Settings (automatic or a specific zone), and make calendar events and times follow it.
 
-#### Changes/Fixes
-1. **Timezone Management Service (`timezone_service.dart`)**:
-   - Created `TimezoneService` providing automatic (device) vs custom IANA timezone selection, offset formatting (`UTC+03:00`), and `SharedPreferences` persistence (`app_selected_timezone`).
-   - Integrated into `AppInitializer._initTimezone` and `main.dart` `MultiProvider`.
-2. **Calendar Sync UTC Mapping (`calendar_service.dart`)**:
-   - Updated `_toTZDateTime` to convert parsed UTC DateTime objects into `tz.local` (`tz.TZDateTime.from(dt.toUtc(), tz.local)`).
-3. **Settings UI Integration (`settings_screen.dart`)**:
-   - Added Timezone `ListTile` showing current timezone and UTC offset.
-   - Added searchable bottom sheet picker (`_TimezonePickerSheet`) with instant filter and Automatic mode toggle.
-   - Triggered `calendarProvider.loadEvents()` on timezone change to instantly refresh calendar views.
-4. **Localization (i18n)**:
-   - Added `timezone`, `selectTimezone`, `automaticTimezone`, and `searchTimezone` to all 8 `.arb` files (`en`, `he`, `es`, `fr`, `de`, `ar`, `sv`, `hi`).
-5. **Testing & Deployment**:
-   - Added `test/core/services/timezone_service_test.dart` with 5 unit tests covering default state, sorting, explicit timezone setting, auto restore, and offset calculation.
-   - Verified with `flutter analyze` (0 issues) and `flutter test` (221/221 tests passing).
-   - Compiled web release bundle and deployed to Firebase Hosting.
+#### Solutions Applied
+* Settings has a Time Zone item showing the current zone and its UTC offset (for example "UTC+03:00"), with a searchable list and an "Automatic" option. Changing it reloads the calendar right away.
+* Google Calendar times are converted from UTC into the chosen zone.
+* New strings in all 8 languages.
+* **Technical:** `TimezoneService` in `timezone_service.dart` (`app_selected_timezone`), wired into `AppInitializer._initTimezone` and `main.dart`; `_toTZDateTime` uses `tz.TZDateTime.from(dt.toUtc(), tz.local)` in `calendar_service.dart`; `_TimezonePickerSheet` in `settings_screen.dart`; ARB keys `timezone`, `selectTimezone`, `automaticTimezone`, `searchTimezone`.
+
+#### Testing
+* Tested: `test/core/services/timezone_service_test.dart` (5 tests: default, sorting, setting a zone, restoring automatic, offset); `flutter analyze` (0 issues); 221 of 221 tests passing. Web deployed.
 
 ## Google Calendar API 403 (Forbidden) Root Cause & Scope Expansion - 2026-08-15
 
-#### Goals / Requirements
-* Investigate Google Calendar API 403 (Forbidden) on Web (`/users/me/calendarList` and `/calendars/primary/events`).
-* Add full calendar scope (`https://www.googleapis.com/auth/calendar`) to OAuth manager.
-* Add detailed API error response logging and explain Google Cloud Console API enablement steps.
+#### Problems & User Requirements
+* On the web, Google Calendar answered "403 Forbidden" for the calendar list and the main calendar's events.
 
-#### Changes/Fixes
-1. **Google Calendar Scope Addition (`google_oauth_manager.dart`)**:
-   - Added `https://www.googleapis.com/auth/calendar` to `googleTasksScopes` alongside `calendar.readonly` and `calendar.events`.
-2. **Enhanced Calendar Error Logging (`calendar_service.dart`)**:
-   - Logged HTTP response body on 401/403 status codes.
-3. **Google Cloud Console API Enablement Guidance**:
-   - Documented the requirement to enable the **Google Calendar API** in Google Cloud Console project `rocis-todo` (`867477199658`).
-4. **Verification & Deployment**:
-   - `flutter analyze`: 0 issues found.
-   - `flutter test`: 216/216 unit and widget tests passed.
-   - `flutter build web --release`: Compiled successfully.
-   - `firebase deploy --only hosting`: Deployed live to Firebase Hosting.
+Story: This was one of several web Google Calendar fixes in August. How did it feel to keep seeing an empty calendar? What finally made it click?
+
+#### Solutions Applied
+* The app asked Google for full Calendar access as well, and logs Google's error text on 401 and 403 answers.
+* The fix also needed a step outside the code: the Google Calendar API had to be turned on in the Google Cloud project, and the steps were written down.
+* The full Calendar access was removed again on 2026-08-29 to match what is set up in Google Cloud.
+* A commit from the same day is titled "calendar fix (finally!)" (`f955849`).
+* **Technical:** `https://www.googleapis.com/auth/calendar` added to `googleTasksScopes` in `google_oauth_manager.dart`; response body logged in `calendar_service.dart`; Google Cloud project `rocis-todo`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 216 of 216 tests passing, web release build succeeds. Web deployed.
 
 ## Web OAuth Reconnect & 403 Handling Fix - 2026-08-13
 
-#### Goals / Requirements
-* Restore reliable Google Tasks and Google Calendar reconnect behavior on Web.
-* Ensure insufficient-scope/API-forbidden responses trigger proper reconnect state.
+#### Problems & User Requirements
+* Reconnecting Google Tasks and Google Calendar on the web didn't reliably work.
+* "Forbidden" (403) answers from Google didn't put the app into the "reconnect" state.
 
-#### Changes/Fixes
-1. **Web OAuth Consent Recovery (`auth_service.dart`)**:
-   - Updated Web popup OAuth parameters from `prompt: select_account` to `prompt: consent` in both `signInWithGoogle()` fallback and `linkGoogleTasks()`.
-   - This forces Google to re-issue access with the currently requested scopes instead of silently reusing a stale scope-deficient grant.
-2. **Google Calendar 403 Handling (`calendar_service.dart`)**:
-   - Updated Web read flows (`calendarList` and calendar `events` fetch) to treat HTTP `403` the same as `401` and surface `GoogleTokenExpiredException(..., true)`.
-3. **Google Tasks 403 Handling (`google_tasks_service.dart`)**:
-   - Updated list/create/update/delete/read calls to treat HTTP `403` as server token/scope rejection, aligning reconnect UX behavior with `401`.
+#### Solutions Applied
+* The web sign-in popup now always shows the consent screen, so Google issues access for everything the app asks for instead of reusing an older, smaller grant. (This was undone on 2026-09-23 because it made users approve again and again.)
+* Google Calendar and Google Tasks treat 403 like 401: both lead to "reconnect".
+* **Technical:** `prompt: consent` instead of `prompt: select_account` in `signInWithGoogle()` and `linkGoogleTasks()` (`auth_service.dart`); `GoogleTokenExpiredException(..., true)` on 403 in `calendar_service.dart` and `google_tasks_service.dart`.
+
+#### Testing
+* Not recorded.
 
 ## Web Google Calendar Reauth Access Token Fix & Android Startup Prompt Elimination - 2026-08-08
 
-#### Goals / Requirements
-* Fix Web issue where Google Calendar remained empty even after re-authenticating.
-* Fix Android issue where app reprompted the user to sign in with Google on startup or authorization.
-* Verify end-to-end web calendar operation and pass full automated test suite.
+#### Problems & User Requirements
+* On the web, Google Calendar stayed empty even after signing in again.
+* On Android, the app asked users to sign in with Google again at startup.
 
-#### Changes/Fixes
-1. **Platform-Aware Google OAuth Scopes (`google_oauth_manager.dart`)**:
-   - Scope request updated so Mobile (Android/iOS) only requests `email` and `https://www.googleapis.com/auth/tasks`, removing sensitive Web REST API scopes (`calendar.readonly`, `calendar.events`) that triggered unwanted consent screens and blocked silent background authentication on Android.
-   - Web retains full REST API scopes (`email`, `tasks`, `calendar.readonly`, `calendar.events`).
-2. **Web & Mobile Silent OAuth Token Renewal (`google_oauth_manager.dart` & `auth_service.dart`)**:
-   - Initialized `GoogleSignIn.instance` on Web with explicit `webClientId` (`867477199658-df3ptf7v5fi66ijc5jeunfmrpf5eghou.apps.googleusercontent.com`), allowing GIS SDK to authenticate and issue access tokens cleanly on Web targets.
-   - Added an `authorizeScopes(googleTasksScopes)` fallback to `_performSilentTokenRefresh()` when `authorizationForScopes` returns null. On both Mobile and Web, when the 60-minute OAuth access token expires, the app now silently renews the token in the background without prompting the user to sign in again.
-   - Cached all newly acquired access tokens in `SharedPreferences` (`google_access_token` and `google_access_token_expires_at`), eliminating startup reprompts on mobile devices.
-3. **Android Startup Reprompt Elimination (`auth_service.dart`)**:
-   - Updated `_restoreGoogleUser()` to check `providerData` and cached tokens before calling `attemptLightweightAuthentication()`. Email/Password users without linked Google Tasks now skip lightweight authentication on startup, eliminating native Credential Manager bottom sheet popups.
-4. **Verification & Audit**:
-   - `flutter analyze`: 0 issues found.
-   - `flutter test`: 216/216 unit and integration tests passed.
-   - `flutter build web --release`: Web compilation succeeded (110.5s).
-   - Local web server verification: Static release assets load properly with HTTP 200 OK.
+Story: How long had the "sign in again" prompt been showing up on Android before this? Did users report it?
+
+#### Solutions Applied
+* Phones now ask Google only for email and Tasks access; the web keeps Calendar access too. (Phones got Calendar access back on 2026-08-29.)
+* The web sets up Google sign-in with the app's web client ID, so it can get tokens.
+* When the hourly token expires, the app renews it in the background and saves it, so phones stop asking at startup.
+* Users who signed in with email and password and never linked Google no longer trigger a Google sign-in at startup.
+* **Technical:** `googleTasksScopes` by platform; `GoogleSignIn.instance` initialized with `webClientId`; `authorizeScopes(googleTasksScopes)` fallback in `_performSilentTokenRefresh()` (removed again on 2026-08-27 because it could open a screen); tokens saved as `google_access_token` and `google_access_token_expires_at`; `_restoreGoogleUser()` checks `providerData` first (`auth_service.dart`, `google_oauth_manager.dart`).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues); 216 of 216 tests passing; web release build succeeds (110.5 s); the built web files load locally (HTTP 200).
+* Not recorded: whether the web calendar was checked with a real Google account.
 
 ## Git Push Large Build Artifacts Cleanup - 2026-08-07
 
-#### Goals / Requirements
-* Resolve `git push` failure (`pre-receive hook declined: File ... is larger than GitHub's limit of 100.00 MB`).
+#### Problems & User Requirements
+* `git push` was refused because a committed build file was over GitHub's 100 MB limit.
 
-#### Changes/Fixes
-1. **Updated `.gitignore`**:
-   - Expanded ignore rules to include `build/`, `**/build/`, `android/app/build/`, `android/build/`, and `repomix-output.xml`.
-2. **Purged Build Artifacts from Commit History**:
-   - Used `git filter-branch` across unpushed local commits to remove tracked build files (`android/app/build/` and `repomix-output.xml`).
-3. **Pushed Cleaned Branch**:
-   - Successfully executed `git push AG Public`.
+Story: What was in the 100 MB file, and how did it end up committed?
+
+#### Solutions Applied
+* Build folders and a generated `repomix-output.xml` were added to `.gitignore`, removed from the local commits that hadn't been pushed yet, and the branch was pushed.
+* **Technical:** `.gitignore` (`build/`, `**/build/`, `android/app/build/`, `android/build/`, `repomix-output.xml`); `git filter-branch` on unpushed commits; `git push AG Public`.
+
+#### Testing
+* Not applicable (repository cleanup).
 
 ## Web Google Calendar & Tasks Scope Consent & Reconnect Sync Fix - 2026-08-07
 
-#### Goals / Requirements
-* Fix issue on Web where clicking "Reconnect" repeatedly prompted the user to sign in and left the calendar completely blank.
-
-#### Changes/Fixes
-1. **Google OAuth Scope Consent Enforcement (`auth_service.dart`)**:
-   - Added `googleProvider.setCustomParameters({'prompt': 'consent'})` on Web for both `signInWithGoogle()` and `linkGoogleTasks()`. This forces Google OAuth popup to prompt for updated/missing scopes (specifically `calendar.readonly` and `calendar.events`) rather than silently returning a cached, scope-deficient token.
-2. **Expired Token Safeguard (`google_oauth_manager.dart`)**:
-   - Updated `getGoogleAccessToken()` so that if an access token is expired and silent refresh returns `null` (on Web), it returns `null` instead of returning the stale expired token.
-3. **CalendarProvider Token Reset (`calendar_provider.dart`)**:
-   - Added `resetTokenExpiredState()` to clear `_isGoogleCalendarTokenExpired` state when re-authenticated.
-4. **UI Reconnect Synchronization (`web_home_screen.dart` & `task_list_screen.dart`)**:
-   - Updated Reconnect button handlers to reset token state and reload both `calendarProvider.loadEvents()` and `taskProvider.syncGoogleTasksToLocal()` post-reconnect.
-
-## Security Hardening - 2026-08-06
-
-### GitHub Actions Commit SHA Pinning (`flutter-ci.yml`)
-
-#### Goals / Requirements
-* Remediate supply-chain security findings caused by mutable tag references in `.github/workflows/flutter-ci.yml`.
-
-#### Changes/Fixes
-1. **Immutable Commit SHA Pinning**:
-   - Pinned `actions/checkout` to `11bd71901bbe5b1630ceea73d27597364c9af683` (`# v4.2.2`).
-   - Pinned `actions/setup-java` to `c5195efecf7bdfc987ee8bae7a71cb8b11521c00` (`# v4.7.1`).
-   - Pinned `subosito/flutter-action` to `f2c4f6686ca8e8d6e6d0f28410eeef506ed66aff` (`# v2.18.0`).
-   - Pinned `actions/cache` to `0c45773b623bea8c8e75f6c82b208c3cf94ea4f9` (`# v4.0.2`).
-   - Pinned `actions/upload-artifact` to `ea165f8d65b6e75b540449e92b4886f43607fa02` (`# v4.6.2`).
-
-## [0.2.5+73] - 2026-08-05
-
-### Silent Google OAuth Token Refresh & Re-Sign-In Fix
-
-#### Goals / Requirements
-* Eliminate recurring Google Tasks / Calendar "Re-connect" re-sign-in prompts on Web and Android versions.
-
-#### Changes/Fixes
-1. **Web Google Calendar Scopes Fix (`auth_service.dart`)**:
-   - Updated `signInWithGoogle()` on Web to request ALL scopes in `GoogleOAuthManager.googleTasksScopes` (including `https://www.googleapis.com/auth/calendar.readonly` and `https://www.googleapis.com/auth/calendar.events`).
-   - Previously Web Google Sign-In only requested `tasks` scope, which caused Google Calendar API to return HTTP 403/401, resulting in empty web calendar lists and recurring re-authentication banners.
-2. **Cached Token Fallback & Retry (`google_oauth_manager.dart`)**:
-   - Added `return freshToken ?? token;` fallback in `getGoogleAccessToken()` so cached tokens are used as a fallback if silent background refresh returns `null` (e.g. startup race/network lag).
-   - Added `isServerRejection` flag to `GoogleTokenExpiredException` to distinguish genuine HTTP 401/403 server rejections from transient token unavailability.
-3. **CalendarService Web API Scope & Token Pipeline (`calendar_service.dart`)**:
-   - Handled both HTTP 401 Unauthorized and HTTP 403 Forbidden status codes from Google Calendar API.
-   - Routed Web calendar requests through `AuthService`'s managed token pipeline via `_getWebAccessToken()`.
-   - Wired `_calendarService.setAuthService(_authService)` in `main.dart`.
-4. **GoogleTasksService Token Retry (`google_tasks_service.dart`)**:
-   - Added token retrieval retry in `_getAccessToken()` before throwing.
-   - Marked HTTP 401/403 status code throws as `isServerRejection: true`.
-5. **Expiration Flagging Scoped to Server Rejections (`task_sync_manager.dart`, `calendar_provider.dart`)**:
-   - Updated catch blocks to set `isGoogleTasksTokenExpired` / `isGoogleCalendarTokenExpired` to `true` strictly when `e.isServerRejection` is true.
-
-## [0.2.5+72] - 2026-08-01
-
-### Full UI/UX Visual Redesign & App Version Bump to 0.2.5+72
-
-#### Goals / Requirements
-* Execute comprehensive UI/UX visual redesign across Task Cards (`TaskTile`), Add Task Screen (`AddTaskScreen`), attachments, and theme guidelines in alignment with `ui-ux-pro-max` design system rules.
-* Synchronize version bump across `pubspec.yaml`, `app_config.dart`, `CHANGELOG.md`, and `SUMMARY.md`.
-
-#### Changes/Fixes
-1. **Task Card Redesign (`task_tile.dart`)**:
-   - Replaced static priority dots with glowing, rounded priority pill badges (`HIGH`, `MED`, `LOW`) styled in priority tint colors (`#FF5252`, `#FFAB40`, `#69F0AE`).
-   - Enlarged pin action icon touch target constraints to `44x44 dp`.
-2. **Add / Edit Task Screen Redesign (`add_task_screen.dart`)**:
-   - Upgraded dropdown priority selector to an interactive 3-card priority grid selector (`High`, `Medium`, `Low`) with active glow borders and haptic feedback (`HapticFeedback.lightImpact()`).
-3. **Version Synchronization**:
-   - Bumped `pubspec.yaml` version to `0.2.5+72`.
-   - Synchronized `app_config.dart` (`appVersion = '0.2.5'`).
-   - Added user-facing release notes under 500 characters to `docs/CHANGELOG.md`.
-4. **Verification**: `flutter analyze` — 0 issues; `flutter test` — 216/216 tests passed.
-
-## [0.2.5+71] - 2026-08-01
-
-### UI/UX Design System Guidelines & Task Attachment Component Enhancements
-
-#### Goals / Requirements
-* Perform comprehensive UI/UX Pro Max analysis and update `THEME_STYLE_GUIDE.md` with modern micro-interaction, haptic, 48dp touch target, and pre-delivery checklist guidelines.
-* Implement UI/UX recommendations in `TaskAttachmentsSection` (`lib/features/tasks/presentation/widgets/task_attachments_section.dart`), including interactive tap-to-preview attachment handlers, enlarged 48dp removal touch targets, and non-image extension badges.
-* Add unit test coverage for `TaskAttachmentsSection`.
-
-#### Changes/Fixes
-1. **Design System Documentation (`THEME_STYLE_GUIDE.md`)**:
-   - Added `TaskAttachmentsSection` chip styling, file badge, and thumbnail specifications.
-   - Added Touch Target Ergonomics section enforcing minimum 48×48 dp interactive hit target accessibility standards.
-   - Added Skeleton & Contextual Empty State rules (shimmer skeletons over full-screen block spinners, vector empty states, no raw emojis as UI icons).
-   - Added Pre-Delivery UI/UX Quality Checklist.
-2. **Component UI/UX Implementation (`task_attachments_section.dart`)**:
-   - Integrated `AttachmentUtils.openAttachment(context, path)` on attachment chip tap (opening pinch-to-zoom modal for images or native external handler for documents).
-   - Expanded remove button (`Icons.close`) touch area to 48×48 dp with `InkWell` padding.
-   - Added uppercase file extension badges (e.g. `PDF`, `DOCX`, `TXT`) for non-image attachments.
-   - Added tooltip accessibility to `IconButton`.
-3. **Widget Unit Testing (`task_attachments_section_test.dart`)**:
-   - Created unit tests verifying empty state rendering, file extension badges, filename truncation, tap callbacks, and removal interactions under `MultiProvider`.
-4. **Verification**: `flutter analyze` — 0 issues; `flutter test` — All tests passed.
-
-## [0.2.4+70] - 2026-08-01
-
-### Architectural Refactoring, Modularization & Hive CE Migration
-
-#### Goals / Requirements
-* Modularize `TaskProvider` (2,058 lines) into dedicated domain helpers while preserving 100% public API compatibility.
-* Migrate local persistence from abandoned `hive: ^2.2.3` / `hive_flutter: ^1.1.0` to community-maintained `hive_ce`.
-* Expand test coverage with dedicated unit tests for filtering, notification scheduling, and OAuth management.
-* Extract `GoogleOAuthManager` from `AuthService` and reusable section widgets from `add_task_screen.dart`.
-
-#### Changes/Fixes
-1. **TaskProvider Modularization**: Split into `TaskFilterService`, `TaskNotificationManager`, and `TaskSyncManager` under `lib/features/tasks/presentation/providers/helpers/`.
-2. **Hive CE Migration**: Swapped `hive` / `hive_flutter` for `hive_ce: ^2.7.0`, `hive_ce_flutter: ^2.3.0`, and `hive_ce_generator: ^1.4.0`. Updated imports across 9 core files.
-3. **AuthService Refactor**: Extracted `GoogleOAuthManager` (`lib/core/services/auth/google_oauth_manager.dart`).
-4. **Widget Extraction**: Created `TaskAttachmentsSection` widget in `lib/features/tasks/presentation/widgets/`.
-5. **Unit Tests**: Added `task_filter_service_test.dart`, `task_notification_manager_test.dart`, and `google_oauth_manager_test.dart`.
-6. **Verification**: `flutter analyze` — 0 issues; `flutter test` — 214/214 tests passed.
-
-## [0.2.4+69] - 2026-08-01
-
-### Version Bump to 0.2.4+69
-
-#### Goals / Requirements
-* Increase app build version by one to 0.2.4+69.
-
-#### Changes/Fixes
-1. Updated `pubspec.yaml` to `0.2.4+69`.
-2. Synchronized `lib/core/config/app_config.dart` (`0.2.4`).
-3. Updated release notes in `docs/CHANGELOG.md` and `docs/SUMMARY.md`.
-
-## [0.2.4+68] - 2026-07-30
-
-### Silent Background Google Token Renewal & Task List Stream Sync Fix
-
-#### Goals / Requirements
-* Keep Google Tasks & Calendar integration connected perpetually in background without popups or manual re-authentication button presses.
-* Fix `_pendingLocalWrites` memory leak in `updateTask()` and `toggleSubTask()` that caused Task List items to become permanently locked out of Firestore stream updates after auto-completion.
-
-#### Changes/Fixes
-1. **Silent Background Google Token Renewal (`auth_service.dart`)**:
-   - Added single-flight concurrency lock (`_tokenRefreshCompleter`) to prevent concurrent task/calendar sync calls from launching duplicate refresh operations.
-   - When cached token is valid (within 55 min), returns cached token immediately (0 popups, 0 network calls).
-   - When cached token expires, `_performSilentTokenRefresh()` restores `_googleUser` handle in memory via `attemptLightweightAuthentication()` and uses `authorizationForScopes()` to retrieve fresh 1-hour OAuth access tokens silently in the background.
-2. **Pending Write Cleanup (`task_provider.dart`)**:
-   - Added `.whenComplete()` with 15-second delayed `_pendingLocalWrites.remove(taskId)` to `updateTask()` and `toggleSubTask()` Firestore calls.
-
-#### Verification
-- `flutter analyze`: 0 issues.
-- `flutter test`: 201/201 tests passed.
-
-## [0.2.4+67] - 2026-07-24
-
-### Google Auth Silent Refresh, Google Tasks Due Time Sync, Grocery List Feature & Attachment Viewer Fix
-
-#### Goals / Requirements
-* Resolve recurring Google sign-in prompts for authenticated users when access token expires.
-* Synchronize task due time (hours and minutes) to and from Google Tasks API.
-* Implement a dedicated Grocery / Shopping Cart list mode for tasks.
-* Fix task attachment viewing failure across platforms.
-
-#### Changes/Fixes
-1. **Attachment Viewer Utility (`attachment_utils.dart`)**:
-   - Created robust `AttachmentUtils` class for image and file attachments.
-   - Built interactive full-screen preview dialog with pinch-to-zoom (`InteractiveViewer`) for images (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.bmp`).
-   - Implemented cross-platform path parsing (handling Windows `\` vs Unix `/` separators) and dual launcher fallback (`LaunchMode.externalApplication` -> `LaunchMode.platformDefault`).
-   - Wired attachment tap handlers in both `TaskDetailScreen` and `AddTaskScreen`.
-2. **Elimination of Google Sign-In Startup Popups (`auth_service.dart`)**:
-   - Removed automatic `attemptLightweightAuthentication()` calls on cold start from `_initAuth()`, `ensureSecondaryAuth()`, and `getGoogleAccessToken()`.
-   - Google access tokens cached in `SharedPreferences` are read directly without triggering native Credential Manager UI sheets on startup.
-3. **Task Completion Stream Reversion Fix & Notification Counter (`task_provider.dart`)**:
-   - Fixed race condition where active tasks stream `SyncEventType.removed` events triggered `fetchTaskById` network calls that returned stale snapshots (`isCompleted: false`) and reverted completed tasks locally. Now, local completion state in Hive is preserved immediately during pending writes.
-   - Extended `_pendingLocalWrites` timeout from 3s to 15s to cover slow mobile network latencies.
-   - Added immediate `_updateTaskCounterNotification()` calls inside `toggleTaskCompletion`, `deleteTask`, and `restoreTask` so notification counter badges update instantly when a task is checked off as done.
-3. **Google Tasks Due Time Sync (`google_tasks_service.dart` & `task_provider.dart`)**: Preserved exact due hours/minutes in Google Tasks API payloads using ISO 8601 UTC timestamps, and reconciled due time when syncing back to local database.
-4. **Interactive Task List Mode (`task.dart`, `sub_task.dart`, `task_detail_screen.dart`, `add_task_screen.dart`, `task_tile.dart`)**:
-   - Renamed Grocery/Shopping List mode to **Task List** across all UI screens and localized ARB files.
-   - Removed the title check option on `TaskTile` and `TaskDetailScreen` for task lists so main list completion is governed solely by list items.
-   - Implemented auto-completion logic in `TaskProvider`: when all subtasks in a Task List are checked off, the main task list automatically marks as completed; checking off a new subtask or un-checking any item automatically resets the main task list to active.
-   - Added checklist badges (`Icons.checklist_rounded`) on `TaskTile` and `AddTaskScreen` switch options.
-5. **i18n Localization**: Added 9 new localized strings across all 8 supported languages (`app_en.arb`, `app_ar.arb`, `app_de.arb`, `app_es.arb`, `app_fr.arb`, `app_he.arb`, `app_sv.arb`, `app_hi.arb`).
-6. **Zero Lint Compliance**: Resolved all IDE static analyzer warnings across `add_task_screen.dart`, `task_detail_screen.dart`, and `attachment_utils.dart` (`flutter analyze` returned 0 issues).
-
-## [0.2.3+65] - 2026-07-23
-
-### AGP 9 Migration Audit & Compatibility Findings
-
-#### Goals / Requirements
-* Attempt manual migration to Android Gradle Plugin (AGP) version `9.0.0` and Gradle `9.1.0` per `/agp-9-upgrade` skill instructions.
-* Create full backup records of configuration files prior to edits to enable instant restoration.
-
-#### Findings & Outcome
-1. **Full Backup Preservation**: Saved original configuration copies in `android/agp9_backup/` (`gradle-wrapper.properties`, `settings.gradle.kts`, `app_build.gradle.kts`, `root_build.gradle.kts`, `gradle.properties`).
-2. **Flutter Plugin Legacy API Requirement**: Running AGP 9 with built-in Kotlin resulted in `java.lang.NullPointerException` inside `FlutterPluginUtils.kt` (from Flutter SDK `flutter_tools/gradle`). Flutter's Gradle plugin and several installed Flutter plugins (`device_calendar`, `dynamic_color`, `firebase_analytics`, `home_widget`, etc.) rely on legacy AGP 8 interfaces (`BaseExtension`, `ApkVariant`, `BaseVariantOutput`) that are completely removed/hidden in AGP 9.
-3. **Restoration & Verification**: Successfully restored all configuration files from `android/agp9_backup/`. Verified `./gradlew.bat help` completes with **BUILD SUCCESSFUL** under AGP `8.12.3` and Gradle `8.14`.
-
-## [0.2.3+65] - 2026-07-23
-
-### Hindi Localization & NotebookLM Knowledge Grounding Documentation
-
-#### Goals / Requirements
-* Add full Hindi (`hi`) language localization to the app.
-* Generate a complete set of source documents for NotebookLM upload (`docs/notebooklm/`) to enable AI feature planning discussions.
-
-#### Changes/Fixes
-1. **Hindi ARB Translation (`app_hi.arb`)**: Added `lib/l10n/app_hi.arb` containing complete Hindi translations for all 388+ localized strings.
-2. **Global Language Name Registration**: Added `"hindi"` key across all ARB files (`app_en.arb`, `app_ar.arb`, `app_de.arb`, `app_es.arb`, `app_fr.arb`, `app_he.arb`, `app_sv.arb`).
-3. **Locale Helper & Settings Modal**: Updated `l10n_helper.dart` `supportedLanguageCodes` to include `'hi'` and added Hindi option (`🇮🇳 हिंदी`) in `SettingsScreen`.
-4. **NotebookLM Documentation Package**: Created `docs/notebooklm/` containing four structured markdown guides:
-   - `01_PROJECT_OVERVIEW.md`: Technical stack, value prop, directory layout.
-   - `02_ARCHITECTURE_AND_FEATURES.md`: TaskProvider, search symbols, theme engine, biometrics, billing.
-   - `03_DEVELOPER_GUIDE_FOR_ADDITIONS.md`: Guidelines for adding screens, i18n keys, versioning.
-   - `04_FULL_CODEBASE_SUMMARY.md`: Consolidated models (`Task`, `Category`) and core service APIs.
-
-## [0.2.3+65] - 2026-07-18
-
-### Web Checkout Overlay, Cross-Platform Billing, and UI Optimizations
-
-#### Goals / Requirements
-* Enable the Lemon Squeezy JS checkout overlay modal inside the web app for a native checkout feel.
-* Create a secure and free webhook listener without upgrading Firebase to the paid Blaze plan.
-* Implement a robust, two-way cross-platform premium sync between Web (Lemon Squeezy) and Mobile (RevenueCat).
-* Expand the checkbox touch hit target in task tiles to meet touch standard guidelines (48dp) without altering original visual alignment.
-* Integrate GlassContainer backgrounds dynamically with wallpaper-derived Material You colors.
-* Increase responsiveness of list load transitions.
+#### Problems & User Requirements
+* On the web, tapping "Reconnect" asked the user to sign in again and again, and the calendar stayed empty.
 
-#### Changes/Fixes
-1. **Lemon Squeezy Overlay Modal**: Added the official Javascript CDN loader and conditional platform-safe JS interop handlers (`web_helper_web.dart`, `web_helper_stub.dart`) to trigger modal checkouts without compile errors on mobile targets.
-2. **Pipedream Webhook Integration**: Set up Pipedream webhook signature verification and Firestore admin updates to stay on the free Firebase Spark plan.
-3. **Two-Way Cross-Platform Sync**: Updated `SubscriptionService` to track premium status from both Firestore and RevenueCat. Mobile apps now back-sync RevenueCat entitlements to Firestore, and listen to Firestore to unlock Web purchases on mobile.
-4. **Ergonomic Checkbox Target**: Wrapped the task tile checkbox gesture detector in padding to expand the interactive zone to 48dp x 48dp, and adjusted tile margins to preserve pixel-perfect visual alignment.
-5. **Wallpaper-Aware Glassmorphism**: Updated GlassContainer to blend background highlights dynamically with `theme.colorScheme.surface` instead of static Navy/White values when Material Theme is active.
-6. **Snappy Staggered Lists**: Reduced task list animation offsets to `30.0` and durations to `250ms` for faster page loads.
-7. **Mock Stub Restoration**: Added `useMaterialTheme` stub inside `task_tile_test.dart` to prevent mock crashes during widget verification.
-
-## [0.2.2+64] - 2026-07-18
-
-### Web Paywall Fix, Gradle & Build Optimization, and Live Lemon Squeezy Integration
-
-#### Goals / Requirements
-* Address Web paywall crashes due to unsupported RevenueCat/purchases_ui_flutter widgets.
-* Fix Gradle build, R8 shrinking, and subproject namespace compiler failures.
-* Minimize empty state flickering during calendar and task load.
-* Optimize app startup memory by deferring non-default localization loading.
-* Replace simulated web premium state with an operational Lemon Squeezy billing flow and Firestore sync.
-
-#### Changes/Fixes
-1. **Live Web Billing Redirect**: Configured custom pricing card selections in `WebPaywallView` to redirect users directly to Lemon Squeezy subscription checkouts, passing the user's Firebase UID.
-2. **Real-time Entitlement Synchronization**: Added a Firestore stream listener in `SubscriptionService` on Web to synchronize `is_premium` changes directly from the database and cache them locally in `SharedPreferences`.
-3. **Secure Webhook Cloud Function**: Created a JavaScript Firebase Cloud Function (`functions/index.js`) to verify HMAC signatures of incoming Lemon Squeezy payment webhooks and update user documents.
-4. **Release Build & R8 Stabilization**: Suppressed Play Core package warnings and standardized layout variables to fix AAB bundle generation.
-5. **Gradle & Dependency Alignments**: Coalesced subproject blocks, standardizing on AGP `8.12.1` and Kotlin `2.1.10` with `compileSdk 36` to fix compiler crashes.
-6. **Pulsing Loaders**: Expanded `TaskListSkeleton` and `TaskTileSkeleton` across Calendar and Task Dashboard lists to prevent flashing.
-7. **Background Sync**: Synced background task notifications back to Google Tasks and corrected construction arguments.
-8. **Cold Start & Lazy Load**: Enabled deferred l10n library loading and delayed `CalendarScreen` building until active navigation.
-
-## [0.2.2+63] - 2026-07-17
-
-### Decoupled UI Bindings from Background Isolate & Test Suite Restoration
-
-#### Error/Issue
-
-* Accessing `WidgetsBinding.instance` in the background isolate is unstable and throws runtime errors on some platforms.
-* The test suite had two failing tests due to version format validation and an unstubbed Mocktail method for `getGoogleAccessToken()`.
-
-#### Changes/Fixes
-
-1. **Background Isolate Stabilization**: Replaced `WidgetsBinding.instance.platformDispatcher` with `PlatformDispatcher.instance` in `BackgroundHandler._completeTaskInBackground` to avoid accessing uninitialized bindings in background threads.
-2. **Version Regex Fix**: Updated the validation regex in `app_config_test.dart` to match version strings with build numbers (e.g., `0.2.2+63`).
-3. **Mocking Fix**: Added a default stub for `getGoogleAccessToken()` in `task_provider_test.dart` to prevent Mocktail type casting errors during startup synchronization.
-
-### Google Tasks Back-Sync (Completions, Uncompletions, and Deletions)
-
-#### Feature Request
-
-Synchronize task status updates made directly inside Google Tasks (completions, uncompletions, and deletions) back to ROCIs Tasks.
-
-#### Changes/Fixes
-
-1. **GoogleTasksService Endpoint Expansion**: Added a paginated `getTasks()` method to retrieve all tasks from the synced task list, requesting completed and hidden items.
-2. **Reconciliation Logic**: Implemented `syncGoogleTasksToLocal()` in `TaskProvider` to check local tasks status against the returned Google Tasks list:
-   * Mark as completed locally if completed on Google Tasks.
-   * Mark as uncompleted/active locally if unchecked on Google Tasks.
-   * Mark as deleted/trash locally if missing (deleted) from Google Tasks.
-3. **Execution Triggers**:
-   * Asynchronously on startup / initialization (`syncWithCloud`).
-   * Awaited on manual sync via Settings screen ("Sync Now").
-   * Triggers on page/tab change when selecting or swiping to the Tasks view on Mobile (`home_screen.dart`) and Web (`web_home_screen.dart`).
-4. **Version Sync**: Synchronized app version to `0.2.2+63` in `app_config.dart`.
-
-## [0.2.2+62] - 2026-07-17
-
-### Google Tasks Sync Failures & Disconnection Handling
-
-#### Error/Issue
-
-Even after caching fixes, Google Tasks sync still failed on both platforms because:
-
-* **Root Cause 1**: Google Tasks API was not enabled on the Google Cloud Console for the project.
-* **Root Cause 2**: Access tokens expire after 60 minutes. When silent token refresh failed or was bypassed on Web, the API threw `GoogleTokenExpiredException` which was silently ignored by the `TaskProvider`, causing sync to fail indefinitely without user feedback.
-* **Root Cause 3**: There was no silent token refresh logic implemented for Web, meaning Web users had to manually sign in again after 1 hour.
-
-#### Changes/Fixes
-
-1. **API Enablement**: Enabled Google Tasks API in the Google Cloud Console.
-2. **Platform-Agnostic Silent Refresh**: Added silent scope authorization client requests in `getGoogleAccessToken()` for both Web and Mobile.
-3. **Reactive Token Expiration State**: Exposed a `isGoogleTasksTokenExpired` boolean flag in `AuthService` (ChangeNotifier).
-4. **Reconnection UI banners**: Added warning banners at the top of the Tasks tab (Mobile) and sidebar (Web) using beautiful Glassmorphism design system rules. Tap-to-reconnect allows seamless user self-healing.
-5. **Localization**: Registered localized strings for warning texts across all supported language ARB files and regenerated classes.
-
-## [0.2.2+60] - 2026-07-17
-
-### Google Tasks Sync Multiple Prompts Regression
-
-#### Error/Issue
-
-On mobile (Android/iOS), users were being prompted multiple times to sign in with Google (specifically when tapping the Google Tasks sync toggle and again after pressing the "Create Task" button).
-
-* **Root Cause 1**: Google Sign-In v7 is decoupled: Authentication (ID token) and Authorization (Access token/scopes) are separate steps. `attemptLightweightAuthentication()` is not always silent on Android (it can trigger a Credential Manager overlay chooser). Calling it repeatedly inside `getGoogleAccessToken()` whenever the cache was missing/expired caused back-to-back native prompts.
-* **Root Cause 2**: The authenticated `GoogleSignInAccount` object was never saved in memory. Each call to get the access token had to start from scratch.
-* **Root Cause 3**: The app requested the Google Calendar scope (`https://www.googleapis.com/auth/calendar`) on mobile. This was redundant because mobile uses `device_calendar` (native OS calendar integration) rather than calling the Google Calendar REST API directly. This triggered extra, scary permission consent prompts.
-
-#### Changes/Fixes
-
-1. **In-Memory Caching**: Added `_googleUser` field in `AuthService` to keep the active `GoogleSignInAccount` session in memory.
-2. **Stream Synchronization**: Listened to `_googleSignIn.authenticationEvents` stream on startup to automatically synchronize the active session and silently refresh/cache the token.
-3. **Smart Startup Restoration**: Implemented `_restoreGoogleSignInSession()` on startup. It silently restores the session via `attemptLightweightAuthentication()` **only** if the user previously logged in via Google or has linked Google Tasks (preventing generic Email/Password users from ever getting a prompt).
-4. **Scope Separation**: Split the requested Google scopes by platform:
-   * **Web**: `email`, `profile`, `auth/tasks`, `auth/calendar`
-   * **Mobile**: `email`, `profile`, `auth/tasks` (removed calendar scope)
-5. **Unified Token Caching**: Enabled SharedPreferences access token caching on Mobile (previously only on Web), ensuring the token survives app restarts.
-6. **Sign-out Cleanup**: Updated `signOut()` to clean up the cached Google access token from SharedPreferences on all platforms.
-
-## [0.2.15+105] - 2026-09-18
-
-### Test Suite Alignment, Kanban Due-Date Preservation, and Web Responsive Polish
-
-#### Goals / Requirements
-* Synchronize legacy unit tests with the deferred recurring tasks materialization engine.
-* Resolve Kanban Board "In Focus" to "To Do" drag-and-drop snap-back while strictly preserving the task's due date per user instruction.
-* Resolve Web workspace `RenderFlex` layout overflow on compact browser viewports (< 768px).
-
-#### Changes/Fixes
-1. **Recurring Tasks Test Alignment**: Updated `task_provider_test.dart` to assert deferred recurrence completion state and verified materialization on arrival of the scheduled recurrence date. All 350 test suite cases are 100% green.
-2. **Kanban Due-Date Preservation (`BUG-02`)**: In `kanban_board_view.dart`, removed `clearDueDate: true` to prevent deleting the user's deadline, and added manual column placement tracking (`_manualTodoTaskIds`, `_manualInFocusTaskIds`) with `SharedPreferences` persistence. Unpins task if pinned when moved to "To Do". Added automated widget test coverage in `kanban_board_test.dart`.
-3. **Web Viewport Responsive Breakpoints (`BUG-03`)**: In `web_home_screen.dart`, raised single-column inspector view threshold from `< 600` to `< 768` and converted the dashboard stats row and greeting header to responsive `LayoutBuilder` widgets to prevent `RenderFlex` overflow errors on resize.
-4. **Micro-Haptic Feedback Throttling (`BUG-05`)**: Introduced `HapticUtils` with rate-limiting / throttle guards (100–120ms) in `lib/core/utils/haptic_utils.dart` to prevent motor buzzing and user haptic fatigue during rapid chip selections and stepper interactions across `AddTaskScreen`, `QuickAddTaskBottomSheet`, and `RecurrencePickerSheet`. Added unit test suite `test/core/utils/haptic_utils_test.dart` (3/3 passing).
-
-#### Deployment & Release Operations
-* **Shorebird Cloud Patch Deployment**:
-  - Configured Shorebird CLI (Flutter 3.47.2 engine) and authenticated.
-  - Cleared stale `.dart_tool\hooks_runner` artifacts.
-  - Successfully built and promoted **Shorebird Patch #2** (`Patch ID: 662713`) to the **`stable`** track targeting release `0.2.15+105`. All active devices will automatically receive the updates over-the-air.
-* **Git & Standalone Artifacts**:
-  - Rebased and pushed all commits to `origin/main`.
-  - Created and pushed Git release tag `v0.2.15+105`.
-  - Compiled standalone release APK at `build/app/outputs/flutter-apk/app-release.apk` (74.9 MB).
+Story: How many times did you press "Reconnect" before you started digging?
 
+#### Solutions Applied
+* The web sign-in asks for consent, so Google grants the missing Calendar permissions instead of reusing a token without them.
+* An expired token is no longer used when a quiet refresh fails on the web.
+* After reconnecting, the "expired" state is cleared and both the calendar and Google Tasks reload.
+* **Technical:** `googleProvider.setCustomParameters({'prompt': 'consent'})` in `signInWithGoogle()` and `linkGoogleTasks()` (`auth_service.dart`); `getGoogleAccessToken()` (`google_oauth_manager.dart`); `resetTokenExpiredState()` (`calendar_provider.dart`); reconnect handlers in `web_home_screen.dart` and `task_list_screen.dart` call `loadEvents()` and `syncGoogleTasksToLocal()`.
 
+#### Testing
+* Not recorded.
+
+## Security Hardening: GitHub Actions Commit SHA Pinning - 2026-08-06
+
+#### Problems & User Requirements
+* A security scan flagged that the CI workflow referred to GitHub Actions by version tags, which can be moved to different code (a supply-chain risk).
+
+#### Solutions Applied
+* Every action in the CI workflow is pinned to an exact commit: checkout v4.2.2, setup-java v4.7.1, flutter-action v2.18.0, cache v4.0.2 and upload-artifact v4.6.2.
+* **Technical:** `.github/workflows/flutter-ci.yml`; for example `actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683`.
+
+#### Testing
+* Not recorded.
+
+## Silent Google OAuth Token Refresh & Re-Sign-In Fix - 2026-08-05 (0.2.5+73)
+
+#### Problems & User Requirements
+* On the web and Android, users kept getting "Reconnect" prompts for Google Tasks and Calendar.
+
+Story: How did the repeated "Reconnect" prompts affect your own use of the app? When did you decide it had to be fixed now?
+
+#### Solutions Applied
+* Why: Google sign-in on the web only asked for Tasks access, so Google Calendar refused with 403 or 401, leaving the calendar empty and showing the reconnect banner. A quiet refresh that briefly came back empty (for example at startup) was also treated as "expired".
+* The web sign-in now asks for Calendar access too.
+* If a quiet refresh comes back empty, the saved token is used. Tasks retries getting a token before giving up.
+* Only a real refusal from Google's servers marks Google Tasks or Calendar as disconnected.
+* **Technical:** `signInWithGoogle()` requests all `googleTasksScopes` (`auth_service.dart`); `return freshToken ?? token;` in `getGoogleAccessToken()`; `isServerRejection` on `GoogleTokenExpiredException`; `_getWebAccessToken()` and `_calendarService.setAuthService(_authService)` in `main.dart`; `google_tasks_service.dart`; `task_sync_manager.dart`, `calendar_provider.dart`.
+
+#### Testing
+* Not recorded.
+
+## Full UI/UX Visual Redesign & App Version Bump to 0.2.5+72 - 2026-08-01 (0.2.5+72)
+
+#### Problems & User Requirements
+* Redesign task cards and the new-task screen using the project's `ui-ux-pro-max` design rules.
+
+#### Solutions Applied
+* Task cards show priority as glowing "HIGH", "MED" and "LOW" pills instead of dots, and the pin button is easier to tap (44 × 44 dp).
+* The new-task screen picks priority from three cards with a glow and a light vibration, instead of a dropdown.
+* **Technical:** `task_tile.dart` (colors #FF5252, #FFAB40, #69F0AE); `add_task_screen.dart`; version in `pubspec.yaml`, `app_config.dart`, `CHANGELOG.md`.
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 216 of 216 tests passing.
+
+## UI/UX Design System Guidelines & Task Attachment Component Enhancements - 2026-08-01 (0.2.5+71)
+
+#### Problems & User Requirements
+* Write down design rules (micro-interactions, haptics, 48 dp tap targets, a checklist before release) and apply them to task attachments.
+
+#### Solutions Applied
+* The style guide gained rules for attachment chips, minimum 48 × 48 dp tap targets, loading skeletons and empty states (no emojis as icons), and a pre-release checklist.
+* Tapping an attachment opens it (images in a zoomable preview, other files in another app). The remove button is easier to hit, and non-image files show a badge like "PDF" or "DOCX".
+* **Technical:** `THEME_STYLE_GUIDE.md`; `AttachmentUtils.openAttachment(context, path)` in `lib/features/tasks/presentation/widgets/task_attachments_section.dart`.
+
+#### Testing
+* Tested: new `task_attachments_section_test.dart` (empty state, badges, long names, tap and remove); `flutter analyze` (0 issues); all tests passing.
+
+
+## Architectural Refactoring, Modularization & Hive CE Migration - 2026-08-01 (0.2.4+70)
+
+#### Problems & User Requirements
+* The task logic lived in a single file of 2,058 lines.
+* The local database package (`hive`) was no longer maintained.
+* No change for users was intended; the aim was cleaner code and more tests.
+
+#### Solutions Applied
+* The task logic was split into separate parts for filtering, notifications and sync, without changing how the rest of the app uses it.
+* The database moved to the community-maintained fork, Hive CE.
+* Google sign-in handling moved out of the sign-in service into its own class, and the attachments section of the new-task screen became its own widget.
+* **Technical:** `TaskFilterService`, `TaskNotificationManager`, `TaskSyncManager` in `lib/features/tasks/presentation/providers/helpers/`; `hive_ce: ^2.7.0`, `hive_ce_flutter: ^2.3.0`, `hive_ce_generator: ^1.4.0` replacing `hive: ^2.2.3` and `hive_flutter: ^1.1.0` (imports updated in 9 files); `GoogleOAuthManager` in `lib/core/services/auth/google_oauth_manager.dart`; `TaskAttachmentsSection`.
+
+#### Testing
+* Tested: new `task_filter_service_test.dart`, `task_notification_manager_test.dart`, `google_oauth_manager_test.dart`; `flutter analyze` (0 issues); 214 of 214 tests passing.
+
+## Version Bump to 0.2.4+69 - 2026-08-01 (0.2.4+69)
+
+#### Problems & User Requirements
+* Raise the build number by one.
+
+#### Solutions Applied
+* Version 0.2.4+69 in `pubspec.yaml`, `lib/core/config/app_config.dart`, the CHANGELOG and this file.
+
+#### Testing
+* Not applicable (version number only).
+
+## Silent Background Google Token Renewal & Task List Stream Sync Fix - 2026-07-30 (0.2.4+68)
+
+#### Problems & User Requirements
+* Google Tasks and Calendar kept disconnecting, needing a manual reconnect.
+* Some tasks in the list stopped receiving updates from the cloud for good after a checklist auto-completed them.
+
+Story: How did you notice that some tasks had stopped updating? What did that look like on screen?
+
+#### Solutions Applied
+* Why the stuck tasks: when you edited a task or ticked a subtask, the app marked it as "waiting for my own save" so cloud updates would be ignored for a moment, but for these two actions it never removed that mark, so the task ignored cloud updates forever.
+* The mark is now removed 15 seconds after the save finishes.
+* Google access: a valid token (under 55 minutes old) is reused without any network call or pop-up. An expired one is renewed quietly in the background, and only one renewal runs at a time even when several syncs ask at once.
+* **Technical:** `_tokenRefreshCompleter` single-flight lock and `_performSilentTokenRefresh()` (`attemptLightweightAuthentication()` then `authorizationForScopes()`) in `auth_service.dart`; `.whenComplete()` removing `_pendingLocalWrites` entries in `updateTask()` and `toggleSubTask()` (`task_provider.dart`).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues), 201 of 201 tests passing.
+
+## Google Auth Silent Refresh, Google Tasks Due Time Sync, Grocery List Feature & Attachment Viewer Fix - 2026-07-24 (0.2.4+67)
+
+#### Problems & User Requirements
+* Signed-in users kept being asked to sign in with Google again when their token expired, including pop-ups at startup.
+* Due times (hour and minute) were lost when syncing with Google Tasks.
+* The user wanted a grocery or shopping list kind of task.
+* Attachments couldn't be opened on some platforms.
+* Ticking a task as done could undo itself, and the counter notification lagged behind.
+
+Story: Ticked tasks un-ticking themselves is a strange bug to see. How did you first notice it, and what did you think was going on?
+
+#### Solutions Applied
+* Attachments: images open full screen with pinch to zoom; other files open in another app, with a second way to open them if the first fails. File paths work with both Windows and Unix separators.
+* Startup no longer runs the Google sign-in step that opened pop-ups; saved tokens are read directly.
+* Why ticks undid themselves: when a completed task left the cloud's "active tasks" list, the app fetched the task again, got an old copy that still said "not done", and saved it. Now the local "done" state is kept while the save is on its way, and the waiting time was raised from 3 to 15 seconds for slow mobile networks. The counter notification updates right away on complete, delete and restore.
+* Due times are kept exactly when sending to and reading from Google Tasks.
+* "Task List" mode (first called Grocery or Shopping list): a task made of checklist items, without its own checkbox. It completes itself when every item is ticked and becomes active again when an item is unticked or added. It has a checklist badge.
+* 9 new strings in all 8 languages.
+* **Technical:** `AttachmentUtils` (`InteractiveViewer`, `LaunchMode.externalApplication` then `platformDefault`) used by `TaskDetailScreen` and `AddTaskScreen`; removed `attemptLightweightAuthentication()` from `_initAuth()`, `ensureSecondaryAuth()`, `getGoogleAccessToken()`; `SyncEventType.removed` and `fetchTaskById` handling, `_pendingLocalWrites` timeout, `_updateTaskCounterNotification()` in `task_provider.dart`; ISO 8601 UTC due times in `google_tasks_service.dart`; `task.dart`, `sub_task.dart`, `task_detail_screen.dart`, `add_task_screen.dart`, `task_tile.dart` (`Icons.checklist_rounded`).
+
+#### Testing
+* Tested: `flutter analyze` (0 issues). Test runs not recorded.
+
+## AGP 9 Migration Audit & Compatibility Findings - 2026-07-23 (0.2.3+65)
+
+#### Problems & User Requirements
+* Try upgrading the Android build to Android Gradle Plugin 9.0.0 and Gradle 9.1.0, with backups so it could be undone.
+
+#### Solutions Applied
+* The original build files were backed up first.
+* The upgrade failed: Flutter's own Android build plugin crashed, because it and several plugins (device_calendar, dynamic_color, firebase_analytics, home_widget and others) still used older build APIs that AGP 9 removed.
+* Everything was restored from the backup, and the build was confirmed working again on AGP 8.12.3 and Gradle 8.14. (The upgrade succeeded later, on 2026-08-22, with compatibility switches.)
+* **Technical:** backups in `android/agp9_backup/` (`gradle-wrapper.properties`, `settings.gradle.kts`, `app_build.gradle.kts`, `root_build.gradle.kts`, `gradle.properties`); `NullPointerException` in `FlutterPluginUtils.kt`; removed APIs `BaseExtension`, `ApkVariant`, `BaseVariantOutput`.
+
+#### Testing
+* Tested: `./gradlew.bat help` succeeds after the restore.
+
+## Hindi Localization & NotebookLM Knowledge Grounding Documentation - 2026-07-23 (0.2.3+65)
+
+#### Problems & User Requirements
+* Add Hindi to the app.
+* Write documents about the project to load into NotebookLM, for planning features with AI.
+
+#### Solutions Applied
+* Full Hindi translation (388+ strings), and Hindi (हिंदी) in the language picker; the word "Hindi" was added to every language.
+* Four guides in `docs/notebooklm/`: a project overview, the architecture and features, a guide for adding things, and a summary of the main code.
+* **Technical:** `lib/l10n/app_hi.arb`; key `hindi` in all ARB files; `supportedLanguageCodes` in `l10n_helper.dart`; `SettingsScreen`; `01_PROJECT_OVERVIEW.md`, `02_ARCHITECTURE_AND_FEATURES.md`, `03_DEVELOPER_GUIDE_FOR_ADDITIONS.md`, `04_FULL_CODEBASE_SUMMARY.md`.
+
+#### Testing
+* Not recorded.
+
+## Web Checkout Overlay, Cross-Platform Billing, and UI Optimizations - 2026-07-18 (0.2.3+65)
+
+#### Problems & User Requirements
+* Open the Lemon Squeezy checkout as a pop-up inside the web app, so buying feels built in.
+* Receive payment notifications for free, without moving Firebase to the paid Blaze plan.
+* Keep Pro status in step between the web (Lemon Squeezy) and phones (RevenueCat).
+* Make the task checkbox easier to tap (48 dp) without moving it visually.
+* Let glass cards follow wallpaper colors (Material You), and make list animations quicker.
+
+#### Solutions Applied
+* The checkout opens as a pop-up on the web, with code that only loads on the web so phone builds aren't affected.
+* Payment notifications go through Pipedream, which checks the signature and updates the user record, so the free Firebase plan was enough. (On 2026-09-25 this moved to a Firebase Cloud Function on the paid plan.)
+* Pro status is read from both the database and RevenueCat; phones copy RevenueCat Pro into the database and unlock web purchases. (On 2026-09-25 this copying moved to the server, because users could write their own Pro flag.)
+* The checkbox's tap area is 48 × 48 dp, with margins adjusted so it looks the same.
+* Glass cards use the wallpaper-based surface color when Material You is on, and list animations are shorter (250 ms).
+* **Technical:** `web_helper_web.dart`, `web_helper_stub.dart`; `SubscriptionService`; `GlassContainer` with `theme.colorScheme.surface`; animation offset `30.0`; `useMaterialTheme` stub in `task_tile_test.dart`.
+
+#### Testing
+* A test stub was fixed so the task tile tests run. Other testing not recorded.
+
+## Web Paywall Fix, Gradle & Build Optimization, and Live Lemon Squeezy Integration - 2026-07-18 (0.2.2+64)
+
+#### Problems & User Requirements
+* The web paywall crashed, because the RevenueCat paywall widgets don't work on the web.
+* Android builds failed (Gradle, code shrinking and plugin namespace errors).
+* Empty screens flickered while the calendar and tasks loaded.
+* Web Pro was only simulated; it needed real payments.
+
+Story: Where did you see the web paywall crash? Was it before anyone tried to pay?
+
+#### Solutions Applied
+* The web plan cards send users to the Lemon Squeezy checkout with their account ID, and the web app watches the database for Pro changes and remembers them.
+* A Cloud Function checks Lemon Squeezy's signature and updates the user. (It was never deployed; see 2026-09-25, "Paywall Funnel, Free Trial & Web Purchase Webhook".)
+* Release builds work again: Play Core warnings silenced, build settings aligned on AGP 8.12.1, Kotlin 2.1.10 and SDK 36.
+* Pulsing placeholders show while lists load, instead of an empty screen.
+* Notifications completed in the background sync back to Google Tasks.
+* Startup loads only the current language and builds the calendar only when opened.
+* **Technical:** `WebPaywallView`; Firestore listener in `SubscriptionService`; `functions/index.js` (HMAC); `TaskListSkeleton`, `TaskTileSkeleton`; deferred l10n loading; `CalendarScreen` built lazily.
+
+#### Testing
+* Not recorded.
+
+## Decoupled UI Bindings from Background Isolate & Test Suite Restoration - 2026-07-17 (0.2.2+63)
+
+This and the next entry were under one version heading in the old file; each now has its own heading.
+
+#### Problems & User Requirements
+* Completing a task from a notification or widget used a part of Flutter that isn't ready in the background, which can fail on some phones.
+* Two tests failed: one on the version number format, one on a missing test stub.
+
+#### Solutions Applied
+* Background completion reads the device settings in a way that works in the background.
+* The version test accepts build numbers (like `0.2.2+63`), and the missing stub was added.
+* **Technical:** `PlatformDispatcher.instance` instead of `WidgetsBinding.instance.platformDispatcher` in `BackgroundHandler._completeTaskInBackground`; `app_config_test.dart`; `getGoogleAccessToken()` stub in `task_provider_test.dart`.
+
+#### Testing
+* Tested: the two failing tests were fixed. Full run not recorded.
+
+## Google Tasks Back-Sync (Completions, Uncompletions, and Deletions) - 2026-07-17 (0.2.2+63)
+
+#### Problems & User Requirements
+* Changes made in Google Tasks (completing, un-completing or deleting a task) should come back to ROCIs Tasks.
+
+#### Solutions Applied
+* ROCIs Tasks reads the whole synced Google Tasks list, including completed and hidden tasks, and copies over: completed there means completed here, unchecked means active, missing means moved to trash.
+* It runs at startup, on "Sync Now" in Settings, and when you open the Tasks tab on the phone or the web.
+* **Technical:** `GoogleTasksService.getTasks()` (paginated); `TaskProvider.syncGoogleTasksToLocal()` from `syncWithCloud`, Settings, `home_screen.dart` and `web_home_screen.dart`; version in `app_config.dart`.
+
+#### Testing
+* Not recorded.
+
+## Google Tasks Sync Failures & Disconnection Handling - 2026-07-17 (0.2.2+62)
+
+#### Problems & User Requirements
+* Google Tasks sync still failed on every platform, with no message to the user.
+
+Story: How long had Google Tasks sync been failing quietly before you found out? How did you find out?
+
+#### Solutions Applied
+* Why: the Google Tasks API wasn't turned on in the Google Cloud project; when the hourly token expired, the error was swallowed, so sync failed forever without telling anyone; and the web had no way to renew the token, so web users had to sign in again every hour.
+* The Google Tasks API was turned on.
+* The token is renewed quietly on the web and phones.
+* When Google access has expired, a banner on the Tasks tab (phone) or sidebar (web) says so, and tapping it reconnects. Banner text in every language.
+* **Technical:** silent scope authorization in `getGoogleAccessToken()`; `isGoogleTasksTokenExpired` on `AuthService`; `GoogleTokenExpiredException` was ignored in `TaskProvider`.
+
+#### Testing
+* Not recorded.
+
+## Google Tasks Sync Multiple Prompts Regression - 2026-07-17 (0.2.2+60)
+
+The CHANGELOG dates this release 2026-07-16.
+
+#### Problems & User Requirements
+* On phones, turning on Google Tasks sync and then creating a task asked the user to sign in with Google several times in a row.
+
+Story: What did it feel like to be asked to sign in twice for one task? Was this the first of the many Google sign-in bugs?
+
+#### Solutions Applied
+* Why: in version 7 of the Google sign-in package, signing in and granting access are separate steps. The app ran the sign-in step every time it needed a token and the saved one was missing or expired, and on Android that step can show an account chooser. The signed-in account was never kept in memory, so every token request started from scratch. Phones also asked for Google Calendar access they didn't use (phones read the calendar from the device at that time), which added a scary permission screen.
+* The signed-in Google account is kept in memory and kept up to date.
+* At startup the session is restored quietly, and only for users who signed in with Google or linked Google Tasks.
+* Phones ask only for email, profile and Tasks; the web also asks for Calendar.
+* The token is saved on phones too, so it survives restarts, and signing out deletes it.
+* **Technical:** `_googleUser` in `AuthService`; `_googleSignIn.authenticationEvents`; `_restoreGoogleSignInSession()` with `attemptLightweightAuthentication()`; SharedPreferences token cache; `signOut()`.
+
+#### Testing
+* Not recorded.
+
+
+## Before July 17, 2026: How These Entries Were Written
+
+Before 2026-07-17 there was no summary file. The entries below were written afterwards, from three sources:
+
+* **Git history.** It starts on 2026-01-02. Commit dates and short commit IDs are given where a commit exists.
+* **The CHANGELOG** ([CHANGELOG.md](CHANGELOG.md)). Its version notes start at 1.0.0+4 on 2026-04-28.
+* **`pubspec.yaml` history**, for the version numbers.
+
+There are three gaps:
+
+* **Before 2026-01-02:** nothing. Work began around November 2025, but none of it is in git, so it is not described here.
+* **2026-02-23 to 2026-05-10:** no commits. The first public release (2026-04-28) and the fixes in the week after it are known only from the CHANGELOG. Their code reached git in one large commit on 2026-05-10.
+* **2026-06-12 to 2026-07-01 and 2026-07-04 to 2026-07-17:** no commits. Versions from those weeks are known from the CHANGELOG, and their code reached git with the next commit.
+
+Where an entry is based only on the CHANGELOG, it says so. What the user saw is described only where the CHANGELOG or the code shows it.
+
+## Google Calendar on the Web & Google Tasks Permission Fix - 2026-07-16 (0.2.2+58)
+
+Source: CHANGELOG only (no commits between 2026-07-04 and 2026-07-17).
+
+#### Problems & User Requirements
+* Google Calendar needed to work with web sign-in.
+* Signing in on a phone didn't grant the Google Tasks permission correctly.
+
+#### Solutions Applied
+* Google Calendar support was added to web sign-in and to account linking.
+* The Google Tasks permission is requested correctly when signing in on a phone.
+* **Technical:** unclear from the code; this version has no commit of its own.
+
+#### Testing
+* Not recorded.
+
+## Full Web Version & Calendar Widget Options - 2026-07-04 (0.2.1+54)
+
+Source: CHANGELOG. The commits from 2026-07-03 bump the version to 0.2.1+50; no commit carries +54.
+
+#### Problems & User Requirements
+* The app should be released as a full web version.
+* The selected day in the Full Calendar widget showed as a solid block of color, a drawing bug.
+
+#### Solutions Applied
+* The full web version was released.
+* The calendar widget gained options for a custom theme, week numbers and weekends.
+* The selected day is shown in bold brand-colored text instead of with a border. Today keeps its soft 10% tint.
+* On 2026-07-03, before this release, the Firebase settings files were taken out of git, and a syntax error in the Kotlin widget code was fixed.
+* **Technical:** `eaf88ae`, `0bf849e` (Firebase option files untracked and ignored); `2ba2e21` (version 0.2.1+50 and changelog); `9c7007b` (l10n `synthetic-package` setting); `c81bdc6` (14 keys translated); `b35c8e9` (`FullCalendarWidgetService.kt` syntax fix).
+
+#### Testing
+* Not recorded.
+
+## Open-Source Preparation, Google Tasks Sync & Widget Customization - 2026-07-01 to 2026-07-02 (0.1.19+48 to 0.1.20+49)
+
+Source: commits `ab3dcf9`, `ff3019d`, `6651266`, `881b250`, `095b098`, `df9af9b`, `aacdd83`, `30a6a05`, `6ad3145`, `5889cd8`, `ded7788`, and CHANGELOG 0.1.20+49 (2026-07-02).
+
+#### Problems & User Requirements
+* Make the repository ready to be public: no secrets in it, and clear setup steps.
+* Tasks were synced to Google Calendar, but Google Tasks was the better fit.
+* Let users customize the Full Calendar widget.
+
+#### Solutions Applied
+* Example config files were added, with setup steps in the README (commits titled "public repo readyness").
+* Task sync moved from Google Calendar to Google Tasks, into a list called "ROCIs Tasks".
+* The Full Calendar widget gained themes, week numbers, weekend highlights and a live preview in the app.
+* The new-task screen, translation updates and the Full Calendar widget support were committed on 2026-07-02. These commits also carried the work from 2026-06-13 to 2026-06-27 (versions 1.1.7 to 0.1.19, below), which had no commits of its own.
+* **Technical:** `ab3dcf9` "docs: add configuration templates and update setup instructions"; `aacdd83` "feat: add task creation UI, full calendar widget support, and multi-language localization updates".
+
+#### Testing
+* Not recorded beyond "cleaned up static analysis warnings" in the CHANGELOG.
+
+## Glassmorphism Redesign & Version Reset to 0.1.x - 2026-06-25 to 2026-06-27 (0.1.11+39 to 0.1.19+48)
+
+Source: CHANGELOG only. The code reached git on 2026-07-01 and 2026-07-02.
+
+#### Problems & User Requirements
+* Give the app a new look: frosted glass (glassmorphism).
+* The version number went from 1.1.10+34 back to 0.1.11+39. The reason isn't written down; it matches the project's later rule that the first number stays 0 until the official production release.
+
+#### Solutions Applied
+* 0.1.11+39: a reusable glass card; task cards in glass with round checkboxes; the calendar redesigned with events as bars inside the day cells; a soft gradient behind everything so the blur shows.
+* 0.1.13+42: a floating glass bottom bar, a glass "New Task" button, and glass empty screens. Analyzer warnings cleaned up.
+* 0.1.14+43: the glass look extended to categories, the date picker, the app guide, task details, the sort and filter sheets, the trash and the Pro screen.
+* 0.1.15+44: a vibration when a task is ticked (lighter when unticked), with a setting to turn it off.
+* 0.1.16+45 to 0.1.18+47: matching spacing in the bottom bar; glass tinted 10-18% with the main color; single task titles in calendar cells; an Easter egg spin on double-tap; soft shadows when glass is off; dates above events in the calendar and widget; the "No events" message centered.
+* 0.1.16+45 also fixed two freezes: the widget's month and today buttons now work out the new month natively, and time zone lookups in the background have a time limit. Both became project rules.
+* 0.1.19+48: the glass theme became a Pro feature, with lock icons in Settings; the "+" button looks the same on Home and Categories.
+* **Technical:** `GlassContainer`, `TaskTile`, `CalendarScreen`; `withOpacity` replaced by `withValues`, `print` by `debugPrint`.
+
+#### Testing
+* Not recorded.
+
+## Birthday Promo, Search Symbols & Three New Widgets - 2026-06-13 (1.1.7+31 to 1.1.10+34)
+
+Source: CHANGELOG only. The code reached git on 2026-07-01 and 2026-07-02.
+
+#### Problems & User Requirements
+* Changing a task's due date to "no date" didn't clear it, and it also erased the task's repeat rule.
+* The task counter notification didn't update when a task was created.
+* Some launchers showed "couldn't add widget" for the new widgets.
+* Users wanted faster search, a way to turn off reminders for a task, and more widgets.
+
+Story: The due date that wouldn't clear: was it a user report or did you hit it yourself?
+
+#### Solutions Applied
+* Why the date didn't clear: the update treated "no date" as "don't change the date". A separate "clear the date" option was added, and the line that always erased the repeat rule was removed.
+* The counter notification updates as soon as a task is created.
+* Search symbols: @ category, # title, ! priority, % due date, & subtask, * status, ? today. They can be combined, for example `@work !high`.
+* A "Do not remind" option on tasks; a prompt to set up a PIN or fingerprint when making a private task; attachments shown in task details.
+* Three new widgets: Overdue Tasks, Quick Add and Mini Calendar. Missing preview layouts were added so launchers can place them, and a build error in the Mini Calendar widget was fixed.
+* Birthday promo: Pro free for everyone from June 16 to July 16, 2026.
+* **Technical:** `clearDueDate` parameter in `updateTask()`; `skipReminders` on `Task`; `android:previewLayout` in the widget info XML files; `findViewById` removed from `MiniCalendarWidgetProvider.kt`.
+
+#### Testing
+* Not recorded.
+
+## New Languages, Package Upgrades & Security Fixes - 2026-06-11 to 2026-06-12 (1.1.3+27 to 1.1.6+30)
+
+Source: commits `284931a` "ver 1.1.6+30 - added languages and fixed a few issues" and `0c7f605` "feat: security hardening, package upgrades, test expansion, and bug fixes" (both 2026-06-12), and the CHANGELOG.
+
+#### Problems & User Requirements
+* Users hit a crash ("Null check operator used on a null value") when their language wasn't available.
+* Ticking a task as done could undo itself right away.
+* The Full Calendar widget sometimes showed old data, and switching months was slow.
+* Security gaps: data encryption had been switched off since February, the certificate check accepted any certificate, and the "is this a safe build" check always answered yes.
+* Most packages were several major versions behind.
+
+Story: Encryption was off from February to June. When did you realize it had never been turned back on?
+
+#### Solutions Applied
+* Swedish, German and French were added. On first launch the app picks the phone's language if it is supported, otherwise English. Text lookups fall back to English instead of crashing, including in the background.
+* Why ticks undid themselves: when a task was completed, it left the "not completed" list in the cloud, and that event overwrote the local change with old cloud data before the save arrived. Recently ticked tasks now ignore those stale events.
+* The widget waits for its data to be saved before redrawing, looks up each day's items directly instead of scanning everything for each of the 42 days, and saves in parallel.
+* Encryption works again (old unencrypted data still reads). Certificate pinning checks real fingerprints, and debug builds are flagged as not secure.
+* Firebase, RevenueCat, Google sign-in (v7), notifications and other packages were upgraded to new major versions, the code was adapted to their new APIs, and the minimum Android version went from 5.0 (API 21) to 6.0 (API 23).
+* The hand-drawn Google "G" badge became the official icon.
+* **Technical:** `getSafeAppLocalizations`; `_pendingLocalWrites`; `HomeWidget.saveWidgetData` then a 100 ms delay, Kotlin `notifyAppWidgetViewDataChanged` after 300 ms, debounce cut from 1000 to 200 ms; `EncryptionService.encrypt()` (`base64(iv):base64(ciphertext)`), `SecurityService.getHardenedHttpClient()`, `isEnvironmentSecure()` returns `kReleaseMode`; `google_sign_in` 7.x, `flutter_local_notifications` 22.x, `purchases_flutter` 10.x; `android.builtInKotlin=true`.
+
+#### Testing
+* `0c7f605` mentions "test expansion"; numbers not recorded.
+
+## Pro Features, ROCIs Schedule Removed & Widget Improvements - 2026-05-30 to 2026-06-04 (1.0.2+22 to 1.0.3+24)
+
+Source: CHANGELOG, and commits `3cfb4b0` "feat: release v1.0.3 with new premium features", `cabd23a` "chore: remove rocis schedule and improve task widgets" and `24f4014` "bug fixes" (all 2026-06-04).
+
+#### Problems & User Requirements
+* Add more Pro features.
+* Completed tasks only showed after a manual sync.
+
+#### Solutions Applied
+* With "Show Completed Tasks" on, completed tasks are fetched in the background.
+* Pro: fingerprint or face unlock, with PIN as backup; file attachments on tasks; private tasks show only their title until unlocked.
+* Google Calendar events tagged "(ROCIsTasks)" or "(RT)" are turned into tasks and removed from Google Calendar (Pro).
+* Tasks linked to Google Calendar show a small Google icon.
+* Repeating tasks and the Insights tab were removed. (Repeating tasks came back on 2026-08-20.)
+* The connection to ROCIs Schedule was removed (`cabd23a`, 868 lines deleted). It came back on 2026-08-20.
+* CI builds were made faster with Gradle caching.
+* **Technical:** `TaskProvider` unit tests added (1.0.2+22).
+
+#### Testing
+* Unit tests for `TaskProvider` added. Results not recorded.
+
+## Account Safety, Arabic & Pro Features - 2026-05-21 to 2026-05-24 (1.0.1+12 to 1.0.2+21)
+
+Source: CHANGELOG, and commits `642b757` "ver 19(1.0.1)", `6522003` "20(1.0.2)", `66b364c` "pubspec fix" and CI fixes (2026-05-24).
+
+#### Problems & User Requirements
+* Pro status could carry over to a different account on the same phone.
+* "Restore purchases" crashed when the receipt belonged to another account, and said "Purchases restored" even when nothing was found.
+* An account could be deleted without confirming the password.
+* The web app crashed on subscription actions.
+
+Story: Pro carrying over between accounts on one phone: how did you discover it?
+
+#### Solutions Applied
+* Email and password sign-in and registration (with password reset), next to Google sign-in.
+* A theme choice: system, light or dark, with Material You colors.
+* Pro: private categories and a PIN-locked private mode; extra snooze options; repeating "nag" reminders after the due time; quiet hours; an accent color; widget filters; reminders held back until all subtasks are done.
+* RevenueCat now logs in and out with the app account, so Pro belongs to the account. A failed restore no longer crashes, and "restored" shows only when there is an active subscription.
+* Deleting an account asks for the password (or Google sign-in) again.
+* Subscription actions are blocked on the web; missing RevenueCat keys show a clear error; keys can be passed in at build time.
+* Arabic translation; the paywall uses RevenueCat's own paywall screen.
+* **Technical:** entitlement ID in `AppConfig`; RevenueCat `logIn`/`logOut` on auth changes; `--dart-define` RevenueCat keys; `context.mounted` checks.
+
+#### Testing
+* Not recorded.
+
+## Analytics Dashboard, Smart Add & Quick Actions - 2026-05-14 to 2026-05-16 (1.0.1+9 to 1.0.1+11)
+
+Source: CHANGELOG. The next commit is `3ffe4cd` "feat(analytics): add productivity analytics dashboard" (2026-05-22).
+
+#### Problems & User Requirements
+* The production App Bundle wouldn't build because of a "non-constant IconData" error.
+* Analytics events contained raw task IDs.
+
+#### Solutions Applied
+* The build error was fixed (Flutter could not trim unused icons).
+* Task IDs were removed from analytics, and all app links use HTTPS.
+* A "Skip" button in onboarding; translated notification actions; RevenueCat's Customer Center for managing subscriptions.
+* An Insights dashboard with completion trends and a category chart (removed again on 2026-06-04).
+* Smart Add: dates and times typed in a task title are detected.
+* Home screen shortcuts (new task, trash, sync) and pinned tasks.
+* **Technical:** onboarding finish via `GoRouter`; locale handling in the background handler.
+
+#### Testing
+* Not recorded.
+
+## "Prod Ready": The Launch-Week Fixes Reach Git - 2026-05-10 (1.0.1+8)
+
+Source: commit `d3a15db` "Prod Ready" (33 files, 2,674 lines added, 1,236 removed). It is the first commit after 2026-02-23, and it holds the code for the fixes from 2026-04-29 and 2026-04-30 described in the next entries. It also added `DEPLOYMENT_GUIDE.md` and `PRODUCTION_READINESS_REPORT.md`.
+
+#### Testing
+* Not recorded.
+
+## Launch Week, Bug 2: Tasks Wiped on Startup & Sign-In on Every Launch - 2026-04-30 (1.0.1+8)
+
+Source: CHANGELOG 1.0.1+8, and the code before and after commit `d3a15db`.
+
+#### Problems & User Requirements
+* Two days after the first release, local tasks were being deleted when the app started.
+* Users were asked to sign in again every time they opened the app.
+
+Story: How did you notice it? What did you think it was at first? How long did it take to find? How did it feel?
+
+#### Solutions Applied
+* Why: the task list listened for sign-in changes, and whenever it heard "no user" it treated that as a sign-out and deleted every local task. When the app starts, Firebase can report "no user" for a moment before it has restored the saved session. So a normal app start could look like a sign-out, and the tasks were wiped.
+* Local data is now deleted only if a user was signed in before and then signs out. The app also remembers who was signed in when it started.
+* Sign-in on every launch: the app treated that first "no user" as final. Now, if the first answer is "no user", it waits 1.5 seconds for Firebase to restore the session before deciding.
+* Syncing at startup no longer waits for a network check, and it runs in the background so it doesn't hold up the first screen.
+* The same release made search, the trash, haptics and overdue colors part of the app, and fixed text clipping and calendar colors in the Full Calendar widget.
+* **Technical:** `_lastUserId` guard around `_source.clearAll()` in the `authStateChanges` listener in [task_provider.dart](../lib/features/tasks/presentation/providers/task_provider.dart); `_initCompleter` with a 1500 ms delay on a null first event in [auth_service.dart](../lib/core/services/auth_service.dart).
+
+#### Testing
+* Not recorded.
+
+## Launch Week, Bug 1: Tasks Disappearing Because of Two Box Names - 2026-04-29 (1.0.1+5 and 1.0.1+6)
+
+Source: CHANGELOG 1.0.1+5 and 1.0.1+6, and the code before and after commit `d3a15db`.
+
+#### Problems & User Requirements
+* The day after the first release, tasks "sometimes disappeared in the background" (CHANGELOG 1.0.1+6), and the Full Calendar widget showed them unreliably.
+* Completing a task from a notification, which runs while the app is closed, didn't work properly.
+
+Story: How did you notice it? What did you think it was at first? How long did it take to find? How did it feel?
+
+#### Solutions Applied
+* Why: the app stores tasks on the phone in a Hive "box", which is like a named file. The main app saved tasks in a box called `tasksBox`. The code that runs in the background, for example when "Complete" is tapped on a notification, opened a box called `tasks`: a different, empty box. So the background code looked for the task in the wrong place and never found it. The code was also written to then rebuild the widget's task list from that same empty box. Exactly what each user saw is unclear from the code; the CHANGELOG describes it as tasks disappearing.
+* The background code now uses the same box name as the rest of the app, taken from one shared constant, so the two can't drift apart again.
+* The same releases also fixed the widget's "today" date, put local tasks first in the widget, showed multi-day Google Calendar events correctly, stopped text spilling out of the day cells, and kept widget filters in sync. Spanish and RevenueCat subscriptions were added.
+* **Technical:** `Hive.openBox<Task>('tasks')` in `_completeTaskInBackground` changed to `Hive.openBox<Task>(LocalTaskSource.boxName)` (`'tasksBox'`) in [background_handler.dart](../lib/core/services/background_handler.dart). The wrong name was in the code from commit `ccc131b` (2026-01-03), when the background code was written, until `d3a15db` (2026-05-10).
+
+#### Testing
+* Not recorded.
+
+## First Public Release - 2026-04-28 (1.0.0+4)
+
+Source: CHANGELOG only. There are no commits between 2026-02-23 and 2026-05-10.
+
+#### Problems & User Requirements
+* The first public release of ROCIs Tasks.
+
+#### Solutions Applied
+* The CHANGELOG lists: the core task features, Google sign-in, tasks saved on the phone (Hive) and synced to the cloud (Firestore), and Android home screen widgets.
+* **Technical:** unclear from the code which commit was built; the last commit before it is `14e6ab1` (2026-02-23, version 1.0.0+2).
+
+#### Testing
+* Not recorded.
+
+## Gap in Git History - 2026-02-23 to 2026-05-10
+
+There are no commits in these eleven weeks, which include the first release on 2026-04-28. Work from this time either reached git in `d3a15db` on 2026-05-10 or is known only from the CHANGELOG.
+
+## Getting Ready for Production: Encryption Off, Sync, Analytics & Payments - 2026-02-06 to 2026-02-23 (1.0.0+2)
+
+Source: commits `7741c8e` "calendarFix", `555c3ea` "remove encryption", `330e256` "syncing and signing" (2026-02-06), `7d2d2e7` and `16f3f89` "prod" (2026-02-12), `a495155` "before monet" (2026-02-13), `6ca9397` "prod_ready" (2026-02-21) and `14e6ab1` (2026-02-23).
+
+#### Problems & User Requirements
+* Users saw errors when their encrypted data couldn't be decrypted.
+* Get the app ready for production and for making money.
+
+Story: The decryption errors that led to turning encryption off: what did they look like for users, and how hard was the decision?
+
+#### Solutions Applied
+* The encryption key was moved to more reliable storage, with a move from the old storage (`7741c8e`).
+* Encryption was then switched off. The code comment says: "Encryption is disabled per user request to resolve persistent decryption errors". Instead of showing "[DECRYPTION_ERROR]" or "[SECURE_DATA_LOCKED]", text that can't be decrypted is shown as it is stored (`555c3ea`). Encryption came back on 2026-06-12.
+* Sync and sign-in fixes in Settings and the task list (`330e256`).
+* Error handling, retries, input checks and widget data were improved (`16f3f89`).
+* An analytics service, Firestore security rule changes and a monetization plan (`monetize.md`) were added (`a495155`, "before monet").
+* A large clean-up across 81 files, with backup, logging and sync status services and a first version of the ROCIs Schedule link (`6ca9397`).
+* RevenueCat's Customer Center for subscriptions (`14e6ab1`).
+* **Technical:** `encryption_service.dart`, `firestore_service.dart`, `analytics_service.dart`, `schedule_firestore_service.dart`, `subscription_service.dart`.
+
+#### Testing
+* Not recorded.
+
+## The First Month in Git: From Initial Commit to Themes - 2026-01-02 to 2026-01-29 (1.0.0+1)
+
+Source: commits from `efac4a9` "Initial commit" (2026-01-02) to `0e43425` "prod almost ready" (2026-01-29). Work from before 2026-01-02 (the project started around November 2025) is not in git.
+
+#### Problems & User Requirements
+* Build the first full version: tasks, cloud sync, notifications, calendar and widgets.
+
+#### Solutions Applied
+* 2026-01-02: the whole app arrived in one commit (`18c1938`, 243 files, about 19,500 lines): sign-in, Firestore, notifications, the calendar and themes. The same day brought the Full Calendar widget (`4310a75` "fullcal"), working home screen widgets (`4620cb1` "Widgets working") and data encryption (`cac30d7` "Encryption").
+* 2026-01-03: a fix for scheduled notifications using the phone's time zone (`35312e6` "sched noti fix", tagged `alpha`), then background actions and widget data (`ccc131b` "production ready", tagged `beta`). This commit wrote the background code that opened the `tasks` box, the cause of launch-week bug 1 (see 2026-04-29).
+* 2026-01-07: offline mode with an online and offline check (`b9b279f` "offline").
+* 2026-01-13 to 2026-01-22: app configuration, caching, conflict handling and error services (`09fce2a` "fixed", `02b7b3e`, `bb1dd32`).
+* 2026-01-29: theming, calendar colors and reading timetables from ROCIs Schedule (`a27720e` "themeing", 56 files), then clean-up (`0e43425` "prod almost ready").
+* **Technical:** `auth_service.dart`, `firestore_service.dart`, `notification_service.dart` (`zonedSchedule`), `encryption_service.dart`, `connectivity_service.dart`, `conflict_resolution_service.dart`, `calendar_color_service.dart`, `schedule_data.dart`, `background_handler.dart`, `widget_data_service.dart`.
+
+#### Testing
+* Not recorded.
+
+## Before Git - around November 2025 to 2026-01-01
+
+The project started around November 2025. Git history begins on 2026-01-02, so nothing from before that date can be checked, and this file doesn't describe it.
+
+Story: What made you start building ROCIs Tasks? What did the first version look like?
 
