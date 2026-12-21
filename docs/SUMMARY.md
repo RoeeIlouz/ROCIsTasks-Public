@@ -2,20 +2,45 @@
 
 This file summarizes errors encountered and changes made to the codebase, ensuring new sessions can quickly align on the project's state.
 
-## In-App PDF Viewer And Quick-Add Drag To Expand - 2026-12-21 (1.0.1+127, Internal Testing + Patch 1)
+## Full Calendar Widget: More Event Pills On Taller Widgets - 2026-12-21 (1.0.1+128, Internal Testing)
 
 #### Problems & User Requirements
-* View PDF attachments on tasks and ROCIs Schedule assignments inside the app.
-* Drag the quick-add sheet's handle up to open the full New Task screen.
+* The Full Calendar widget showed at most two event pills per day, however tall the widget was; a third event turned the whole day into dots.
+* Request: let the number of pills grow with the widget's size.
 
 #### Solutions Applied
-* **PDF viewer:** `pdfrx` 2.4.8 and `PdfViewerScreen` (`lib/shared/ui/widgets/`), opened from `AttachmentUtils.openAttachment` (local files, URLs) and `openBytes` (cloud assignment attachments). Glass page indicator, error view with an open-externally action. Strings in 8 languages. Needs a full release (native PDFium).
-* **Open externally:** on Android/iOS local files go through the share sheet; launching `file://` URIs always failed on Android 7+ (FileUriExposed), so local non-image attachments never opened in another app before.
-* **Quick-add drag to expand (Patch 1):** the handle in `QuickAddTaskBottomSheet` follows an upward drag; past 72 px or a fling it opens `AddTaskScreen`, passing the typed title, date, priority and category. Drag down dismisses, tap opens.
+* **Up to four pills:** each day cell in `widget_full_calendar_row.xml` now has four pill slots instead of two.
+* **Sized to fit:** `FullCalendarGridRenderer.pillCapacity()` works out how many pills fit in a cell from the widget's height, the number of weeks the month shows (4 to 6) and the phone's font size, between two and four. At the default size the widget looks exactly as before; at about 500 dp tall it shows three pills, from about 600 dp four (one fewer in six-week months). Days with more events than fit still show dots and "+N".
+* **Live resize:** the month view now redraws when the widget is resized (before, only week mode did).
 
 #### Errors Encountered
-* `isPdfFile` first matched a bare file named `pdf`; now requires the `.pdf` extension.
-* Verified on the rocis_shots emulator (release R8 build with `SCREENSHOT_PREMIUM`): PDF renders, page counter, error view, share sheet. Cloud assignment PDFs and web not tested on a device. The drag-to-expand patch was not tested on a device (widget tests only).
+* None in the build. Verified on the rocis_shots emulator: the larger layout inflates on the launcher, two-pill days and dot days render as before. A day with three events could not be set up on the emulator (it kept losing the app to low memory), so the third and fourth pills were checked by `PillCapacityTest` (5 JVM unit tests) rather than on screen.
+
+## Quick-Add: Drag The Handle To Open The Full Task Screen - 2026-12-21 (Patch 1 on 1.0.1+127)
+
+#### Problems & User Requirements
+* From the quick-add sheet, users wanted to drag the handle at the top up to reach the full New Task screen.
+
+#### Solutions Applied
+* **Drag to expand:** the handle in `QuickAddTaskBottomSheet` follows the finger; past 72 dp, or with a quick flick up, it opens `AddTaskScreen`. Dragging down closes the sheet and tapping the handle also opens the full screen.
+* **Nothing lost:** the full screen opens with the title typed so far, plus the chosen date, priority and category. The existing "open in full" button now carries the title over too (it used to drop it).
+
+#### Errors Encountered
+* None. Covered by three widget tests (expand with title, snap back, dismiss); not tried on a device before the patch.
+
+## In-App PDF Viewer - 2026-12-21 (1.0.1+127, Internal Testing)
+
+#### Problems & User Requirements
+* PDFs attached to tasks or ROCIs Schedule assignments could only be opened in another app.
+* Request: view them inside ROCIs Tasks.
+
+#### Solutions Applied
+* **PDF viewer:** a full-screen viewer (`PdfViewerScreen`, built on `pdfrx` 2.4.8 / PDFium) opens PDFs from the device, from a link, or downloaded from the cloud. It shows a "Page X of Y" counter, an open-in-another-app button, and a clear message if a file can't be read. Strings in all 8 languages. Needs a full release (native code).
+* **Opening files in another app now works on Android:** local attachments are handed over through the share sheet. Before, the app passed `file://` paths, which Android 7 and later refuses, so PDFs, documents and images saved on the phone never opened externally.
+
+#### Errors Encountered
+* PDF detection first treated a file named just `pdf` (no extension) as a PDF; it now requires `.pdf`.
+* Verified on the rocis_shots emulator with a release build: pages render, the counter updates, a broken file shows the error view, and the share sheet opens. Cloud assignment PDFs and the web app were not tested on a device.
 
 ## Calendar Widget Week Mode And Widget Fixes - 2026-12-20 (1.0.1+126, Internal Testing)
 

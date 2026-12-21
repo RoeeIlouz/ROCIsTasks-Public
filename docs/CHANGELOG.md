@@ -5,15 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1+128] - 2026-12-21
+
+### Added
+- The Full Calendar widget makes room for more: stretch it taller and each day shows up to four events as labeled pills instead of dots.
+- The month view adjusts the moment you resize the widget.
+
 ## [1.0.1+127] - 2026-12-21 (Patch 1)
 
 ### Added
-- Quick-add task sheet: drag the handle up (or tap it) to open the full New Task screen; what you typed carries over. Dragging it down still closes the sheet.
+- Drag the handle at the top of the quick-add sheet up (or tap it) to open the full New Task screen. Whatever you typed comes with you, along with the date, priority and category.
 
 ## [1.0.1+127] - 2026-12-21
 
 ### Added
-- In-app PDF viewer for task and assignment attachments; opening local attachments in another app now works on Android
+- Read PDFs attached to tasks and ROCIs Schedule assignments right inside the app, with a page counter and a one-tap option to open them in another app.
+
+### Fixed
+- Files saved on your phone (PDFs, documents, images) now open in other apps on Android. Before, the "open" action could fail with "No app found".
 
 ## [1.0.1+126] - 2026-12-20
 
