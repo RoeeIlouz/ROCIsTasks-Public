@@ -1202,10 +1202,10 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
    - Always respects explicit caller `border` in all modes instead of overriding with transparent border.
    - Softened selection background fallback to `theme.colorScheme.primary.withValues(alpha: 0.12)`.
 2. **Calendar Events Refinement**:
-   - Set `isSelected: false` on the event `GlassContainer` in [`calendar_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/screens/calendar_screen.dart), allowing event cards to sit on clean `surfaceContainerLow` matching `TaskTile`.
+   - Set `isSelected: false` on the event `GlassContainer` in [lib/features/calendar/presentation/screens/calendar_screen.dart](../lib/features/calendar/presentation/screens/calendar_screen.dart), allowing event cards to sit on clean `surfaceContainerLow` matching `TaskTile`.
    - Added explicit 1px hairline border tinted with the event's subcalendar color (`eventColor.withValues(alpha: isDark ? 0.25 : 0.18)`).
 3. **Kanban Cards Refinement**:
-   - In [`kanban_card.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_card.dart), removed `color: categoryColor` so active cards cleanly use `surfaceContainerLow` matching `TaskTile`.
+   - In [lib/features/tasks/presentation/widgets/kanban/kanban_card.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_card.dart), removed `color: categoryColor` so active cards cleanly use `surfaceContainerLow` matching `TaskTile`.
    - Added 1px hairline border tinted with the primary category color (`categoryColor.withValues(alpha: isDark ? 0.25 : 0.18)`).
    - Added a slim 3.5px rounded vertical category accent stripe on the left edge for immediate category identification at a glance.
 4. **Verification**:
@@ -1236,23 +1236,23 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Architecture Applied
 1. **Squircle Outer Container & Glass Background Hierarchy**:
-   * Upgraded [`widget_background.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_background.xml) to 24dp radius (Android 14/15 launcher standard) with `#B3101216` obsidian tint and `#25FFFFFF` border.
-   * Upgraded [`widget_background_glass.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_background_glass.xml) with `#B3121316` tint and `#28FFFFFF` frosted border.
-   * Synchronized 24dp squircle geometry across [`widget_background_dark.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_background_dark.xml) and [`widget_background_light.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_background_light.xml).
+   * Upgraded [android/app/src/main/res/drawable/widget_background.xml](../android/app/src/main/res/drawable/widget_background.xml) to 24dp radius (Android 14/15 launcher standard) with `#B3101216` obsidian tint and `#25FFFFFF` border.
+   * Upgraded [android/app/src/main/res/drawable/widget_background_glass.xml](../android/app/src/main/res/drawable/widget_background_glass.xml) with `#B3121316` tint and `#28FFFFFF` frosted border.
+   * Synchronized 24dp squircle geometry across [android/app/src/main/res/drawable/widget_background_dark.xml](../android/app/src/main/res/drawable/widget_background_dark.xml) and [android/app/src/main/res/drawable/widget_background_light.xml](../android/app/src/main/res/drawable/widget_background_light.xml).
 2. **Standardized Floating Cards & Circular Frosted Nav Affordances**:
-   * Applied [`widget_card_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_card_bg.xml) (14dp radius, `#18FFFFFF` fill, `#22FFFFFF` hairline stroke) across all list item rows with 2dp margins for floating card elevation.
-   * Modernized [`widget_nav_icon_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_nav_icon_bg.xml) (translucent `#22808080` fill, `#33808080` stroke) and wired into circular action buttons across widgets.
-   * Upgraded [`widget_pill_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_pill_bg.xml) and [`widget_filter_button_active_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_filter_button_active_bg.xml) from hardcoded coral to primary indigo accent (`#256366F1` fill, `#6366F1` stroke).
-   * Upgraded [`widget_button_bg.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_button_bg.xml) from solid `#E0E0E0` grey to translucent pill.
+   * Applied [android/app/src/main/res/drawable/widget_card_bg.xml](../android/app/src/main/res/drawable/widget_card_bg.xml) (14dp radius, `#18FFFFFF` fill, `#22FFFFFF` hairline stroke) across all list item rows with 2dp margins for floating card elevation.
+   * Modernized [android/app/src/main/res/drawable/widget_nav_icon_bg.xml](../android/app/src/main/res/drawable/widget_nav_icon_bg.xml) (translucent `#22808080` fill, `#33808080` stroke) and wired into circular action buttons across widgets.
+   * Upgraded [android/app/src/main/res/drawable/widget_pill_bg.xml](../android/app/src/main/res/drawable/widget_pill_bg.xml) and [android/app/src/main/res/drawable/widget_filter_button_active_bg.xml](../android/app/src/main/res/drawable/widget_filter_button_active_bg.xml) from hardcoded coral to primary indigo accent (`#256366F1` fill, `#6366F1` stroke).
+   * Upgraded [android/app/src/main/res/drawable/widget_button_bg.xml](../android/app/src/main/res/drawable/widget_button_bg.xml) from solid `#E0E0E0` grey to translucent pill.
 3. **Comprehensive Layout Refinements**:
-   * [`widget_task_item.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_task_item.xml) & [`widget_kanban_item.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_kanban_item.xml): Floating card container, 3.5dp rounded category strip, 24dp circular checkbox, 13.5sp bold typography, and aligned metadata row.
-   * [`widget_today_agenda_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_today_agenda_layout.xml) & [`widget_today_agenda_item.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_today_agenda_item.xml): Equipped prev, next, jump, and add buttons with `widget_nav_icon_bg`; modernized 3.5dp strip, 24dp check, 20dp calendar event icon, and `#20FFFFFF` hairline divider.
-   * [`widget_timeline_agenda_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_timeline_agenda_layout.xml) & [`widget_timeline_event_item.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_timeline_event_item.xml): Frosted nav buttons, card padding, and aligned time/subtitle row.
-   * [`widget_month_agenda_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_month_agenda_layout.xml): Frosted navigation buttons, `#20FFFFFF` vertical divider.
-   * [`widget_up_next_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_up_next_layout.xml): Modernized strip, 24dp checkbox, 20dp calendar icon, and pill time badge.
-   * [`widget_full_calendar_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_layout.xml): Dynamic filter buttons wired with updated active state drawables and nav buttons.
+   * [android/app/src/main/res/layout/widget_task_item.xml](../android/app/src/main/res/layout/widget_task_item.xml) & [android/app/src/main/res/layout/widget_kanban_item.xml](../android/app/src/main/res/layout/widget_kanban_item.xml): Floating card container, 3.5dp rounded category strip, 24dp circular checkbox, 13.5sp bold typography, and aligned metadata row.
+   * `android/app/src/main/res/layout/widget_today_agenda_layout.xml` & `android/app/src/main/res/layout/widget_today_agenda_item.xml`: Equipped prev, next, jump, and add buttons with `widget_nav_icon_bg`; modernized 3.5dp strip, 24dp check, 20dp calendar event icon, and `#20FFFFFF` hairline divider.
+   * [android/app/src/main/res/layout/widget_timeline_agenda_layout.xml](../android/app/src/main/res/layout/widget_timeline_agenda_layout.xml) & [android/app/src/main/res/layout/widget_timeline_event_item.xml](../android/app/src/main/res/layout/widget_timeline_event_item.xml): Frosted nav buttons, card padding, and aligned time/subtitle row.
+   * [android/app/src/main/res/layout/widget_month_agenda_layout.xml](../android/app/src/main/res/layout/widget_month_agenda_layout.xml): Frosted navigation buttons, `#20FFFFFF` vertical divider.
+   * [android/app/src/main/res/layout/widget_up_next_layout.xml](../android/app/src/main/res/layout/widget_up_next_layout.xml): Modernized strip, 24dp checkbox, 20dp calendar icon, and pill time badge.
+   * [android/app/src/main/res/layout/widget_full_calendar_layout.xml](../android/app/src/main/res/layout/widget_full_calendar_layout.xml): Dynamic filter buttons wired with updated active state drawables and nav buttons.
 4. **Verification & Zero Regressions**:
-   * All 12 property tests in [`test/widget_data_serialization_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/widget_data_serialization_test.dart) passed.
+   * All 12 property tests in [test/widget_data_serialization_test.dart](../test/widget_data_serialization_test.dart) passed.
    * `flutter analyze`: **0 issues found**.
    * `flutter test`: **325 / 325 unit & widget tests passed (100%)**.
 
@@ -1266,22 +1266,22 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Architecture Applied
 1. **Platform-Aware Drag & Drop**:
-   * Updated [`KanbanCard`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_card.dart) with platform detection: immediate `Draggable<Task>` on Web, macOS, Windows, and Linux for instant mouse drag; resilient `LongPressDraggable<Task>` on touchscreen mobile devices (iOS, Android) to avoid gesture conflicts with vertical/horizontal scrolling.
+   * Updated [lib/features/tasks/presentation/widgets/kanban/kanban_card.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_card.dart) with platform detection: immediate `Draggable<Task>` on Web, macOS, Windows, and Linux for instant mouse drag; resilient `LongPressDraggable<Task>` on touchscreen mobile devices (iOS, Android) to avoid gesture conflicts with vertical/horizontal scrolling.
    * Enhanced drag feedback card with 4-degree tilt (`-0.04` rad), 0.92 opacity, and glass elevation.
 2. **Integrated `BouncyCheckbox` & Tactile Feedback**:
-   * Replaced static checkbox container in `KanbanCard` with [`BouncyCheckbox`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/bouncy_checkbox.dart).
+   * Replaced static checkbox container in `KanbanCard` with [lib/shared/ui/widgets/bouncy_checkbox.dart](../lib/shared/ui/widgets/bouncy_checkbox.dart).
    * Added safe theme feedback preference detection (`_isTaskFeedbackEnabled`).
 3. **Linear-Style Subtask Progress Pill**:
    * Upgraded subtasks count pill: completed state displays radiant emerald (`#10B981`) with `✓ N/N`; in-progress state displays a compact 16px mini progress bar indicator alongside the count with overflow-safe flexible layout.
 4. **Fast Inline Card Creation**:
-   * Added `onInlineAddTask` callback to [`KanbanColumn`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_column.dart).
+   * Added `onInlineAddTask` callback to [lib/features/tasks/presentation/widgets/kanban/kanban_column.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_column.dart).
    * Implemented inline creation card with autofocus `TextField`, Enter-to-submit, "Add", "Cancel", and an expand icon to transition into full `AddTaskScreen`.
    * Added a quick `+` button in the column header next to the task count badge.
    * Implemented glowing drop placeholder slot in `KanbanColumn` during `_isHovering`.
 5. **Kanban Board View Integration**:
-   * Wired `onInlineAddTask` into Status (To Do, In Focus, Done), Priority (High, Medium, Low), and Category columns in [`KanbanBoardView`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart).
+   * Wired `onInlineAddTask` into Status (To Do, In Focus, Done), Priority (High, Medium, Low), and Category columns in [lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart).
 6. **Testing & Verification**:
-   * Expanded [`test/features/tasks/presentation/widgets/kanban_board_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/features/tasks/presentation/widgets/kanban_board_test.dart) with inline task creation and subtask indicator tests (6/6 tests passing).
+   * Expanded [test/features/tasks/presentation/widgets/kanban_board_test.dart](../test/features/tasks/presentation/widgets/kanban_board_test.dart) with inline task creation and subtask indicator tests (6/6 tests passing).
    * `flutter analyze`: **0 issues found**.
    * `flutter test`: **325 / 325 unit & widget tests passed (100%)**.
 
@@ -1294,19 +1294,19 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Architecture Applied
 1. **Zero-Dependency Particle Burst Engine (`CelebrationParticleBurst`)**:
-   * Implemented [`CelebrationParticleBurst`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/celebration_particle_burst.dart) using a hardware-accelerated canvas `CustomPainter` with trigonometric velocity, particle rotation, alpha fade, and deceleration physics (`Curves.easeOutCubic`).
+   * Implemented [lib/shared/ui/widgets/celebration_particle_burst.dart](../lib/shared/ui/widgets/celebration_particle_burst.dart) using a hardware-accelerated canvas `CustomPainter` with trigonometric velocity, particle rotation, alpha fade, and deceleration physics (`Curves.easeOutCubic`).
    * Provides `CelebrationParticleBurst.triggerAt(context, globalCenter)` to dynamically spawn an overlay sparkle burst anywhere on tap.
 2. **Spring Bouncy Checkbox & Haptics (`BouncyCheckbox`)**:
-   * Implemented [`BouncyCheckbox`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/bouncy_checkbox.dart) with spring sequence physics ($1.0 \rightarrow 0.82 \rightarrow 1.18 \rightarrow 1.0$), double-pulse haptic feedback (`HapticFeedback.heavyImpact()` followed by `lightImpact()`), and localized sparkle burst.
-   * Integrated into [`TaskTile`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/task_tile.dart) and web views.
+   * Implemented [lib/shared/ui/widgets/bouncy_checkbox.dart](../lib/shared/ui/widgets/bouncy_checkbox.dart) with spring sequence physics ($1.0 \rightarrow 0.82 \rightarrow 1.18 \rightarrow 1.0$), double-pulse haptic feedback (`HapticFeedback.heavyImpact()` followed by `lightImpact()`), and localized sparkle burst.
+   * Integrated into [lib/features/tasks/presentation/widgets/task_tile.dart](../lib/features/tasks/presentation/widgets/task_tile.dart) and web views.
 3. **Subtask Completion Milestone & Haptics**:
    * Upgraded subtasks progress indicator in `TaskTile`: when reaching 100% completion, progress bar transitions to radiant emerald (`#10B981`) with `✓ All done` badge.
    * Completing the final subtask triggers double-pulse haptic feedback.
 4. **Inbox Zero Delight State**:
-   * Updated [`TaskListScreen`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/screens/task_list_screen.dart) to detect when active tasks are empty but tasks were completed today.
+   * Updated [lib/features/tasks/presentation/screens/task_list_screen.dart](../lib/features/tasks/presentation/screens/task_list_screen.dart) to detect when active tasks are empty but tasks were completed today.
    * Renders a celebratory "All done for today! 🎉" card with ambient emerald glow, live completed task counter pill, and localized motivating copy (`l10n.allCaughtUpToday`, `l10n.allCaughtUpSubtitle`).
 5. **Testing & Quality Assurance**:
-   * Created [`test/shared/ui/celebration_particle_burst_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/shared/ui/celebration_particle_burst_test.dart) (3 tests passing).
+   * Created [test/shared/ui/celebration_particle_burst_test.dart](../test/shared/ui/celebration_particle_burst_test.dart) (3 tests passing).
    * Guarded against unstubbed mock errors in older tests (`MockTaskProvider.allTasks`, `MockThemeService.taskCompletionFeedback`).
    * `flutter analyze`: **0 issues found**.
    * `flutter test`: **323 / 323 unit & widget tests passed (100%)**.
@@ -1320,8 +1320,8 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Architecture Applied
 1. **Linear-Style Command Palette (`⌘K` / `Ctrl+K`)**:
-   * Created [`CommandPaletteDialog`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/widgets/command_palette_dialog.dart) featuring full keyboard navigation (`↑`/`↓` to navigate, `Enter` to select, `Esc` to close) and real-time fuzzy search across actions, active tasks, and categories.
-   * Bound `Ctrl+K` and `Cmd+K` globally in [`WebHomeScreen`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart), and added a clickable `⌘K` badge inside the search bar.
+   * Created [lib/features/home/presentation/widgets/command_palette_dialog.dart](../lib/features/home/presentation/widgets/command_palette_dialog.dart) featuring full keyboard navigation (`↑`/`↓` to navigate, `Enter` to select, `Esc` to close) and real-time fuzzy search across actions, active tasks, and categories.
+   * Bound `Ctrl+K` and `Cmd+K` globally in [lib/features/home/presentation/screens/web_home_screen.dart](../lib/features/home/presentation/screens/web_home_screen.dart), and added a clickable `⌘K` badge inside the search bar.
 2. **Desktop Keyboard Ergonomics**:
    * Single-key shortcut `C` for instant task capture (guarded against editable text focus).
    * Key `/` to open search / command palette.
@@ -1338,7 +1338,7 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
    * Built an interactive subtasks checklist with checkboxes and an inline `+ Add subtask... (Enter)` input.
    * Debounced auto-save (600ms) with a subtle `✓ Saved` / `Saving...` status badge.
 6. **Testing & Verification**:
-   * Created [`test/features/home/command_palette_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/features/home/command_palette_test.dart) (3 tests passing).
+   * Created [test/features/home/command_palette_test.dart](../test/features/home/command_palette_test.dart) (3 tests passing).
    * `flutter analyze`: **0 issues found**.
    * `flutter test`: **320 / 320 unit & widget tests passed (100%)**.
 
@@ -1351,21 +1351,21 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Architecture Applied
 1. **Glassmorphism Hairline Refinement**:
-   * Updated [GlassContainer](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/glass_container.dart) with calibrated border opacities (`0.12` dark mode, `0.08` light mode) and `1.5px` active highlight border for crisp edge definition.
+   * Updated [lib/shared/ui/widgets/glass_container.dart](../lib/shared/ui/widgets/glass_container.dart) with calibrated border opacities (`0.12` dark mode, `0.08` light mode) and `1.5px` active highlight border for crisp edge definition.
 2. **Two-Way Swipe Gestures & Animated Task Card**:
-   * Upgraded [TaskTile](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/task_tile.dart) `Dismissible` to `DismissDirection.horizontal`.
+   * Upgraded [lib/features/tasks/presentation/widgets/task_tile.dart](../lib/features/tasks/presentation/widgets/task_tile.dart) `Dismissible` to `DismissDirection.horizontal`.
    * **Swipe Right (`startToEnd`)**: Toggles task completion with emerald green background, dynamic label ("Mark as Complete" / "Mark as Incomplete"), and `HapticFeedback.mediumImpact()` while bouncing back into place.
    * **Swipe Left (`endToStart`)**: Deletes task with red error background and trash icon.
    * Centered check-circle touch target and standardized typography on `GoogleFonts.outfit`.
    * Implemented Linear-style compact subtask progress bar (`[━━━━░░] 3/5`) in subtask list header.
 3. **Smart NLP Quick Add Bottom Sheet**:
-   * Created [QuickAddTaskBottomSheet](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/quick_add_task_bottom_sheet.dart) docked above the software keyboard with autofocus.
+   * Created [lib/features/tasks/presentation/widgets/quick_add_task_bottom_sheet.dart](../lib/features/tasks/presentation/widgets/quick_add_task_bottom_sheet.dart) docked above the software keyboard with autofocus.
    * Live NLP tokenizer listening to keystrokes and rendering dynamic interactive tokens (Date/Time, Category, Priority chips) with 1-tap removal.
    * Quick action buttons for Today, Tomorrow, Date Picker, Priority cycler, Category picker, and seamless "More Options" transition into full `AddTaskScreen`.
-   * Wired into [HomeScreen](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/home_screen.dart) FAB (`onTap` opens quick sheet, `onLongPress` opens full screen).
+   * Wired into [lib/features/home/presentation/screens/home_screen.dart](../lib/features/home/presentation/screens/home_screen.dart) FAB (`onTap` opens quick sheet, `onLongPress` opens full screen).
    * Enforced $\ge 48\text{dp}$ touch target constraints in `HomeScreen._buildNavItem`.
 4. **Calendar Screen Integration**:
-   * Upgraded empty state in [CalendarScreen](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/screens/calendar_screen.dart) to launch `QuickAddTaskBottomSheet` with pre-selected date.
+   * Upgraded empty state in [lib/features/calendar/presentation/screens/calendar_screen.dart](../lib/features/calendar/presentation/screens/calendar_screen.dart) to launch `QuickAddTaskBottomSheet` with pre-selected date.
    * Enabled two-way swipe gestures on calendar task cards.
 5. **Testing & Verification**:
    * `flutter analyze`: **0 issues found**.
@@ -1381,14 +1381,14 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Architecture Applied
 1. **Resilient Widget Data Engine**:
-   * Stored calendar events into a dedicated persistent Hive cache (`calendar_events_cache`) in [CalendarService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart) updated on every sync.
-   * Updated [FullCalendarWidgetService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/services/full_calendar_widget_service.dart) and [MonthWidgetService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/services/month_widget_service.dart) to query the persistent cache if in-memory events are empty.
-   * Added `readTasksSafelyWithRetry` and isolate-safe Hive lock recovery in [LocalTaskSource](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/data/datasources/local_task_source.dart) and [TaskWidgetService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/services/task_widget_service.dart).
+   * Stored calendar events into a dedicated persistent Hive cache (`calendar_events_cache`) in [lib/core/services/calendar_service.dart](../lib/core/services/calendar_service.dart) updated on every sync.
+   * Updated [lib/features/home/services/full_calendar_widget_service.dart](../lib/features/home/services/full_calendar_widget_service.dart) and [lib/features/home/services/month_widget_service.dart](../lib/features/home/services/month_widget_service.dart) to query the persistent cache if in-memory events are empty.
+   * Added `readTasksSafelyWithRetry` and isolate-safe Hive lock recovery in [lib/features/tasks/data/datasources/local_task_source.dart](../lib/features/tasks/data/datasources/local_task_source.dart) and [lib/features/tasks/services/task_widget_service.dart](../lib/features/tasks/services/task_widget_service.dart).
    * Hardened native Android Kotlin RemoteViews widget providers to gracefully fallback to SharedPreferences cached snapshots.
 2. **Subcalendar Custom Coloring**:
-   * Created [CalendarColorService](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_color_service.dart) storing user color overrides per calendar ID.
-   * Created [AppColorPickerSheet](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/app_color_picker_sheet.dart) with curated preset swatches and an expandable HSV custom picker with hex input and opacity slider (0.05 to 1.0).
-   * Integrated into [CalendarColoringSheet](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/widgets/calendar_coloring_sheet.dart), Categories screen, and Settings accent picker.
+   * Created [lib/core/services/calendar_color_service.dart](../lib/core/services/calendar_color_service.dart) storing user color overrides per calendar ID.
+   * Created [lib/shared/ui/widgets/app_color_picker_sheet.dart](../lib/shared/ui/widgets/app_color_picker_sheet.dart) with curated preset swatches and an expandable HSV custom picker with hex input and opacity slider (0.05 to 1.0).
+   * Integrated into [lib/features/calendar/presentation/widgets/calendar_coloring_sheet.dart](../lib/features/calendar/presentation/widgets/calendar_coloring_sheet.dart), Categories screen, and Settings accent picker.
 3. **Deployment**:
    * Version bumped to `0.2.13+99`.
    * Shorebird AAB generated and uploaded to Google Play Console Internal Testing track with release notes.
@@ -1496,7 +1496,7 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 2. **Calendar Service & Widget Data Sync**:
    * Updated `CalendarService.getCalendarColors()` to overlay user overrides from `SharedPreferences`, ensuring `FullCalendarWidgetService`, `WidgetDataService`, and Android Home Widgets automatically display custom subcalendar colors.
 3. **Reusable Expandable Color Picker (`AppColorPickerSheet`)**:
-   * Implemented in [`lib/shared/ui/widgets/app_color_picker_sheet.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/app_color_picker_sheet.dart):
+   * Implemented in [lib/shared/ui/widgets/app_color_picker_sheet.dart](../lib/shared/ui/widgets/app_color_picker_sheet.dart):
      * Preset curated swatches (ROCIs + Google Calendar palette).
      * "Expand" toggle revealing:
        * Rainbow Hue spectrum slider (0°–360°).
@@ -1545,18 +1545,18 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
    * Added `getMonthYearTitle(cal, locale)` and `getDateTitle(cal, locale, full)` leveraging `android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton)` for locale-accurate date and month formatting.
    * Added complete translation dictionaries for all 8 supported languages (`he`, `ar`, `es`, `de`, `fr`, `sv`, `hi`, `en`) for filter buttons, sort/filter pills, Kanban columns and subtitles, Quick Action buttons, and empty state views.
 2. **Native Android Providers Localization**:
-   * [`FullCalendarWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt): Month title dynamically formatted via `WidgetLocaleHelper.getMonthYearTitle()`; filter buttons ("Tasks", "Google", "Schedule") and empty view localized.
-   * [`MonthAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt): Weekday headers dynamically wired to `widget_day_h0`..`h6`; month title, selected date, and empty view localized.
-   * [`TodayAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/TodayAgendaWidgetProvider.kt): Date title and relative subtitle formatted via ICU best patterns; empty state localized.
-   * [`TimelineAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/TimelineAgendaWidgetProvider.kt): Title and empty view texts localized.
-   * [`TaskWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/TaskWidgetProvider.kt): Title, sort button, filter button, and empty view localized.
-   * [`KanbanWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/KanbanWidgetProvider.kt): Column title, subtitle count, tab pills, and empty column view localized.
-   * [`QuickActionWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt): "Left", "New Task", and "Calendar" localized.
-   * [`UpNextWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/UpNextWidgetProvider.kt): Empty state title and badge localized.
+   * [android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt): Month title dynamically formatted via `WidgetLocaleHelper.getMonthYearTitle()`; filter buttons ("Tasks", "Google", "Schedule") and empty view localized.
+   * [android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt): Weekday headers dynamically wired to `widget_day_h0`..`h6`; month title, selected date, and empty view localized.
+   * `android/app/src/main/kotlin/com/rocisapps/tasks/TodayAgendaWidgetProvider.kt`: Date title and relative subtitle formatted via ICU best patterns; empty state localized.
+   * [android/app/src/main/kotlin/com/rocisapps/tasks/TimelineAgendaWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/TimelineAgendaWidgetProvider.kt): Title and empty view texts localized.
+   * [android/app/src/main/kotlin/com/rocisapps/tasks/TaskWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/TaskWidgetProvider.kt): Title, sort button, filter button, and empty view localized.
+   * [android/app/src/main/kotlin/com/rocisapps/tasks/KanbanWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/KanbanWidgetProvider.kt): Column title, subtitle count, tab pills, and empty column view localized.
+   * [android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt): "Left", "New Task", and "Calendar" localized.
+   * [android/app/src/main/kotlin/com/rocisapps/tasks/UpNextWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/UpNextWidgetProvider.kt): Empty state title and badge localized.
 3. **Dart Widget Services Synchronization**:
-   * [`full_calendar_widget_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/services/full_calendar_widget_service.dart) & [`month_widget_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/services/month_widget_service.dart): Passes active locale to `DateFormat('MMMM yyyy', localeCode)`.
-   * [`widget_data_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/widget_data_service.dart): Updated `_getAppLanguage()` to fallback to `PlatformDispatcher.instance.locale.languageCode`; localized static strings in `updateUpNextWidget` and `updateKanbanWidget`.
-   * [`theme_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/theme/theme_service.dart): Saves system language code to `HomeWidget`'s `'app_language'` on init when `_locale == null`.
+   * [lib/features/home/services/full_calendar_widget_service.dart](../lib/features/home/services/full_calendar_widget_service.dart) & [lib/features/home/services/month_widget_service.dart](../lib/features/home/services/month_widget_service.dart): Passes active locale to `DateFormat('MMMM yyyy', localeCode)`.
+   * [lib/core/services/widget_data_service.dart](../lib/core/services/widget_data_service.dart): Updated `_getAppLanguage()` to fallback to `PlatformDispatcher.instance.locale.languageCode`; localized static strings in `updateUpNextWidget` and `updateKanbanWidget`.
+   * [lib/shared/ui/theme/theme_service.dart](../lib/shared/ui/theme/theme_service.dart): Saves system language code to `HomeWidget`'s `'app_language'` on init when `_locale == null`.
 4. **Testing & Verification**:
    * `./gradlew compileReleaseKotlin`: **BUILD SUCCESSFUL** (0 errors).
    * `flutter analyze`: **No issues found!**
@@ -1578,18 +1578,18 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Architecture Applied
 1. **Decoupled Small and Large Icons**:
-   * Small icon in [`NotificationHelper.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/NotificationHelper.kt) is now strictly generated from `createCountBitmap(count, isDarkText)` with dynamic font scaling (42f for 1 digit, 34f for 2 digits, 26f for 3+ digits).
+   * Small icon in [android/app/src/main/kotlin/com/rocisapps/tasks/NotificationHelper.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/NotificationHelper.kt) is now strictly generated from `createCountBitmap(count, isDarkText)` with dynamic font scaling (42f for 1 digit, 34f for 2 digits, 26f for 3+ digits).
    * Decoded `largeIconPath` is assigned exclusively to `setLargeIcon(largeBitmap)`.
 2. **Channel Modernization (`rocis_tasks_persistent_v6`)**:
    * Upgraded channel to `rocis_tasks_persistent_v6` with `IMPORTANCE_LOW`, `enableLights(false)`, `enableVibration(false)`, and `setSound(null, null)`, deleting obsolete v5 channel.
-   * Synchronized fallback channel in [`notification_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/notification_service.dart).
+   * Synchronized fallback channel in [lib/core/services/notification_service.dart](../lib/core/services/notification_service.dart).
 3. **Android 13+ Runtime Permission Checks**:
    * Added `POST_NOTIFICATIONS` verification in Kotlin prior to building or posting notifications.
 4. **Resilient Native & Dart Fallback Cascade**:
    * If native `Notification.Builder` with dynamic bitmap icon encounters an error on any OEM ROM, `NotificationHelper.kt` catches it and gracefully falls back to `NotificationCompat.Builder` with `R.mipmap.launcher_icon`.
    * Returns a boolean status to `MainActivity.kt`, sending `result.error(...)` if both fail, which triggers Dart's `FlutterLocalNotificationsPlugin` fallback.
 5. **Startup Task Counter Notification Restoration**:
-   * In [`task_provider.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/task_provider.dart), updated startup initialization to `_updateWidgets(showNotification: true)`, ensuring the persistent counter is immediately populated on app launch and system reboot.
+   * In [lib/features/tasks/presentation/providers/task_provider.dart](../lib/features/tasks/presentation/providers/task_provider.dart), updated startup initialization to `_updateWidgets(showNotification: true)`, ensuring the persistent counter is immediately populated on app launch and system reboot.
 6. **Testing & Verification**:
    * `./gradlew compileReleaseKotlin`: **BUILD SUCCESSFUL** (0 errors).
    * `flutter analyze`: **No issues found!**
@@ -1607,8 +1607,8 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Architecture Applied
 1. **Persistent Google Account Identity**:
-   * In [`GoogleOAuthManager`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), added `saveGoogleUserIdentity({required String email, String? id})` persisting `google_user_email` and `google_user_id` in `SharedPreferences`.
-   * Stored upon Google Sign-In (`signInWithGoogle`) and explicit linking (`linkGoogleTasks`) in [`AuthService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart).
+   * In [lib/core/services/auth/google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart), added `saveGoogleUserIdentity({required String email, String? id})` persisting `google_user_email` and `google_user_id` in `SharedPreferences`.
+   * Stored upon Google Sign-In (`signInWithGoogle`) and explicit linking (`linkGoogleTasks`) in [lib/core/services/auth_service.dart](../lib/core/services/auth_service.dart).
 2. **Proactive Refresh Window (50-Minute Mark)**:
    * Updated `GoogleOAuthManager.cacheGoogleAccessToken()` to set cached expiration to 50 minutes (5 minutes ahead of the 55-minute Google token expiry), proactively refreshing tokens during active requests to prevent transient 401 errors.
 3. **True Silent Background Token Refresh**:
@@ -1620,7 +1620,7 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 5. **Non-Intrusive Cold Start**:
    * In `AuthService._restoreGoogleUser()`, bypassed `attemptLightweightAuthentication()` on mobile. If an existing token is valid, it proceeds silently; if missing or expired, it initiates background silent resolution via `getGoogleAccessToken()`.
 6. **Testing & Verification**:
-   * Added unit tests in [`test/core/services/auth/google_oauth_manager_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/core/services/auth/google_oauth_manager_test.dart) covering identity persistence, proactive refresh window, and `signOut()` token cleanup.
+   * Added unit tests in [test/core/services/auth/google_oauth_manager_test.dart](../test/core/services/auth/google_oauth_manager_test.dart) covering identity persistence, proactive refresh window, and `signOut()` token cleanup.
    * `flutter analyze`: **No issues found!**
    * `flutter test`: **296 / 296 tests passed (100%)**.
 
@@ -1633,11 +1633,11 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Implementation
 1. **Cloud Sync Isolation for Marketing Builds**:
-   * Added `disable_cloud_sync` preference guard to [`task_provider.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/task_provider.dart) in `uploadLocalDataToCloud()`, `_prefetchCompletedTasksIfNeeded()`, and `syncWithCloud()`.
-   * Set `disable_cloud_sync=true` and removed `google_access_token` in [`main_marketing.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/main_marketing.dart).
+   * Added `disable_cloud_sync` preference guard to [lib/features/tasks/presentation/providers/task_provider.dart](../lib/features/tasks/presentation/providers/task_provider.dart) in `uploadLocalDataToCloud()`, `_prefetchCompletedTasksIfNeeded()`, and `syncWithCloud()`.
+   * Set `disable_cloud_sync=true` and removed `google_access_token` in [lib/main_marketing.dart](../lib/main_marketing.dart).
 2. **Calendar Token Guard for Non-Google Users**:
-   * In [`calendar_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart): `_getAccessToken()` returns null for non-Google provider users; `getEvents()` skips Google Calendar REST calls when `token == null`; `getAvailableCalendars()` only throws token exceptions for actual Google accounts.
-   * In [`auth_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart): `isGoogleTasksTokenExpired` guard requires `isGoogleUser`.
+   * In [lib/core/services/calendar_service.dart](../lib/core/services/calendar_service.dart): `_getAccessToken()` returns null for non-Google provider users; `getEvents()` skips Google Calendar REST calls when `token == null`; `getAvailableCalendars()` only throws token exceptions for actual Google accounts.
+   * In [lib/core/services/auth_service.dart](../lib/core/services/auth_service.dart): `isGoogleTasksTokenExpired` guard requires `isGoogleUser`.
 3. **8-Language Live Capture Engine** (`capture_real_flutter_screens.py`):
    * Captures 8 real Flutter web screens per language (Home Dark, NLP Input, Kanban, Calendar, Categories, Settings, Home Light + more) using Playwright against `flutter build web -t lib/main_marketing.dart`.
    * Dynamic port discovery (8130–8160), address reuse, and locale-specific URL params (`?lang=xx`).
@@ -1654,7 +1654,7 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
    * All 8 × 9 = 72 Variant B screenshots + 8 feature graphics confirmed present.
 7. **Automated Publishing Engine & Metadata Provisioning (`upload_to_playstore.py`)**:
    * Integrated Google Play Developer API (v3 `edits.images.upload` and `edits.listings.update`) with Service Account RS256 JWT auth (zero extra pip packages required, using built-in `cryptography` + `requests`).
-   * Created [`store_listings_metadata.json`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/store_listings_metadata.json) with localized app titles, short descriptions, and full descriptions for all 8 locales (`en-US`, `iw-IL`, `es-ES`, `de-DE`, `fr-FR`, `ar`, `sv-SE`, `hi-IN`).
+   * Created `docs/marketing/store_listings_metadata.json` with localized app titles, short descriptions, and full descriptions for all 8 locales (`en-US`, `iw-IL`, `es-ES`, `de-DE`, `fr-FR`, `ar`, `sv-SE`, `hi-IN`).
    * Implemented exponential backoff retry loop for transient Google 5xx / rate-limit responses.
    * Fully executed dry run testing across all 8 locales (64 screenshots + 8 feature graphics), validating draft creation, listing configuration, image payload acceptance, and clean session rollback.
    * **Live Publication**: Successfully committed all 8 live screenshots + 1 feature graphic for `en-US` to the Google Play Store production listing. Verified active listing reflects 8 phone screenshots and new feature graphic.
@@ -1669,19 +1669,19 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Architectural Decisions & Solutions Applied
 1. **Zero-Flag Secret Architecture (`AppSecrets`)**:
-   * Created [`lib/core/config/app_secrets.dart.example`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_secrets.dart.example) as the public git-tracked template.
-   * Registered `/lib/core/config/app_secrets.dart` in [`.gitignore`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.gitignore) to strictly prevent staging or committing real credentials.
-   * Created local [`lib/core/config/app_secrets.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_secrets.dart) populated with the active RevenueCat Android key.
-   * Updated [`lib/core/services/subscription_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/subscription_service.dart) to resolve `AppSecrets.revenueCatApiKeyAndroid` automatically when no `--dart-define` override is provided.
-   * Updated [`scripts/setup_ci_configs.py`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/scripts/setup_ci_configs.py) to dynamically generate `app_secrets.dart` in CI using the GitHub repository secret `REVENUECAT_API_KEY_ANDROID`.
+   * Created [lib/core/config/app_secrets.dart.example](../lib/core/config/app_secrets.dart.example) as the public git-tracked template.
+   * Registered `/lib/core/config/app_secrets.dart` in [.gitignore](../.gitignore) to strictly prevent staging or committing real credentials.
+   * Created local `lib/core/config/app_secrets.dart` populated with the active RevenueCat Android key.
+   * Updated [lib/core/services/subscription_service.dart](../lib/core/services/subscription_service.dart) to resolve `AppSecrets.revenueCatApiKeyAndroid` automatically when no `--dart-define` override is provided.
+   * Updated [scripts/setup_ci_configs.py](../scripts/setup_ci_configs.py) to dynamically generate `app_secrets.dart` in CI using the GitHub repository secret `REVENUECAT_API_KEY_ANDROID`.
 2. **Dual-Channel Monetization with Runtime Installer Detection (Shorebird Compatible)**:
-   * In [`android/app/src/main/kotlin/com/rocisapps/tasks/MainActivity.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/MainActivity.kt), added `getInstallerPackageName` via `getInstallSourceInfo` (SDK 30+) with deprecation fallback.
-   * In [`lib/core/config/app_config.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_config.dart), added `initDistributionChannel()` with a strict 2s timeout. Automatically resolves `isPlayStoreDistribution` (`installer == 'com.android.vending'`) vs `isGitHubDistribution` (`!isPlayStoreDistribution`).
-   * In [`lib/core/services/app_initializer.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/app_initializer.dart), triggers channel detection during foreground startup.
-   * In [`lib/features/premium/presentation/screens/paywall_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/premium/presentation/screens/paywall_screen.dart), routes sideloaded/GitHub users to Lemon Squeezy with user ID binding and Firestore sync, while Google Play Store installs strictly use native Google Play In-App Billing (RevenueCat).
+   * In [android/app/src/main/kotlin/com/rocisapps/tasks/MainActivity.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/MainActivity.kt), added `getInstallerPackageName` via `getInstallSourceInfo` (SDK 30+) with deprecation fallback.
+   * In [lib/core/config/app_config.dart](../lib/core/config/app_config.dart), added `initDistributionChannel()` with a strict 2s timeout. Automatically resolves `isPlayStoreDistribution` (`installer == 'com.android.vending'`) vs `isGitHubDistribution` (`!isPlayStoreDistribution`).
+   * In [lib/core/services/app_initializer.dart](../lib/core/services/app_initializer.dart), triggers channel detection during foreground startup.
+   * In [lib/features/premium/presentation/screens/paywall_screen.dart](../lib/features/premium/presentation/screens/paywall_screen.dart), routes sideloaded/GitHub users to Lemon Squeezy with user ID binding and Firestore sync, while Google Play Store installs strictly use native Google Play In-App Billing (RevenueCat).
    * **Shorebird Advantage**: Eliminates the need for separate compile-time builds. The compiled Dart AOT bytecode across `.aab` and `.apk` is 100% identical, meaning **a single `shorebird patch android` updates both Google Play and GitHub APK users simultaneously**.
 3. **Automated Dual-Channel Release Pipeline**:
-   * Created [`.github/workflows/release.yml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.github/workflows/release.yml) triggered on version tags (`v*`) or manual `workflow_dispatch`.
+   * Created [.github/workflows/release.yml](../.github/workflows/release.yml) triggered on version tags (`v*`) or manual `workflow_dispatch`.
    * Builds standalone APK (`app-release.apk`) and publishes it directly to GitHub Releases.
    * Builds Google Play App Bundle (`app-release.aab`) and uploads it as a workflow artifact.
 4. **Testing & Verification**:
@@ -1697,19 +1697,19 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Audit Fixes Applied
 1. **Double-Tap Submit Race Condition (`BUG-01`)**:
-   * In [`lib/features/tasks/presentation/screens/add_task_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/screens/add_task_screen.dart), added `_isSaving` submit lock and disabled Save button with CircularProgressIndicator during task submission to prevent duplicate records on rapid pointer clicks.
+   * In [lib/features/tasks/presentation/screens/add_task_screen.dart](../lib/features/tasks/presentation/screens/add_task_screen.dart), added `_isSaving` submit lock and disabled Save button with CircularProgressIndicator during task submission to prevent duplicate records on rapid pointer clicks.
 2. **Kanban Status Drop Snap-Back (`BUG-02`)**:
-   * In [`lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart), properly handled dropping tasks from "In Focus" to "To Do" by setting `clearDueDate: true`, and assigning `dueDate = todayNoon` on drops into "In Focus".
+   * In [lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart](../lib/features/tasks/presentation/widgets/kanban/kanban_board_view.dart), properly handled dropping tasks from "In Focus" to "To Do" by setting `clearDueDate: true`, and assigning `dueDate = todayNoon` on drops into "In Focus".
 3. **Web Responsive Workspace Overflow (`BUG-03`)**:
-   * In [`lib/features/home/presentation/screens/web_home_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart), wrapped layout in `LayoutBuilder`. Added dynamic compact rail sidebar (`72px`) for viewports `< 800px`, dynamic clamp sizing for right inspector, and ultra-compact full-screen modal mode with back navigation for `< 600px` screens.
+   * In [lib/features/home/presentation/screens/web_home_screen.dart](../lib/features/home/presentation/screens/web_home_screen.dart), wrapped layout in `LayoutBuilder`. Added dynamic compact rail sidebar (`72px`) for viewports `< 800px`, dynamic clamp sizing for right inspector, and ultra-compact full-screen modal mode with back navigation for `< 600px` screens.
 4. **NLP Hour/Minute Out-of-Bounds Day Rollover (`BUG-04`)**:
-   * In [`lib/features/tasks/services/nlp_service.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/services/nlp_service.dart), validated hour (`0-23` or `1-12` with am/pm) and minute (`0-59`) bounds before constructing suggestion dates.
+   * In [lib/features/tasks/services/nlp_service.dart](../lib/features/tasks/services/nlp_service.dart), validated hour (`0-23` or `1-12` with am/pm) and minute (`0-59`) bounds before constructing suggestion dates.
 5. **Ruthless QA Skill, Specialist Agent & Automation Suite Provisioned**:
-   * Created [`.agent/skills/ruthless-qa-tester/SKILL.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/skills/ruthless-qa-tester/SKILL.md) and [`.agent/agents/ruthless-qa-tester.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/agents/ruthless-qa-tester.md).
-   * Added [`.agent/skills/ruthless-qa-tester/scripts/chaos_runner.py`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/skills/ruthless-qa-tester/scripts/chaos_runner.py) (automated CLI runner supporting fuzzing, concurrency stress, network flapping, and telemetry collection).
-   * Added [`.agent/skills/ruthless-qa-tester/scripts/visual_snapper.py`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/skills/ruthless-qa-tester/scripts/visual_snapper.py) (multi-viewport layout glitch & overflow snapper).
-   * Added [`.agent/skills/ruthless-qa-tester/resources/payloads.json`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/skills/ruthless-qa-tester/resources/payloads.json) (100+ hostile test payloads: polyglots, RTL, emojis, ZWJ, time boundary bombs).
-   * Added [`.agent/reports/morning_review.html`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/reports/morning_review.html) (interactive single-file HTML morning triage portal with 1-click copy fix buttons).
+   * Created `SKILL.md` and `ruthless-qa-tester.md`.
+   * Added `chaos_runner.py` (automated CLI runner supporting fuzzing, concurrency stress, network flapping, and telemetry collection).
+   * Added `visual_snapper.py` (multi-viewport layout glitch & overflow snapper).
+   * Added `payloads.json` (100+ hostile test payloads: polyglots, RTL, emojis, ZWJ, time boundary bombs).
+   * Added `morning_review.html` (interactive single-file HTML morning triage portal with 1-click copy fix buttons).
 6. **Testing & Verification**:
    * `flutter analyze`: **0 issues found**.
    * `flutter test`: **295 / 295 tests passed (100%)**.
@@ -1720,11 +1720,11 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * **Requirement**: Deliver a Google Play Store marketing suite, including 8x 9:16 (1080 × 1920) screenshots, 1x (1024 × 500) Feature Graphic, and promo videos (16:9 Google Play Trailer & 9:16 Vertical Shorts).
 * **Feedback & Polish Directives**:
   * The task creation / NLP typing animation in promo videos appeared mechanical/unnatural.
-  * In both [`video_trailer_16_9.html`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/assets_generator/video_trailer_16_9.html) and [`video_shorts_9_16.html`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/assets_generator/video_shorts_9_16.html), redesigned Scene 2 with authentic character-by-character typing (`"Sprint review tomorrow 10am !high #work"`) in JetBrains Mono monospace font with a blinking cursor.
+  * In both `docs/marketing/assets_generator/video_trailer_16_9.html` and `docs/marketing/assets_generator/video_shorts_9_16.html`, redesigned Scene 2 with authentic character-by-character typing (`"Sprint review tomorrow 10am !high #work"`) in JetBrains Mono monospace font with a blinking cursor.
   * Added auto-sliding NLP suggestion pill, priority/tag/date chips popping in dynamically, and instant transition to `"✓ Saved in 0.5s!"` state.
   * Encoded production video MP4s via FFmpeg H.264:
-    * [`docs/marketing/videos/rocis_tasks_playstore_trailer_16x9.mp4`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/videos/rocis_tasks_playstore_trailer_16x9.mp4) (1920 × 1080, 30.0s @ 30fps, 955 KB)
-    * [`docs/marketing/videos/rocis_tasks_shorts_9x16.mp4`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/videos/rocis_tasks_shorts_9x16.mp4) (1080 × 1920, 15.0s @ 30fps, 651 KB)
+    * `docs/marketing/videos/rocis_tasks_playstore_trailer_16x9.mp4` (1920 × 1080, 30.0s @ 30fps, 955 KB)
+    * `docs/marketing/videos/rocis_tasks_shorts_9x16.mp4` (1080 × 1920, 15.0s @ 30fps, 651 KB)
 * **Play Store Screenshots Vertical Density & Spacing Stabilization**:
   * **Frame & Flex Resolution**: Added `box-sizing: border-box;` and explicit `height: 1542px;` to `.device-screen-box` across Slides 3, 5, 6, 7, and 8, resolving Chromium flex container height collapse and ensuring `justify-content: space-between` distributes space cleanly.
   * **Slide 1 (Hero NLP & Task List)**: 8 rich task cards with live subtask progress bars, priority badges, and floating speed pill (`⚡ Instant 0.5s NLP`).
@@ -1735,21 +1735,21 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
   * **Slide 6 (Categories & Customization)**: 8 custom category rows, embedded category creator modal with 24-icon picker and color palette, Accent selector, Smart Auto-Tagging banner, and Schema export.
   * **Slide 7 (100% Offline & Privacy First)**: 100% Local Hive Engine shield card, 3 KPI stats (<2ms, 0 KB, 100% Offline), Local Architecture card, Storage & Memory Engine stats (1.2 MB, 42 tasks, 18 backups), 11 settings rows, Privacy Audit Certificate, and Zero Cloud Dependency Guarantee banner.
   * **Slide 8 (Dual Theme Elegance)**: Side-by-side Dark Slate and Crisp Light phones with 12 rich task cards each (24 cards total) with live progress bars, Quick Add bar, and bottom navigation.
-  * Re-rendered all 8 screenshots (`screenshot_01.png` - `screenshot_08.png`) and `feature_graphic.png` in [`docs/marketing/playstore/`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/marketing/playstore/).
-  * In [`widget_quick_action_layout.xml`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_quick_action_layout.xml), assigned dedicated IDs to the inner `TextView`s (`widget_quick_btn_add_text`, `widget_quick_btn_cal_text`, `widget_quick_btn_add_icon`).
-  * In [`QuickActionWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt), set text colors on `TextView`s and applied `setColorFilter` to the calendar `ImageView`.
-  * Included `KanbanWidgetProvider::class.java` in [`WidgetLimitHelper.ALL_PROVIDERS`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLimitHelper.kt).
+  * Re-rendered all 8 screenshots (`screenshot_01.png` - `screenshot_08.png`) and `feature_graphic.png` in `docs/marketing/playstore/`.
+  * In [android/app/src/main/res/layout/widget_quick_action_layout.xml](../android/app/src/main/res/layout/widget_quick_action_layout.xml), assigned dedicated IDs to the inner `TextView`s (`widget_quick_btn_add_text`, `widget_quick_btn_cal_text`, `widget_quick_btn_add_icon`).
+  * In [android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/QuickActionWidgetProvider.kt), set text colors on `TextView`s and applied `setColorFilter` to the calendar `ImageView`.
+  * Included `KanbanWidgetProvider::class.java` in [android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLimitHelper.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLimitHelper.kt).
 * **Settings Screen Responsive Card Layout**:
-  * In [`settings_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/settings_screen.dart), replaced the squished `ListTile` with a full-width column card containing unconstrained typography and a prominent `FilledButton.tonalIcon` below the description.
+  * In [lib/features/home/presentation/screens/settings_screen.dart](../lib/features/home/presentation/screens/settings_screen.dart), replaced the squished `ListTile` with a full-width column card containing unconstrained typography and a prominent `FilledButton.tonalIcon` below the description.
 * **Streamlined Fast-Logging `AddTaskScreen`**:
   * Reordered primary fields upfront: Title (with NLP parsing), Due Date quick chips & Date/Time picker, Priority pills, Category selector, and Description.
   * Encapsulated secondary options (Attachments, Custom Lines, Recurrence, Switches, Subtasks) into a collapsible "More Options" card with active count badge (auto-expanded when editing tasks containing advanced data).
 * **Tappable Category Badges on Task Tiles**:
-  * Added `selectSingleCategoryFilter(String categoryId)` to [`TaskProvider`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/task_provider.dart) with toggle capability.
-  * Wrapped category chips in [`TaskTile`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/task_tile.dart) with `InkWell` and haptic feedback.
+  * Added `selectSingleCategoryFilter(String categoryId)` to [lib/features/tasks/presentation/providers/task_provider.dart](../lib/features/tasks/presentation/providers/task_provider.dart) with toggle capability.
+  * Wrapped category chips in [lib/features/tasks/presentation/widgets/task_tile.dart](../lib/features/tasks/presentation/widgets/task_tile.dart) with `InkWell` and haptic feedback.
 * **Due Date & Time Intraday Chronological Sorting**:
-  * Added `TaskSortOption.dueDateTime` to [`TaskFilterService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/helpers/task_filter_service.dart).
-  * Added `Date & Time` sort pill in [`TaskSortFilterSheet`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/widgets/task_sort_filter_sheet.dart).
+  * Added `TaskSortOption.dueDateTime` to [lib/features/tasks/presentation/providers/helpers/task_filter_service.dart](../lib/features/tasks/presentation/providers/helpers/task_filter_service.dart).
+  * Added `Date & Time` sort pill in [lib/features/tasks/presentation/widgets/task_sort_filter_sheet.dart](../lib/features/tasks/presentation/widgets/task_sort_filter_sheet.dart).
   * Localized strings across all 8 ARB language files (`app_en.arb`, `app_he.arb`, `app_es.arb`, `app_de.arb`, `app_fr.arb`, `app_ar.arb`, `app_sv.arb`, `app_hi.arb`).
 * **Verification & Testing**:
   * `flutter analyze`: **0 issues found**.
@@ -1768,14 +1768,14 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Architecture
 * **Android Kotlin Widget Localization**:
-  * Created [`WidgetLocaleHelper.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLocaleHelper.kt) to resolve active `Locale` from widget `SharedPreferences` (`app_language`), format localized month titles, selected dates, and compute single-letter weekday headers using `DateFormatSymbols`.
-  * Updated [`FullCalendarWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt), [`MonthAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt), and [`TodayAgendaWidgetProvider.kt`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/TodayAgendaWidgetProvider.kt).
+  * Created [android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLocaleHelper.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/WidgetLocaleHelper.kt) to resolve active `Locale` from widget `SharedPreferences` (`app_language`), format localized month titles, selected dates, and compute single-letter weekday headers using `DateFormatSymbols`.
+  * Updated [android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt), [android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetProvider.kt), and `android/app/src/main/kotlin/com/rocisapps/tasks/TodayAgendaWidgetProvider.kt`.
 * **Flutter Dart Language Sync**:
-  * Updated [`ThemeService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/theme/theme_service.dart) to persist `app_language` to `HomeWidget.saveWidgetData` during `init()` and `setLocale()`.
-  * In [`SettingsScreen`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/settings_screen.dart), trigger `taskProvider.updateAllWidgets()` when the user selects a language.
-  * In [`WidgetDataService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/widget_data_service.dart), localized "All Day", "Today", "Tomorrow", "No Title", and date formatters with fallback safety.
+  * Updated [lib/shared/ui/theme/theme_service.dart](../lib/shared/ui/theme/theme_service.dart) to persist `app_language` to `HomeWidget.saveWidgetData` during `init()` and `setLocale()`.
+  * In [lib/features/home/presentation/screens/settings_screen.dart](../lib/features/home/presentation/screens/settings_screen.dart), trigger `taskProvider.updateAllWidgets()` when the user selects a language.
+  * In [lib/core/services/widget_data_service.dart](../lib/core/services/widget_data_service.dart), localized "All Day", "Today", "Tomorrow", "No Title", and date formatters with fallback safety.
 * **Proactive Silent Token Refresh**:
-  * In [`GoogleOAuthManager._performSilentTokenRefresh()`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart) and [`AuthService._restoreGoogleUser()`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart), enabled silent Google user restoration and background OAuth token refresh across all platforms.
+  * In [lib/core/services/auth/google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart) and [lib/core/services/auth_service.dart](../lib/core/services/auth_service.dart), enabled silent Google user restoration and background OAuth token refresh across all platforms.
 * **Verification & Testing**:
   * `flutter analyze`: **0 issues found**.
   * `flutter test`: **289 / 289 tests passed (100%)**.
@@ -1784,25 +1784,25 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 ## Automated Marketing Growth Engine & Social Distribution Agent - 2026-08-29
 
 #### Architecture & Capabilities Added
-* **Automated Growth Engine CLI tool ([`.agent/scripts/growth_engine.py`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/scripts/growth_engine.py))**:
+* **Automated Growth Engine CLI tool (`growth_engine.py`)**:
   * Implemented an automated growth and social distribution suite supporting content generation, community opportunity scanning, anti-spam cooldown tracking, and Playwright browser automation.
   * **Draft Generation (`--generate`)**: Automatically reads current features, version numbers, and changelogs to produce targeted channel-specific posts for `r/SideProject`, `r/androidapps`, `r/productivity`, `r/androidthemes`, X/Twitter threads, and TikTok/Shorts 15s video scripts in `docs/marketing/drafts/`.
   * **Playwright Browser Bot (`--post`, `--login`)**: Handles authenticated browser sessions via persistent Chromium context, pre-filling Reddit title, body markdown, and handling automated submission without requiring API developer tokens.
   * **Reddit Opportunity Scanner (`--scan-reddit`)**: Queries Reddit's search endpoints to detect users actively asking for to-do widgets, minimal task managers, or calendar sync apps.
-  * **Safety & Schedule Engine (`--schedule`)**: Enforces the 9:1 community ratio and per-subreddit cooldowns (7–14 days) in [`docs/MARKETING_SCHEDULE.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/docs/MARKETING_SCHEDULE.md).
+  * **Safety & Schedule Engine (`--schedule`)**: Enforces the 9:1 community ratio and per-subreddit cooldowns (7–14 days) in `docs/MARKETING_SCHEDULE.md`.
 * **Specialist Agent & Workflow**:
-  * Registered `growth-marketer` specialist in [`.agent/agents/growth-marketer.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/agents/growth-marketer.md) and [`.agent/ARCHITECTURE.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/ARCHITECTURE.md).
-  * Added `/market` workflow in [`.agent/workflows/market.md`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/.agent/workflows/market.md).
+  * Registered `growth-marketer` specialist in `growth-marketer.md` and `ARCHITECTURE.md`.
+  * Added `/market` workflow in `market.md`.
 
 ## Settings Page Copyable Firebase User ID Integration - 2026-08-29
 
 #### Feature & Enhancements
 * **Copyable Firebase User ID under Email in Settings**:
-  * In [`lib/features/home/presentation/screens/settings_screen.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/settings_screen.dart), enhanced the user account profile `ListTile` subtitle to display a clean, monospace `UID: <user.uid>` row directly below the user's email address.
+  * In [lib/features/home/presentation/screens/settings_screen.dart](../lib/features/home/presentation/screens/settings_screen.dart), enhanced the user account profile `ListTile` subtitle to display a clean, monospace `UID: <user.uid>` row directly below the user's email address.
   * Tapping the UID row copies the Firebase User ID to the system clipboard via `Clipboard.setData`, triggers light haptic feedback (`HapticFeedback.lightImpact`), and presents a localized floating success snackbar (`l10n.copiedToClipboard`).
   * Features a copy icon (`Icons.copy_rounded`) matching the primary theme accent.
 * **Testing & Verification**:
-  * Added unit & widget test suite in [`test/features/home/settings_screen_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/features/home/settings_screen_test.dart) covering user profile rendering, UID tap-to-copy clipboard handling, and guest mode fallback.
+  * Added unit & widget test suite in [test/features/home/settings_screen_test.dart](../test/features/home/settings_screen_test.dart) covering user profile rendering, UID tap-to-copy clipboard handling, and guest mode fallback.
   * `flutter analyze`: **0 issues found**.
   * `flutter test`: **289 / 289 tests passed (100%)**.
 
@@ -1810,12 +1810,12 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Root Cause & Comprehensive Resolution
 * **Root Cause 1 (Mobile Silent Token Refresh Blocking)**: `_performSilentTokenRefresh()` previously contained a `kIsWeb` gate preventing mobile devices from attempting lightweight authentication to refresh expired Google OAuth tokens silently when fetching Google Calendar or Tasks.
-  * **Fix**: In [`GoogleOAuthManager._performSilentTokenRefresh()`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), enabled lightweight authentication on mobile during active token refresh requests, while preserving the cold-startup suppression in `_restoreGoogleUser()` so Android Credential Manager account pickers do not appear on app launch.
-* **Root Cause 2 (Empty Stored Calendar IDs Blocking Events)**: In [`CalendarProvider.loadFilters()`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/providers/calendar_provider.dart), if `full_calendar_selected_ids` was saved as an empty list `[]` in a past session when 0 calendars were loaded, `_selectedCalendarIds` was set to an empty set and never auto-selected available calendars.
+  * **Fix**: In [lib/core/services/auth/google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart), enabled lightweight authentication on mobile during active token refresh requests, while preserving the cold-startup suppression in `_restoreGoogleUser()` so Android Credential Manager account pickers do not appear on app launch.
+* **Root Cause 2 (Empty Stored Calendar IDs Blocking Events)**: In [lib/features/calendar/presentation/providers/calendar_provider.dart](../lib/features/calendar/presentation/providers/calendar_provider.dart), if `full_calendar_selected_ids` was saved as an empty list `[]` in a past session when 0 calendars were loaded, `_selectedCalendarIds` was set to an empty set and never auto-selected available calendars.
   * **Fix**: Updated `loadFilters()` to only assign non-empty saved calendar ID lists. If no calendars are selected or none match the available list, `CalendarProvider.loadEvents()` automatically defaults to selecting **all** available calendars and persisting them.
 * **Root Cause 3 (Mobile Calendar Dual Support & UI Sync Controls)**:
-  * In [`CalendarService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart), mobile now queries both Google Calendar REST API (via OAuth token) and native OS `DeviceCalendarPlugin`, merging and deduplicating both seamlessly.
-  * Added one-tap "Sync Device Calendar" action in [`CalendarScreen`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/screens/calendar_screen.dart) and [`CalendarFilterSheet`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart) allowing instant OS permission prompts and reload.
+  * In [lib/core/services/calendar_service.dart](../lib/core/services/calendar_service.dart), mobile now queries both Google Calendar REST API (via OAuth token) and native OS `DeviceCalendarPlugin`, merging and deduplicating both seamlessly.
+  * Added one-tap "Sync Device Calendar" action in [lib/features/calendar/presentation/screens/calendar_screen.dart](../lib/features/calendar/presentation/screens/calendar_screen.dart) and [lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart](../lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart) allowing instant OS permission prompts and reload.
 * **Verification**:
   * `flutter analyze`: **0 issues found**.
   * `flutter test`: **287 / 287 tests passed (100%)**.
@@ -1826,10 +1826,10 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * **Root Cause 1 (Mobile Scopes Missing)**: On mobile (`!kIsWeb`), `GoogleOAuthManager.googleTasksScopes` only requested `tasks` and excluded `calendar.readonly` / `calendar.events`. Consequently, mobile Google sign-in and reconnect tokens lacked Google Calendar permissions.
 * **Root Cause 2 (Mobile API Gating)**: `CalendarService` previously gated all Google Calendar REST API calls behind `kIsWeb`, forcing mobile devices to rely solely on native OS `DeviceCalendarPlugin`. Users who signed in with Google but did not have local Android calendar provider synchronization saw 0 calendars and 0 events.
 * **Fixes Applied**:
-  * **Unified OAuth Scopes**: In [`GoogleOAuthManager.googleTasksScopes`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), unified scopes across Mobile and Web to include `email`, `tasks`, `calendar.readonly`, and `calendar.events`.
-  * **Direct Google Calendar API on Mobile**: In [`CalendarService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart), enabled direct Google Calendar REST API querying whenever a Google OAuth token is present, while seamlessly merging with native device calendars if permissions are granted.
+  * **Unified OAuth Scopes**: In [lib/core/services/auth/google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart), unified scopes across Mobile and Web to include `email`, `tasks`, `calendar.readonly`, and `calendar.events`.
+  * **Direct Google Calendar API on Mobile**: In [lib/core/services/calendar_service.dart](../lib/core/services/calendar_service.dart), enabled direct Google Calendar REST API querying whenever a Google OAuth token is present, while seamlessly merging with native device calendars if permissions are granted.
 * **Verification**:
-  * Updated unit tests in [`test/core/services/auth/google_oauth_manager_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/core/services/auth/google_oauth_manager_test.dart) and [`test/core/services/calendar_service_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/core/services/calendar_service_test.dart).
+  * Updated unit tests in [test/core/services/auth/google_oauth_manager_test.dart](../test/core/services/auth/google_oauth_manager_test.dart) and [test/core/services/calendar_service_test.dart](../test/core/services/calendar_service_test.dart).
   * `flutter analyze`: **0 issues found**.
   * `flutter test`: **287 / 287 tests passed (100%)**.
 
@@ -1837,13 +1837,13 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Improvements & Fixes
 * **Eliminated Ghost "Unnamed" Calendars & Resolved Clean Titles**:
-  * In [`CalendarService`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart), added `_sanitizeAndFilterCalendars(...)` pipeline:
+  * In [lib/core/services/calendar_service.dart](../lib/core/services/calendar_service.dart), added `_sanitizeAndFilterCalendars(...)` pipeline:
     * Automatically identifies and purges phantom/ghost calendar rows with empty/invalid names and no associated account information returned by native Android calendar providers and Web endpoints.
     * Intelligently resolves friendly display names from `summaryOverride`, `summary`, `accountName`, or `id` instead of falling back to `"Unnamed"`.
     * Deduplicates calendars by ID to prevent duplicate list tiles in the filter sheet.
-  * In [`CalendarFilterSheet`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart), refined calendar title and subtitle resolution logic to ensure clean labels without displaying `"Unnamed"` or duplicate subtitles.
+  * In [lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart](../lib/features/calendar/presentation/widgets/calendar_filter_sheet.dart), refined calendar title and subtitle resolution logic to ensure clean labels without displaying `"Unnamed"` or duplicate subtitles.
 * **Verification**:
-  * Added unit test suite in [`test/core/services/calendar_service_test.dart`](file:///c:/Users/USER/Documents/rocis_apps/ROCIs-tasks/test/core/services/calendar_service_test.dart).
+  * Added unit test suite in [test/core/services/calendar_service_test.dart](../test/core/services/calendar_service_test.dart).
   * `flutter analyze`: **0 issues found**.
   * `flutter test`: **287 / 287 tests passed (100%)**.
 
@@ -1870,12 +1870,12 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 ## 4 Core Productivity Features & Codebase Cleanup - 2026-08-29
 
 #### Enhancements & Fixes
-* **Resolved 48 Syntax / Semantic Errors**: Cleaned up duplicated blocks in [`AppInitializer`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/app_initializer.dart) and [`WebHomeScreen`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart), fixed missing `FocusNode` declarations and lifecycle disposals, and corrected test mock imports.
+* **Resolved 48 Syntax / Semantic Errors**: Cleaned up duplicated blocks in [lib/core/services/app_initializer.dart](../lib/core/services/app_initializer.dart) and [lib/features/home/presentation/screens/web_home_screen.dart](../lib/features/home/presentation/screens/web_home_screen.dart), fixed missing `FocusNode` declarations and lifecycle disposals, and corrected test mock imports.
 * **4 Features Implemented & Verified**:
-  1. Smart Syntax & NLP Task Parsing (`!high`, `#tag`, `tonight`, `in N days`) in [`NlpService`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/services/nlp_service.dart) and [`AddTaskScreen`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/screens/add_task_screen.dart).
-  2. Non-blocking 7-day Hive DB Compaction in [`AppInitializer`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/app_initializer.dart) and [`LocalTaskSource`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/data/datasources/local_task_source.dart).
-  3. Desktop Web Keyboard Shortcuts (`Ctrl+N`, `/`, `1`-`5`, `Esc`) in [`WebHomeScreen`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart).
-  4. Granular Category Filtering for Android Widgets in [`WidgetDataService`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/widget_data_service.dart) and [`WidgetCustomizationScreen`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/widget_customization_screen.dart).
+  1. Smart Syntax & NLP Task Parsing (`!high`, `#tag`, `tonight`, `in N days`) in [lib/features/tasks/services/nlp_service.dart](../lib/features/tasks/services/nlp_service.dart) and [lib/features/tasks/presentation/screens/add_task_screen.dart](../lib/features/tasks/presentation/screens/add_task_screen.dart).
+  2. Non-blocking 7-day Hive DB Compaction in [lib/core/services/app_initializer.dart](../lib/core/services/app_initializer.dart) and [lib/features/tasks/data/datasources/local_task_source.dart](../lib/features/tasks/data/datasources/local_task_source.dart).
+  3. Desktop Web Keyboard Shortcuts (`Ctrl+N`, `/`, `1`-`5`, `Esc`) in [lib/features/home/presentation/screens/web_home_screen.dart](../lib/features/home/presentation/screens/web_home_screen.dart).
+  4. Granular Category Filtering for Android Widgets in [lib/core/services/widget_data_service.dart](../lib/core/services/widget_data_service.dart) and [lib/features/home/presentation/screens/widget_customization_screen.dart](../lib/features/home/presentation/screens/widget_customization_screen.dart).
 * **Verification**:
   * `flutter analyze`: **0 issues found**.
   * `flutter test`: **284 / 284 tests passed (100%)**.
@@ -1889,10 +1889,10 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * Root cause 2: In `GoogleOAuthManager._performSilentTokenRefresh()`, `attemptLightweightAuthentication()` was called during task sync when `_googleUser` was `null`, prompting the user during background synchronization.
 
 #### Solutions & Verification
-* **Restricted Lightweight Authentication to Web**: In [`lib/core/services/auth_service.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart) and [`lib/core/services/auth/google_oauth_manager.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), restricted `attemptLightweightAuthentication()` strictly to Web (`kIsWeb`) where it operates silently via browser cookies.
+* **Restricted Lightweight Authentication to Web**: In [lib/core/services/auth_service.dart](../lib/core/services/auth_service.dart) and [lib/core/services/auth/google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart), restricted `attemptLightweightAuthentication()` strictly to Web (`kIsWeb`) where it operates silently via browser cookies.
 * **Non-Intrusive Mobile Startup & Expiration State**: On Mobile (`!kIsWeb`), the app relies on Firebase Auth's persistent session across restarts and never invokes interactive Credential Manager dialogs on launch or during background sync. Expired tokens cleanly set `isGoogleTasksTokenExpired = true`, displaying the in-app "Reconnect" banner only when relevant.
 * **Verification**:
-  * Added unit test in [`test/core/services/auth/google_oauth_manager_test.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/test/core/services/auth/google_oauth_manager_test.dart).
+  * Added unit test in [test/core/services/auth/google_oauth_manager_test.dart](../test/core/services/auth/google_oauth_manager_test.dart).
   * `flutter analyze`: 0 issues found.
   * `flutter test`: 278/278 tests passed (100%).
 
@@ -1900,13 +1900,13 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Improvements & Fixes
 * **Google OAuth Scopes Alignment**:
-  * In [`lib/core/services/auth/google_oauth_manager.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), removed `https://www.googleapis.com/auth/calendar` (broad root scope) to strictly adhere to the scopes configured in Google Cloud Console: `https://www.googleapis.com/auth/calendar.readonly`, `https://www.googleapis.com/auth/calendar.events`, `https://www.googleapis.com/auth/tasks`, and `email`.
-  * Added unit test assertions in [`test/core/services/auth/google_oauth_manager_test.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/test/core/services/auth/google_oauth_manager_test.dart) ensuring the broad `calendar` scope is excluded.
+  * In [lib/core/services/auth/google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart), removed `https://www.googleapis.com/auth/calendar` (broad root scope) to strictly adhere to the scopes configured in Google Cloud Console: `https://www.googleapis.com/auth/calendar.readonly`, `https://www.googleapis.com/auth/calendar.events`, `https://www.googleapis.com/auth/tasks`, and `email`.
+  * Added unit test assertions in [test/core/services/auth/google_oauth_manager_test.dart](../test/core/services/auth/google_oauth_manager_test.dart) ensuring the broad `calendar` scope is excluded.
 * **Android Homescreen Calendar Widget Row Height & Density Enhancement**:
-  * In [`widget_full_calendar_row.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_row.xml), increased day cell heights and week number root height from `52dp` to `62dp`.
+  * In [android/app/src/main/res/layout/widget_full_calendar_row.xml](../android/app/src/main/res/layout/widget_full_calendar_row.xml), increased day cell heights and week number root height from `52dp` to `62dp`.
   * Increased row padding to `paddingTop="2dp"`, `paddingBottom="2dp"`, refined day number font size (`11.5sp`), and enhanced event badge box top margin (`1.5dp`) and typography (`8sp`).
-  * In [`widget_full_calendar_layout.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_layout.xml), adjusted weekday header vertical padding (`4dp`) for balanced visual hierarchy.
-  * In [`widget_month_agenda_row.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_month_agenda_row.xml), increased day cell height from `32dp` to `36dp` with `1dp` top/bottom padding.
+  * In [android/app/src/main/res/layout/widget_full_calendar_layout.xml](../android/app/src/main/res/layout/widget_full_calendar_layout.xml), adjusted weekday header vertical padding (`4dp`) for balanced visual hierarchy.
+  * In [android/app/src/main/res/layout/widget_month_agenda_row.xml](../android/app/src/main/res/layout/widget_month_agenda_row.xml), increased day cell height from `32dp` to `36dp` with `1dp` top/bottom padding.
 * **Verification**:
   * `flutter analyze` completed with 0 issues.
   * `flutter test` passed 277/277 tests (100%).
@@ -1932,17 +1932,17 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Improvements & Fixes
 * **In-Cell Event Badges with Colored Border & Tint Fill**:
-  * Created [`widget_event_badge_fill.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_event_badge_fill.xml) and [`widget_event_badge_stroke.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_event_badge_stroke.xml).
-  * In [`widget_full_calendar_row.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_row.xml) and [`FullCalendarWidgetService.kt`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetService.kt), configured dynamic color-filtering on each event badge: 15% opacity tint fill + 50% opacity colored border + event color text matching the in-app `BoxDecoration` calendar styling.
+  * Created [android/app/src/main/res/drawable/widget_event_badge_fill.xml](../android/app/src/main/res/drawable/widget_event_badge_fill.xml) and [android/app/src/main/res/drawable/widget_event_badge_stroke.xml](../android/app/src/main/res/drawable/widget_event_badge_stroke.xml).
+  * In [android/app/src/main/res/layout/widget_full_calendar_row.xml](../android/app/src/main/res/layout/widget_full_calendar_row.xml) and `android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetService.kt`, configured dynamic color-filtering on each event badge: 15% opacity tint fill + 50% opacity colored border + event color text matching the in-app `BoxDecoration` calendar styling.
 * **Refined Header Controls to Match App Design**:
-  * Added [`widget_nav_icon_bg.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_nav_icon_bg.xml) circular glass backdrops for previous (`‹`), next (`›`), today (`⦿`), and add (`+`) buttons.
+  * Added [android/app/src/main/res/drawable/widget_nav_icon_bg.xml](../android/app/src/main/res/drawable/widget_nav_icon_bg.xml) circular glass backdrops for previous (`‹`), next (`›`), today (`⦿`), and add (`+`) buttons.
   * Synchronized month/year title, chevrons, and today action colors with the theme and brand scheme.
 * **Homescreen Widgets AI Skill (`flutter-homescreen-widgets`) Updated**:
   * Added Section 7 detailing critical rules: RemoteViews XML tag whitelisting (never `<View>`), static XML row templates for ListView adapters, self-healing native calendar generation, smart in-cell information density (snippets vs. dots), transparent sub-headers, and brand color alignment.
 * **Eliminated Glaring Weekdays White Background**:
-  * Removed `@drawable/widget_item_background` from the weekdays strip in [`widget_full_calendar_layout.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_layout.xml), providing seamless transparent blending with dark and glass themes.
+  * Removed `@drawable/widget_item_background` from the weekdays strip in [android/app/src/main/res/layout/widget_full_calendar_layout.xml](../android/app/src/main/res/layout/widget_full_calendar_layout.xml), providing seamless transparent blending with dark and glass themes.
 * **Eliminated Purple/Indigo from All Widget Drawables**:
-  * Updated [`widget_filter_button_active_bg.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_filter_button_active_bg.xml), [`widget_pill_bg.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_pill_bg.xml), [`widget_selected_today_background.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_selected_today_background.xml), [`widget_today_background.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/widget_today_background.xml), [`values/colors.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/values/colors.xml), and [`values-night/colors.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/values-night/colors.xml) to use ROCIs brand Crimson Red (`#EF3842`).
+  * Updated [android/app/src/main/res/drawable/widget_filter_button_active_bg.xml](../android/app/src/main/res/drawable/widget_filter_button_active_bg.xml), [android/app/src/main/res/drawable/widget_pill_bg.xml](../android/app/src/main/res/drawable/widget_pill_bg.xml), [android/app/src/main/res/drawable/widget_selected_today_background.xml](../android/app/src/main/res/drawable/widget_selected_today_background.xml), [android/app/src/main/res/drawable/widget_today_background.xml](../android/app/src/main/res/drawable/widget_today_background.xml), [android/app/src/main/res/values/colors.xml](../android/app/src/main/res/values/colors.xml), and [android/app/src/main/res/values-night/colors.xml](../android/app/src/main/res/values-night/colors.xml) to use ROCIs brand Crimson Red (`#EF3842`).
 * **Verification**: `flutter analyze` passed with 0 issues; `flutter test` passed 277/277 tests (100%).
 
 ## Application Startup Exceptions & Android Widget Fixes - 2026-08-28
@@ -1955,14 +1955,14 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Solutions & Verification
 * **Eliminated Forbidden `<View>` Tags in RemoteViews Layouts**:
-  * Replaced all `<View>` spacer tags with whitelisted `<FrameLayout>` tags in [`widget_full_calendar_row.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_row.xml) and [`widget_full_calendar_day_item.xml`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_full_calendar_day_item.xml). Verified zero `<View>` tags remain across all layout XML files.
-* **DotEnv Safe Access**: Added `dotenv.isInitialized` checks before accessing `dotenv.env` in [`SubscriptionService.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/subscription_service.dart) and [`FirebaseConfig.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/config/firebase_config.dart).
-* **Timezone GMT/Alias Fallback**: In [`NotificationService.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/notification_service.dart), checked `tz.timeZoneDatabase.locations.containsKey(timeZoneName)` with safe fallback to `UTC`.
-* **GlassContainer Material Hierarchy**: Wrapped `child` with `Material(type: MaterialType.transparency, borderRadius: radius, clipBehavior: Clip.antiAlias)` inside [`GlassContainer.dart`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/shared/ui/widgets/glass_container.dart).
+  * Replaced all `<View>` spacer tags with whitelisted `<FrameLayout>` tags in [android/app/src/main/res/layout/widget_full_calendar_row.xml](../android/app/src/main/res/layout/widget_full_calendar_row.xml) and [android/app/src/main/res/layout/widget_full_calendar_day_item.xml](../android/app/src/main/res/layout/widget_full_calendar_day_item.xml). Verified zero `<View>` tags remain across all layout XML files.
+* **DotEnv Safe Access**: Added `dotenv.isInitialized` checks before accessing `dotenv.env` in [lib/core/services/subscription_service.dart](../lib/core/services/subscription_service.dart) and [lib/core/config/firebase_config.dart](../lib/core/config/firebase_config.dart).
+* **Timezone GMT/Alias Fallback**: In [lib/core/services/notification_service.dart](../lib/core/services/notification_service.dart), checked `tz.timeZoneDatabase.locations.containsKey(timeZoneName)` with safe fallback to `UTC`.
+* **GlassContainer Material Hierarchy**: Wrapped `child` with `Material(type: MaterialType.transparency, borderRadius: radius, clipBehavior: Clip.antiAlias)` inside [lib/shared/ui/widgets/glass_container.dart](../lib/shared/ui/widgets/glass_container.dart).
 * **Native Android Calendar Self-Healing & Startup Update**:
-  * Implemented `generateFallbackCalendar()` in [`FullCalendarWidgetService.kt`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetService.kt) to compute and render calendar grid even before Dart writes data.
-  * Added fallback month title formatting in [`FullCalendarWidgetProvider.kt`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt).
-  * Triggered initial home screen widget sync in [`TaskProvider.init()`](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/tasks/presentation/providers/task_provider.dart).
+  * Implemented `generateFallbackCalendar()` in `android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetService.kt` to compute and render calendar grid even before Dart writes data.
+  * Added fallback month title formatting in [android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/FullCalendarWidgetProvider.kt).
+  * Triggered initial home screen widget sync in [lib/features/tasks/presentation/providers/task_provider.dart](../lib/features/tasks/presentation/providers/task_provider.dart).
 * **Verification**: `flutter analyze` 0 issues, `flutter test` 277/277 passed (100%).
 
 ## ROCIs Brand Identity System & `/brand` Workflow - 2026-08-28
@@ -2054,9 +2054,9 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * Root cause 3: In `home_screen.dart`, `bottomNavigationBar` was wrapped in a fixed `EdgeInsets.only(bottom: 12)` without respecting `SafeArea` or system window bottom insets.
 
 #### Solutions & Verification
-* **Platform-Aware OAuth Scopes**: In [GoogleOAuthManager.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), configured `googleTasksScopes` to only request `email` and `https://www.googleapis.com/auth/tasks` on mobile, while keeping full REST API calendar scopes on Web (`kIsWeb`).
-* **Non-Interactive Silent Token Refresh**: In [GoogleOAuthManager.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart) and [AuthService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart), removed `authorizeScopes(...)` fallbacks from background token refresh and startup restoration routines. Background token fetching now strictly queries non-interactive `authorizationForScopes(...)`.
-* **System Window Insets Safe Navigation**: In [home_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/home_screen.dart), wrapped `bottomNavigationBar` in `SafeArea(top: false, ...)` so that the floating glass navigation bar and Floating Action Button (FAB) are dynamically offset above both 3-button system navigation bars and gesture navigation bars.
+* **Platform-Aware OAuth Scopes**: In [lib/core/services/auth/google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart), configured `googleTasksScopes` to only request `email` and `https://www.googleapis.com/auth/tasks` on mobile, while keeping full REST API calendar scopes on Web (`kIsWeb`).
+* **Non-Interactive Silent Token Refresh**: In [lib/core/services/auth/google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart) and [lib/core/services/auth_service.dart](../lib/core/services/auth_service.dart), removed `authorizeScopes(...)` fallbacks from background token refresh and startup restoration routines. Background token fetching now strictly queries non-interactive `authorizationForScopes(...)`.
+* **System Window Insets Safe Navigation**: In [lib/features/home/presentation/screens/home_screen.dart](../lib/features/home/presentation/screens/home_screen.dart), wrapped `bottomNavigationBar` in `SafeArea(top: false, ...)` so that the floating glass navigation bar and Floating Action Button (FAB) are dynamically offset above both 3-button system navigation bars and gesture navigation bars.
 * **Testing & Verification**:
   * Added `test/features/home/home_screen_navigation_test.dart` verifying `HomeScreen` bottom navigation bar `SafeArea` protection under Android 3-button navigation insets.
   * Updated `test/core/services/auth/google_oauth_manager_test.dart` verifying platform-specific mobile scopes.
@@ -2072,9 +2072,9 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * Root cause 3: In `AuthService._restoreGoogleUser()`, restoring `_googleUser` was skipped on Web (`kIsWeb`), preventing silent token renewal after the initial 55-minute OAuth token expired.
 
 #### Solutions & Verification
-* **REST URL Safety with `Uri.https`**: In [CalendarService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/calendar_service.dart), migrated all REST API endpoints (`calendarList`, `events`, `createOrUpdateTaskEvent`, `deleteEvent`) to `Uri.https` with query parameter maps, preventing URI fragment truncation.
+* **REST URL Safety with `Uri.https`**: In [lib/core/services/calendar_service.dart](../lib/core/services/calendar_service.dart), migrated all REST API endpoints (`calendarList`, `events`, `createOrUpdateTaskEvent`, `deleteEvent`) to `Uri.https` with query parameter maps, preventing URI fragment truncation.
 * **Resilient Multi-Calendar Error Isolation**: In `CalendarService.getEvents()`, isolated secondary calendar `403`/`404` errors to log warnings and skip individual secondary calendars without aborting the loop or discarding primary calendar events. Only actual `401` responses (or complete primary failures) throw `GoogleTokenExpiredException`.
-* **Web OAuth Session Hydration & Silent Refresh**: In [AuthService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth_service.dart) and [GoogleOAuthManager.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/auth/google_oauth_manager.dart), enabled silent lightweight authentication on Web startup and in `_performSilentTokenRefresh()` so `_googleUser` is restored and access tokens renew automatically.
+* **Web OAuth Session Hydration & Silent Refresh**: In [lib/core/services/auth_service.dart](../lib/core/services/auth_service.dart) and [lib/core/services/auth/google_oauth_manager.dart](../lib/core/services/auth/google_oauth_manager.dart), enabled silent lightweight authentication on Web startup and in `_performSilentTokenRefresh()` so `_googleUser` is restored and access tokens renew automatically.
 * **Verification**: `flutter analyze` completed with 0 issues; all 271/271 unit, widget, and service tests passed.
 
 ## R8 / ProGuard Keep Rules Optimization - 2026-08-22
@@ -2091,7 +2091,7 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * Retained `-assumenosideeffects class android.util.Log` (log stripping in release) and `-dontwarn com.google.android.play.core.**`.
 
 #### Solutions & Verification
-* **Optimized Rules**: Updated [android/app/proguard-rules.pro](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/proguard-rules.pro) with minimal, surgical rules.
+* **Optimized Rules**: Updated [android/app/proguard-rules.pro](../android/app/proguard-rules.pro) with minimal, surgical rules.
 * **Verification**: Ran `flutter analyze` (0 issues), `flutter test` (271/271 passed, 100%), and `flutter build appbundle --release` (successfully built `app-release.aab` with R8 Full Mode optimization).
 
 ## App Launch Crash Resolution: SecureStorage Keystore Resilience & QuickActions Drawables - 2026-08-22
@@ -2103,9 +2103,9 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * Root cause 3: Unhandled errors or timeout in secondary services inside `AppInitializer.initialize()` rethrew to `main()`, aborting Flutter execution before the root widget tree could mount.
 
 #### Solutions & Verification
-* **Keystore Resilience**: Updated [EncryptionService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/encryption_service.dart) to use `AndroidOptions(resetOnError: true)` and catch Keystore read failures, automatically resetting corrupted storage and falling back to a securely generated key rather than crashing the app.
-* **Shortcut Drawables & Safe Init**: Added vector drawables [ic_add.xml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/ic_add.xml), [ic_delete.xml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/ic_delete.xml), and [ic_sync.xml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/drawable/ic_sync.xml) to `res/drawable/` and wrapped [QuickActionsService.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/quick_actions_service.dart) initialization in a try-catch block.
-* **Guaranteed Startup**: In [AppInitializer.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/app_initializer.dart) and [main.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/main.dart), made secondary service timeouts non-fatal and wrapped `AppInitializer.initialize()` in `main()` to ensure `runApp(const AppRoot())` is always called.
+* **Keystore Resilience**: Updated [lib/core/services/encryption_service.dart](../lib/core/services/encryption_service.dart) to use `AndroidOptions(resetOnError: true)` and catch Keystore read failures, automatically resetting corrupted storage and falling back to a securely generated key rather than crashing the app.
+* **Shortcut Drawables & Safe Init**: Added vector drawables [android/app/src/main/res/drawable/ic_add.xml](../android/app/src/main/res/drawable/ic_add.xml), [android/app/src/main/res/drawable/ic_delete.xml](../android/app/src/main/res/drawable/ic_delete.xml), and [android/app/src/main/res/drawable/ic_sync.xml](../android/app/src/main/res/drawable/ic_sync.xml) to `res/drawable/` and wrapped [lib/core/services/quick_actions_service.dart](../lib/core/services/quick_actions_service.dart) initialization in a try-catch block.
+* **Guaranteed Startup**: In [lib/core/services/app_initializer.dart](../lib/core/services/app_initializer.dart) and [lib/main.dart](../lib/main.dart), made secondary service timeouts non-fatal and wrapped `AppInitializer.initialize()` in `main()` to ensure `runApp(const AppRoot())` is always called.
 * **Verification**: Ran `flutter analyze` (0 issues), `flutter test` (271/271 passed), and verified successful Gradle compile and Shorebird release build.
 
 
@@ -2117,9 +2117,9 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * Configured `android.newDsl=false` and `android.builtInKotlin=false` in `android/gradle.properties` to ensure binary compatibility with third-party Flutter plugin Gradle hooks (`dev.flutter.flutter-gradle-plugin`, `cloud_firestore`, etc.) that currently reference legacy extension types.
 
 #### Solutions & Verification
-* **Gradle Wrapper**: Updated [android/gradle/wrapper/gradle-wrapper.properties](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/gradle/wrapper/gradle-wrapper.properties) to `gradle-9.1.0-all.zip`.
-* **Plugin Versions**: Updated [android/settings.gradle.kts](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/settings.gradle.kts) to `id("com.android.application") version "9.0.1"` with `id("org.jetbrains.kotlin.android") version "2.3.20"`.
-* **DSL & Kotlin Compile**: Updated [android/build.gradle.kts](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/build.gradle.kts) to use `CommonExtension` with `compileSdk = 36` and direct `KotlinCompile` task configuration.
+* **Gradle Wrapper**: Updated [android/gradle/wrapper/gradle-wrapper.properties](../android/gradle/wrapper/gradle-wrapper.properties) to `gradle-9.1.0-all.zip`.
+* **Plugin Versions**: Updated [android/settings.gradle.kts](../android/settings.gradle.kts) to `id("com.android.application") version "9.0.1"` with `id("org.jetbrains.kotlin.android") version "2.3.20"`.
+* **DSL & Kotlin Compile**: Updated [android/build.gradle.kts](../android/build.gradle.kts) to use `CommonExtension` with `compileSdk = 36` and direct `KotlinCompile` task configuration.
 * **Verification**: Verified `./gradlew help` (`BUILD SUCCESSFUL`), `./gradlew build --dry-run` (`BUILD SUCCESSFUL`), `flutter analyze` (0 issues), and `flutter test` (271/271 tests passing).
 
 ## Side-by-Side Calendar Month Navigation, Date Selection & Dynamic Accent Colors - 2026-08-22
@@ -2131,9 +2131,9 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * Widget highlight colors still showed purple references instead of reading and applying the user's chosen accent color from Widget Customization settings.
 
 #### Solutions & Verification
-* **Native Month Grid Generation**: In [MonthAgendaWidgetService.kt](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetService.kt), `MonthAgendaGridFactory` now natively computes the 42-day month grid using `Calendar` + `PREF_MONTH_OFFSET`, instantly updating the grid on next/prev month clicks and cross-referencing event dots from agenda data.
-* **Unique Day Cell View IDs**: In [widget_month_agenda_row.xml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/src/main/res/layout/widget_month_agenda_row.xml), defined 7 static child cells with unique IDs (`widget_month_day_0` .. `widget_month_day_6`, `widget_month_bg_0` .. `widget_month_bg_6`, `widget_month_text_0` .. `widget_month_text_6`, `widget_month_dot_0` .. `widget_month_dot_6`), enabling 100% accurate per-day selection via fill-in intents.
-* **In-App Navigation Stability**: In [home_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/home_screen.dart), removed `LazyInitializationWidget` and mounted `CalendarScreen` directly in `PageView`. In [settings_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/settings_screen.dart) and [web_home_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/home/presentation/screens/web_home_screen.dart), added `displayName.isNotEmpty` checks before accessing `[0]`. In [calendar_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/calendar/presentation/screens/calendar_screen.dart), made calendar lookups safe and bounded TableCalendar dates.
+* **Native Month Grid Generation**: In [android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetService.kt](../android/app/src/main/kotlin/com/rocisapps/tasks/MonthAgendaWidgetService.kt), `MonthAgendaGridFactory` now natively computes the 42-day month grid using `Calendar` + `PREF_MONTH_OFFSET`, instantly updating the grid on next/prev month clicks and cross-referencing event dots from agenda data.
+* **Unique Day Cell View IDs**: In [android/app/src/main/res/layout/widget_month_agenda_row.xml](../android/app/src/main/res/layout/widget_month_agenda_row.xml), defined 7 static child cells with unique IDs (`widget_month_day_0` .. `widget_month_day_6`, `widget_month_bg_0` .. `widget_month_bg_6`, `widget_month_text_0` .. `widget_month_text_6`, `widget_month_dot_0` .. `widget_month_dot_6`), enabling 100% accurate per-day selection via fill-in intents.
+* **In-App Navigation Stability**: In [lib/features/home/presentation/screens/home_screen.dart](../lib/features/home/presentation/screens/home_screen.dart), removed `LazyInitializationWidget` and mounted `CalendarScreen` directly in `PageView`. In [lib/features/home/presentation/screens/settings_screen.dart](../lib/features/home/presentation/screens/settings_screen.dart) and [lib/features/home/presentation/screens/web_home_screen.dart](../lib/features/home/presentation/screens/web_home_screen.dart), added `displayName.isNotEmpty` checks before accessing `[0]`. In [lib/features/calendar/presentation/screens/calendar_screen.dart](../lib/features/calendar/presentation/screens/calendar_screen.dart), made calendar lookups safe and bounded TableCalendar dates.
 * **Dynamic Widget Accent Color**: In `MonthAgendaWidgetService.kt`, `TodayAgendaWidgetService.kt`, `TimelineAgendaWidgetService.kt`, `UpNextWidgetProvider.kt`, `QuickActionWidgetProvider.kt`, and `widget_customization_screen.dart`, all widgets read `full_calendar_highlight_color` (defaulting to Modern Indigo `#6366F1`) and dynamically apply it to highlights, indicators, priority badges, and button tints. Replaced default purple in `CalendarColorService` with Sky Blue (`#0284C7`).
 * **Verification**: Ran `flutter analyze` (0 issues), `flutter test` (271/271 passed), and `gradlew compileDebugKotlin` (BUILD SUCCESSFUL).
 
@@ -2148,7 +2148,7 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * Side-by-side calendar was missing event dates because `updateTodayAgendaWidget` range was restricted to 30 days and had invisible dark text.
 
 #### Solutions & Verification
-* **Task Filtering**: In [lib/core/services/widget_data_service.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/services/widget_data_service.dart), filtered out all completed (`!t.isCompleted`) and deleted tasks across all widget update methods. Bound undated tasks specifically to today (`dateDisplay: yyyy-MM-dd`) and expanded the sync window to [-60, +120] days.
+* **Task Filtering**: In [lib/core/services/widget_data_service.dart](../lib/core/services/widget_data_service.dart), filtered out all completed (`!t.isCompleted`) and deleted tasks across all widget update methods. Bound undated tasks specifically to today (`dateDisplay: yyyy-MM-dd`) and expanded the sync window to [-60, +120] days.
 * **Contrast & Purple Ban**: Updated `values/colors.xml`, `values-night/colors.xml`, and all widget drawables (`widget_pill_bg.xml`, `widget_selected_background.xml`, `widget_selected_today_background.xml`, `widget_today_background.xml`, `ic_check_circle_filled.xml`) with Modern Indigo (`#6366F1`) and pure white text (`#FFFFFF`) with `#94A3B8` secondary contrast.
 * **Kotlin Services Text Color**: In `MonthAgendaWidgetService.kt`, `TodayAgendaWidgetService.kt`, `TimelineAgendaWidgetService.kt`, `UpNextWidgetProvider.kt`, and `QuickActionWidgetProvider.kt`, default/dark themes resolve text to `#FFFFFF` for guaranteed contrast on dark glass backgrounds.
 * **Quick Actions Overlap**: In `QuickActionWidgetProvider.kt` and `widget_quick_action_layout.xml`, conditionally hide the stat text container when the circular chart bitmap is rendered.
@@ -2162,10 +2162,10 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 * Root cause: `android/app/google-services.json` was ignored in `.gitignore` without a template file, and Crashlytics attempted network uploads of obfuscation maps synchronously during Gradle packaging.
 
 #### Solutions & Verification
-* Created [android/app/google-services.json.example](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/google-services.json.example) containing valid schema placeholders for package `com.rocisapps.tasks`.
-* Configured `mappingFileUploadEnabled = false` inside `buildTypes.release` in [android/app/build.gradle.kts](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/app/build.gradle.kts) to prevent offline release packaging failures.
+* Created [android/app/google-services.json.example](../android/app/google-services.json.example) containing valid schema placeholders for package `com.rocisapps.tasks`.
+* Configured `mappingFileUploadEnabled = false` inside `buildTypes.release` in [android/app/build.gradle.kts](../android/app/build.gradle.kts) to prevent offline release packaging failures.
 * Created `scripts/setup_ci_configs.py` with multi-format validation (Base64 vs raw string, JSON syntax check, and automatic example fallback) to eliminate CI `MalformedJsonException` errors.
-* Updated [.github/workflows/flutter-ci.yml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/.github/workflows/flutter-ci.yml) to run `python scripts/setup_ci_configs.py` and build installable release APKs (`app-release.apk`).
+* Updated [.github/workflows/flutter-ci.yml](../.github/workflows/flutter-ci.yml) to run `python scripts/setup_ci_configs.py` and build installable release APKs (`app-release.apk`).
 * Verified with `flutter build appbundle --release` (successfully compiled in 181.7s) and `flutter test` (271/271 passing).
 
 ## Android Free 1-Widget Limit & Side-by-Side Calendar Integration - 2026-08-22
@@ -2188,9 +2188,9 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Goals / Requirements
 * **Production Lemon Squeezy URLs**:
-  * Updated [lib/core/config/app_config.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_config.dart) with live Lemon Squeezy checkout URLs for Monthly (`5833ecbc-c8c9-4044-974c-782c1fd47e4b`), Yearly (`9afcddf6-d31c-4031-8d49-38e4afdbcee4`), and Lifetime (`40f6b2af-ab2f-4bef-ab3f-32da7f417930`) plans.
+  * Updated [lib/core/config/app_config.dart](../lib/core/config/app_config.dart) with live Lemon Squeezy checkout URLs for Monthly (`5833ecbc-c8c9-4044-974c-782c1fd47e4b`), Yearly (`9afcddf6-d31c-4031-8d49-38e4afdbcee4`), and Lifetime (`40f6b2af-ab2f-4bef-ab3f-32da7f417930`) plans.
 * **3-Tier Web Paywall UI**:
-  * Integrated **Lifetime Pro** option (`_buildPlanCard` index 2) alongside Monthly and Yearly in [lib/features/premium/presentation/screens/paywall_screen.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/features/premium/presentation/screens/paywall_screen.dart).
+  * Integrated **Lifetime Pro** option (`_buildPlanCard` index 2) alongside Monthly and Yearly in [lib/features/premium/presentation/screens/paywall_screen.dart](../lib/features/premium/presentation/screens/paywall_screen.dart).
   * Added responsive `FittedBox` text scaling, compact padding, and "Best Value" badge.
   * Added full localization for Lifetime plan title, price, and badge across all 8 supported languages (`en`, `he`, `es`, `fr`, `de`, `ar`, `sv`, `hi`).
 * **Verification**:
@@ -2201,9 +2201,9 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 #### Goals / Requirements
 * **Version Alignment**:
-  * Synchronized app version across [pubspec.yaml](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/pubspec.yaml) (`0.2.10+81`), [lib/core/config/app_config.dart](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/lib/core/config/app_config.dart) (`0.2.10`), and [docs/CHANGELOG.md](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/docs/CHANGELOG.md) (`## [0.2.10+81] - 2026-08-21`).
+  * Synchronized app version across [pubspec.yaml](../pubspec.yaml) (`0.2.10+81`), [lib/core/config/app_config.dart](../lib/core/config/app_config.dart) (`0.2.10`), and [docs/CHANGELOG.md](../docs/CHANGELOG.md) (`## [0.2.10+81] - 2026-08-21`).
 * **Android Build Fix**:
-  * Upgraded Kotlin Gradle Plugin (`org.jetbrains.kotlin.android`) in [android/settings.gradle.kts](file:///c:/Users/<username>/Documents/rocis_apps/ROCIs-tasks/android/settings.gradle.kts) from `2.1.10` to `2.2.20` to fulfill Flutter's minimum supported version requirement for Android Gradle builds.
+  * Upgraded Kotlin Gradle Plugin (`org.jetbrains.kotlin.android`) in [android/settings.gradle.kts](../android/settings.gradle.kts) from `2.1.10` to `2.2.20` to fulfill Flutter's minimum supported version requirement for Android Gradle builds.
 
 ## UI/UX Pro Max: 5-Pillar App-Wide Interaction & Aesthetics Enhancement Suite - 2026-08-21
 
@@ -2293,7 +2293,7 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 ## ROCIsApps Ecosystem Expansion: ROCIs Schedule Phase 1 (Sync & Auth Reliability) - 2026-08-20
 
 #### Goals / Requirements
-* Cloned and configured `ROCIs-Schedule` (`https://github.com/<username>/ROCIs-Schedule`) in parent directory `c:\Users\<username>\Documents\rocis_apps\ROCIs-Schedule` as part of the unified ROCIsApps ecosystem.
+* Cloned and configured `ROCIs-Schedule` (`https://github.com/<username>/ROCIs-Schedule`) in its own folder (`ROCIs-Schedule`) as part of the unified ROCIsApps ecosystem.
 * Resolved `material_color_utilities: ^0.13.0` dependency conflict with Flutter SDK.
 * Implemented Phase 1: bidirectional Firestore download & merge for Courses, Events, and Assignments, offline SQLite database isolation per user (`rocis_schedule_<uid>.db`), safe sign-out cache clearance in `LocalDbService.clearCache()`, sync-safe provider methods without re-triggering remote loops, and unit tests (7/7 passing).
 * Established alignment with `ROCIs-Tasks`'s existing `ScheduleFirestoreService` for cross-app timetable and assignment synchronization.
