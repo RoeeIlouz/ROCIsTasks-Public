@@ -75,11 +75,10 @@ class KanbanWidgetFactory(private val context: Context) : RemoteViewsService.Rem
             val dateDisplay = item.optString("dateDisplay", "")
             val category = item.optString("category", "")
             val priority = item.optString("priority", "")
-            val accent = WidgetStyle.parseColor(item.optString("category_color", ""), palette.primary)
 
             // Tile: a faint onSurface wash on the card, like the app's list tiles.
-            WidgetStyle.applyTile(views, R.id.widget_kanban_item_fill, palette.onSurface, if (palette.isDark) 0x14 else 0x0D)
-            WidgetStyle.applyAccent(views, R.id.widget_kanban_color_strip, item, accent)
+            WidgetStyle.applyRowTile(views, R.id.widget_kanban_item_fill, palette)
+            WidgetStyle.applyAccent(views, R.id.widget_kanban_color_strip, item, palette)
             views.setInt(R.id.widget_kanban_color_strip, "setImageAlpha", if (isCompleted) 0x66 else 0xFF)
 
             // Title: done cards are muted and struck through, like the app's completed tasks.
@@ -93,21 +92,24 @@ class KanbanWidgetFactory(private val context: Context) : RemoteViewsService.Rem
                     }
                 } else title
             )
-            views.setTextColor(R.id.widget_kanban_item_title, if (isCompleted) palette.onSurfaceMuted else palette.onSurface)
+            WidgetStyle.setTextColor(views, R.id.widget_kanban_item_title, palette) {
+                if (isCompleted) it.onSurfaceMuted else it.onSurface
+            }
 
             // Due date (localized by the app; overdue in red) and category.
             if (dateDisplay.isNotEmpty()) {
                 views.setViewVisibility(R.id.widget_kanban_item_date, View.VISIBLE)
                 views.setTextViewText(R.id.widget_kanban_item_date, dateDisplay)
-                views.setTextColor(
-                    R.id.widget_kanban_item_date,
-                    if (isOverdue && !isCompleted) WidgetStyle.PRIORITY_HIGH else palette.onSurfaceMuted
-                )
+                if (isOverdue && !isCompleted) {
+                    views.setTextColor(R.id.widget_kanban_item_date, WidgetStyle.PRIORITY_HIGH)
+                } else {
+                    WidgetStyle.setTextColor(views, R.id.widget_kanban_item_date, palette) { it.onSurfaceMuted }
+                }
             } else {
                 views.setViewVisibility(R.id.widget_kanban_item_date, View.GONE)
             }
             views.setTextViewText(R.id.widget_kanban_item_category, category)
-            views.setTextColor(R.id.widget_kanban_item_category, palette.onSurfaceMuted)
+            WidgetStyle.setTextColor(views, R.id.widget_kanban_item_category, palette) { it.onSurfaceMuted }
             views.setViewVisibility(R.id.widget_kanban_item_category, if (category.isEmpty()) View.GONE else View.VISIBLE)
             views.setViewVisibility(
                 R.id.widget_kanban_item_meta,
@@ -130,7 +132,7 @@ class KanbanWidgetFactory(private val context: Context) : RemoteViewsService.Rem
                 R.id.widget_kanban_check,
                 if (isCompleted) R.drawable.ic_widget_check_on else R.drawable.ic_widget_check_off
             )
-            views.setInt(R.id.widget_kanban_check, "setColorFilter", if (isCompleted) palette.primary else palette.onSurfaceMuted)
+            WidgetStyle.tint(views, palette, { if (isCompleted) it.primary else it.onSurfaceMuted }, R.id.widget_kanban_check)
 
             if (id.isNotEmpty()) {
                 // Row -> task detail; checkbox -> complete / toggle.

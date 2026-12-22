@@ -24,7 +24,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_fill"
-            android:tint="#1A6366F1"
+            android:tint="#1A6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <ImageView
@@ -33,7 +33,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_stroke"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <!-- Day number with its markers right underneath (FullCalendar style) -->
@@ -64,7 +64,7 @@
                 android:layout_marginTop="2dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
             <ImageView
                 android:id="@+id/widget_month_pill_0_2"
@@ -73,7 +73,7 @@
                 android:layout_marginTop="1.5dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -85,11 +85,11 @@
                 android:orientation="horizontal"
                 android:visibility="gone">
                 <ImageView android:id="@+id/widget_month_dot_0_1" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_0_2" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_0_3" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
@@ -109,7 +109,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_fill"
-            android:tint="#1A6366F1"
+            android:tint="#1A6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <ImageView
@@ -118,7 +118,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_stroke"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <!-- Day number with its markers right underneath (FullCalendar style) -->
@@ -149,7 +149,7 @@
                 android:layout_marginTop="2dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
             <ImageView
                 android:id="@+id/widget_month_pill_1_2"
@@ -158,7 +158,7 @@
                 android:layout_marginTop="1.5dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -170,11 +170,11 @@
                 android:orientation="horizontal"
                 android:visibility="gone">
                 <ImageView android:id="@+id/widget_month_dot_1_1" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_1_2" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_1_3" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
@@ -194,7 +194,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_fill"
-            android:tint="#1A6366F1"
+            android:tint="#1A6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <ImageView
@@ -203,7 +203,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_stroke"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <!-- Day number with its markers right underneath (FullCalendar style) -->
@@ -234,7 +234,7 @@
                 android:layout_marginTop="2dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
             <ImageView
                 android:id="@+id/widget_month_pill_2_2"
@@ -243,7 +243,7 @@
                 android:layout_marginTop="1.5dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -255,11 +255,11 @@
                 android:orientation="horizontal"
                 android:visibility="gone">
                 <ImageView android:id="@+id/widget_month_dot_2_1" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_2_2" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_2_3" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
@@ -279,7 +279,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_fill"
-            android:tint="#1A6366F1"
+            android:tint="#1A6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <ImageView
@@ -288,7 +288,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_stroke"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <!-- Day number with its markers right underneath (FullCalendar style) -->
@@ -319,7 +319,7 @@
                 android:layout_marginTop="2dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
             <ImageView
                 android:id="@+id/widget_month_pill_3_2"
@@ -328,7 +328,7 @@
                 android:layout_marginTop="1.5dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -340,11 +340,11 @@
                 android:orientation="horizontal"
                 android:visibility="gone">
                 <ImageView android:id="@+id/widget_month_dot_3_1" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_3_2" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_3_3" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
@@ -364,7 +364,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_fill"
-            android:tint="#1A6366F1"
+            android:tint="#1A6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <ImageView
@@ -373,7 +373,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_stroke"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <!-- Day number with its markers right underneath (FullCalendar style) -->
@@ -404,7 +404,7 @@
                 android:layout_marginTop="2dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
             <ImageView
                 android:id="@+id/widget_month_pill_4_2"
@@ -413,7 +413,7 @@
                 android:layout_marginTop="1.5dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -425,11 +425,11 @@
                 android:orientation="horizontal"
                 android:visibility="gone">
                 <ImageView android:id="@+id/widget_month_dot_4_1" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_4_2" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_4_3" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
@@ -449,7 +449,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_fill"
-            android:tint="#1A6366F1"
+            android:tint="#1A6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <ImageView
@@ -458,7 +458,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_stroke"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <!-- Day number with its markers right underneath (FullCalendar style) -->
@@ -489,7 +489,7 @@
                 android:layout_marginTop="2dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
             <ImageView
                 android:id="@+id/widget_month_pill_5_2"
@@ -498,7 +498,7 @@
                 android:layout_marginTop="1.5dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -510,11 +510,11 @@
                 android:orientation="horizontal"
                 android:visibility="gone">
                 <ImageView android:id="@+id/widget_month_dot_5_1" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_5_2" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_5_3" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
@@ -534,7 +534,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_fill"
-            android:tint="#1A6366F1"
+            android:tint="#1A6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <ImageView
@@ -543,7 +543,7 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/widget_day_stroke"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <!-- Day number with its markers right underneath (FullCalendar style) -->
@@ -574,7 +574,7 @@
                 android:layout_marginTop="2dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
             <ImageView
                 android:id="@+id/widget_month_pill_6_2"
@@ -583,7 +583,7 @@
                 android:layout_marginTop="1.5dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -595,11 +595,11 @@
                 android:orientation="horizontal"
                 android:visibility="gone">
                 <ImageView android:id="@+id/widget_month_dot_6_1" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_6_2" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
                 <ImageView android:id="@+id/widget_month_dot_6_3" android:layout_width="4dp" android:layout_height="4dp" android:layout_marginStart="0.5dp" android:layout_marginEnd="0.5dp" android:src="@drawable/widget_event_dot"
-            android:tint="#FF6366F1" android:visibility="gone" />
+            android:tint="#FF6366F1" android:tintMode="src_in" android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>

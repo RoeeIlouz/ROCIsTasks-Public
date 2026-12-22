@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_fill"
-            android:tint="#FFF5F2FA" />
+            android:tint="#FFF5F2FA" android:tintMode="src_in" />
 
     <ImageView
         android:id="@+id/widget_month_agenda_card_stroke"
@@ -20,7 +20,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_stroke"
-            android:tint="#1F6366F1" />
+            android:tint="#1F6366F1" android:tintMode="src_in" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -66,7 +66,7 @@
                 android:focusable="true"
                 android:padding="6dp"
                 android:src="@drawable/ic_chevron_left_24"
-            android:tint="#FF1B1B21" />
+            android:tint="#FF1B1B21" android:tintMode="src_in" />
 
             <ImageView
                 android:id="@+id/widget_month_agenda_next"
@@ -76,7 +76,7 @@
                 android:focusable="true"
                 android:padding="6dp"
                 android:src="@drawable/ic_chevron_right_24"
-            android:tint="#FF1B1B21" />
+            android:tint="#FF1B1B21" android:tintMode="src_in" />
 
             <ImageView
                 android:id="@+id/widget_month_agenda_today_btn"
@@ -86,7 +86,7 @@
                 android:focusable="true"
                 android:padding="7dp"
                 android:src="@drawable/ic_today_24"
-            android:tint="#FF1B1B21" />
+            android:tint="#FF1B1B21" android:tintMode="src_in" />
 
             <ImageView
                 android:id="@+id/widget_month_agenda_add_btn"
@@ -96,7 +96,7 @@
                 android:focusable="true"
                 android:padding="6dp"
                 android:src="@drawable/ic_add"
-            android:tint="#FF1B1B21" />
+            android:tint="#FF1B1B21" android:tintMode="src_in" />
         </LinearLayout>
 
         <LinearLayout
@@ -147,7 +147,7 @@
                 android:layout_marginBottom="4dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_accent_bar"
-            android:tint="#FF6366F1" />
+            android:tint="#FF6366F1" android:tintMode="src_in" />
 
             <!-- Selected day agenda -->
             <LinearLayout
@@ -191,7 +191,7 @@
                             android:layout_height="match_parent"
                             android:scaleType="fitXY"
                             android:src="@drawable/widget_chip_fill"
-            android:tint="#1F6366F1" />
+            android:tint="#1F6366F1" android:tintMode="src_in" />
 
                         <TextView android:textColor="#FF1B1B21"
                             android:id="@+id/widget_month_agenda_selected_subtitle"
@@ -238,7 +238,7 @@
                             android:layout_height="24dp"
                             android:layout_marginBottom="6dp"
                             android:src="@drawable/ic_widget_check_on"
-            android:tint="#FF6366F1" />
+            android:tint="#FF6366F1" android:tintMode="src_in" />
 
                         <TextView android:textColor="#FF1B1B21"
                             android:id="@+id/widget_month_agenda_empty_title"

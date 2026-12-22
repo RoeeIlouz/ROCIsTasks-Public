@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_item_fill"
-            android:tint="#0D1B1B21" />
+            android:tint="#0D1B1B21" android:tintMode="src_in" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -43,7 +43,7 @@
             android:paddingTop="7dp"
             android:paddingBottom="7dp"
             android:src="@drawable/ic_widget_check_off"
-            android:tint="#B31B1B21" />
+            android:tint="#B31B1B21" android:tintMode="src_in" />
 
         <ImageView
             android:id="@+id/widget_month_item_event_icon"
@@ -54,7 +54,7 @@
             android:paddingTop="9dp"
             android:paddingBottom="9dp"
             android:src="@drawable/ic_widget_event"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <LinearLayout

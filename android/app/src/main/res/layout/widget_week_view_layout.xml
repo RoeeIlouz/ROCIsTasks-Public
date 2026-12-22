@@ -14,7 +14,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_fill"
-        android:tint="#FFF5F2FA" />
+        android:tint="#FFF5F2FA" android:tintMode="src_in" />
 
     <ImageView
         android:id="@+id/widget_week_card_stroke"
@@ -22,7 +22,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_stroke"
-        android:tint="#1F6366F1" />
+        android:tint="#1F6366F1" android:tintMode="src_in" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -50,7 +50,7 @@
                 android:focusable="true"
                 android:padding="7dp"
                 android:src="@drawable/ic_widget_month"
-                android:tint="#FF1B1B21"
+                android:tint="#FF1B1B21" android:tintMode="src_in"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -99,7 +99,7 @@
                 android:focusable="true"
                 android:padding="6dp"
                 android:src="@drawable/ic_chevron_left_24"
-                android:tint="#FF1B1B21" />
+                android:tint="#FF1B1B21" android:tintMode="src_in" />
 
             <ImageView
                 android:id="@+id/widget_week_next"
@@ -109,7 +109,7 @@
                 android:focusable="true"
                 android:padding="6dp"
                 android:src="@drawable/ic_chevron_right_24"
-                android:tint="#FF1B1B21" />
+                android:tint="#FF1B1B21" android:tintMode="src_in" />
 
             <ImageView
                 android:id="@+id/widget_week_jump_btn"
@@ -119,7 +119,7 @@
                 android:focusable="true"
                 android:padding="7dp"
                 android:src="@drawable/ic_today_24"
-                android:tint="#FF1B1B21" />
+                android:tint="#FF1B1B21" android:tintMode="src_in" />
 
             <ImageView
                 android:id="@+id/widget_week_add_btn"
@@ -129,7 +129,7 @@
                 android:focusable="true"
                 android:padding="6dp"
                 android:src="@drawable/ic_add"
-                android:tint="#FF1B1B21" />
+                android:tint="#FF1B1B21" android:tintMode="src_in" />
         </LinearLayout>
 
         <FrameLayout

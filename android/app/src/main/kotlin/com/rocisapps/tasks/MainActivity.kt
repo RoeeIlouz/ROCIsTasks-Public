@@ -15,6 +15,14 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingLaunchLink: String? = null
 
     companion object {
+        /**
+         * The widget channel of the running app's engine, while it exists. Widget
+         * checkboxes ([WidgetActionActivity]) complete tasks through it without
+         * bringing the app to the front.
+         */
+        @Volatile
+        var liveWidgetChannel: MethodChannel? = null
+            private set
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -88,9 +96,15 @@ class MainActivity : FlutterFragmentActivity() {
                 result.notImplemented()
             }
         }
+        liveWidgetChannel = widgetChannel
 
         // Handle initial intent after channels are set up
         handleIntent(intent, channel, initial = true)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        if (liveWidgetChannel === widgetChannel) liveWidgetChannel = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

@@ -55,12 +55,12 @@ class KanbanWidgetProvider : HomeWidgetProvider() {
                 val widgetLocale = WidgetLocaleHelper.getWidgetLocale(widgetData)
                 WidgetStyle.applyCard(views, palette, R.id.widget_kanban_card_fill, R.id.widget_kanban_card_stroke)
                 WidgetStyle.applyDirection(views, R.id.widget_kanban_root, widgetLocale)
-                WidgetStyle.tint(views, palette.onSurface, R.id.widget_kanban_prev, R.id.widget_kanban_next, R.id.widget_kanban_add_btn)
-                views.setTextColor(R.id.widget_kanban_title, palette.onSurface)
-                views.setTextColor(R.id.widget_kanban_subtitle, palette.onSurfaceMuted)
-                views.setTextColor(R.id.widget_kanban_empty_title, palette.onSurface)
-                views.setTextColor(R.id.widget_kanban_empty_subtitle, palette.onSurfaceMuted)
-                WidgetStyle.tint(views, palette.primary, R.id.widget_kanban_empty_icon)
+                WidgetStyle.tint(views, palette, { it.onSurface }, R.id.widget_kanban_prev, R.id.widget_kanban_next, R.id.widget_kanban_add_btn)
+                WidgetStyle.setTextColor(views, R.id.widget_kanban_title, palette) { it.onSurface }
+                WidgetStyle.setTextColor(views, R.id.widget_kanban_subtitle, palette) { it.onSurfaceMuted }
+                WidgetStyle.setTextColor(views, R.id.widget_kanban_empty_title, palette) { it.onSurface }
+                WidgetStyle.setTextColor(views, R.id.widget_kanban_empty_subtitle, palette) { it.onSurfaceMuted }
+                WidgetStyle.tint(views, palette, { it.primary }, R.id.widget_kanban_empty_icon)
 
                 // 2. Parse Kanban Data & Counts
                 val rawJson = widgetData.getString("kanban_data", "{}") ?: "{}"
@@ -99,15 +99,11 @@ class KanbanWidgetProvider : HomeWidgetProvider() {
                         WidgetLocaleHelper.getKanbanDoneTitle(widgetLocale), doneCount, columnIndex == 2)
                 )
                 for (chip in chips) {
-                    val textColor = if (chip.active) palette.primary else palette.onSurfaceMuted
                     views.setTextViewText(chip.text, chip.label)
-                    views.setTextColor(chip.text, textColor)
+                    WidgetStyle.setTextColor(views, chip.text, palette) { if (chip.active) it.primary else it.onSurfaceMuted }
                     views.setTextViewText(chip.countView, if (chip.count > 99) "99+" else "${chip.count}")
-                    views.setTextColor(chip.countView, textColor)
-                    views.setInt(chip.fill, "setColorFilter", palette.primary)
-                    views.setInt(chip.fill, "setImageAlpha", if (chip.active) 0x26 else 0x00)
-                    views.setInt(chip.stroke, "setColorFilter", if (chip.active) palette.primary else palette.onSurface)
-                    views.setInt(chip.stroke, "setImageAlpha", if (chip.active) 0x59 else 0x33)
+                    WidgetStyle.setTextColor(views, chip.countView, palette) { if (chip.active) it.primary else it.onSurfaceMuted }
+                    WidgetStyle.applyChip(views, palette, chip.fill, chip.stroke, chip.active)
                 }
 
                 // 3. Navigation Pending Intents
@@ -207,7 +203,7 @@ class KanbanWidgetProvider : HomeWidgetProvider() {
                 views.setEmptyView(R.id.widget_kanban_list, R.id.widget_kanban_empty)
 
                 // 6. Template PendingIntent for list item actions
-                val itemAppIntent = Intent(context, MainActivity::class.java).apply {
+                val itemAppIntent = Intent(context, WidgetActionActivity::class.java).apply {
                     action = Intent.ACTION_VIEW
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 }

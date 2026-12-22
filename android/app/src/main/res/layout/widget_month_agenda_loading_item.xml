@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Month Agenda list row shown while a row loads (Android 11 and older): blank,
+     the height of a real row, instead of the framework's "Loading..." text. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="44dp" />

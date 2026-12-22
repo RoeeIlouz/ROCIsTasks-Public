@@ -7,7 +7,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
@@ -40,32 +42,55 @@ class QuickActionWidgetProvider : HomeWidgetProvider() {
                 WidgetStyle.applyDirection(views, R.id.widget_quick_action_root, widgetLocale)
 
                 // Primary action: accent-tinted tile; secondary: faint onSurface wash (like list tiles).
-                WidgetStyle.applyTile(views, R.id.widget_quick_btn_add_fill, palette.primary, 0x1F)
-                WidgetStyle.applyTile(views, R.id.widget_quick_btn_cal_fill, palette.onSurface, if (palette.isDark) 0x14 else 0x0D)
-                WidgetStyle.tint(views, palette.primary, R.id.widget_quick_btn_add_icon, R.id.widget_quick_calendar_icon)
+                WidgetStyle.tintAlpha(views, R.id.widget_quick_btn_add_fill, palette, { it.primary }, 0x1F)
+                WidgetStyle.applyRowTile(views, R.id.widget_quick_btn_cal_fill, palette)
+                WidgetStyle.tint(views, palette, { it.primary }, R.id.widget_quick_btn_add_icon, R.id.widget_quick_calendar_icon)
                 views.setTextViewText(R.id.widget_quick_btn_add_text, WidgetLocaleHelper.getNewTaskText(widgetLocale))
                 views.setTextViewText(R.id.widget_quick_btn_cal_text, WidgetLocaleHelper.getCalendarText(widgetLocale))
-                views.setTextColor(R.id.widget_quick_btn_add_text, palette.onSurface)
-                views.setTextColor(R.id.widget_quick_btn_cal_text, palette.onSurface)
+                WidgetStyle.setTextColor(views, R.id.widget_quick_btn_add_text, palette) { it.onSurface }
+                WidgetStyle.setTextColor(views, R.id.widget_quick_btn_cal_text, palette) { it.onSurface }
 
                 // 2. Today's progress (pending / completed today, written by updateQuickActionWidget).
                 val pendingCount = readCount(widgetData, "quick_action_pending_count")
                 val completedCount = readCount(widgetData, "quick_action_completed_count")
                 views.setTextViewText(R.id.widget_quick_stat_number, if (pendingCount > 99) "99+" else "$pendingCount")
-                views.setTextColor(R.id.widget_quick_stat_number, palette.onSurface)
+                WidgetStyle.setTextColor(views, R.id.widget_quick_stat_number, palette) { it.onSurface }
                 views.setTextViewText(R.id.widget_quick_stat_label, WidgetLocaleHelper.getPendingLeftText(widgetLocale))
-                views.setTextColor(R.id.widget_quick_stat_label, palette.onSurfaceMuted)
+                WidgetStyle.setTextColor(views, R.id.widget_quick_stat_label, palette) { it.onSurfaceMuted }
                 views.setTextViewText(R.id.widget_quick_done_label, doneText(completedCount, widgetLocale))
-                views.setTextColor(R.id.widget_quick_done_label, palette.primary)
+                WidgetStyle.setTextColor(views, R.id.widget_quick_done_label, palette) { it.primary }
 
                 val total = pendingCount + completedCount
                 val progress = if (total == 0) 0f else completedCount.toFloat() / total
-                val ring = drawRing(
-                    context, progress, palette.primary,
-                    WidgetStyle.withAlpha(palette.onSurface, if (palette.isDark) 0x26 else 0x1A),
-                    WidgetLocaleHelper.isRtl(widgetLocale)
-                )
-                if (ring != null) views.setImageViewBitmap(R.id.widget_quick_ring, ring)
+                val isRtl = WidgetLocaleHelper.isRtl(widgetLocale)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && palette.followsSystem) {
+                    val lightRing = drawRing(
+                        context, progress, palette.light.primary,
+                        WidgetStyle.withAlpha(palette.light.onSurface, palette.light.ringTrackAlpha),
+                        isRtl
+                    )
+                    val darkRing = drawRing(
+                        context, progress, palette.dark.primary,
+                        WidgetStyle.withAlpha(palette.dark.onSurface, palette.dark.ringTrackAlpha),
+                        isRtl
+                    )
+                    if (lightRing != null && darkRing != null) {
+                        views.setIcon(
+                            R.id.widget_quick_ring, "setImageIcon",
+                            Icon.createWithBitmap(lightRing), Icon.createWithBitmap(darkRing)
+                        )
+                    } else {
+                        val fallback = if (palette.isDark) darkRing else lightRing
+                        if (fallback != null) views.setImageViewBitmap(R.id.widget_quick_ring, fallback)
+                    }
+                } else {
+                    val ring = drawRing(
+                        context, progress, palette.primary,
+                        WidgetStyle.withAlpha(palette.onSurface, if (palette.isDark) 0x26 else 0x1A),
+                        isRtl
+                    )
+                    if (ring != null) views.setImageViewBitmap(R.id.widget_quick_ring, ring)
+                }
 
                 // 3. Actions
                 views.setOnClickPendingIntent(

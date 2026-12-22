@@ -38,11 +38,11 @@ class TimelineAgendaWidgetProvider : HomeWidgetProvider() {
                 val widgetLocale = WidgetLocaleHelper.getWidgetLocale(widgetData)
                 WidgetStyle.applyCard(views, palette, R.id.widget_timeline_card_fill, R.id.widget_timeline_card_stroke)
                 WidgetStyle.applyDirection(views, R.id.widget_timeline_root, widgetLocale)
-                WidgetStyle.tint(views, palette.onSurface, R.id.widget_timeline_today_btn, R.id.widget_timeline_add_btn)
-                WidgetStyle.tint(views, palette.primary, R.id.widget_timeline_empty_icon)
-                views.setTextColor(R.id.widget_timeline_header_title, palette.onSurface)
-                views.setTextColor(R.id.widget_timeline_empty_title, palette.onSurface)
-                views.setTextColor(R.id.widget_timeline_empty_subtitle, palette.onSurfaceMuted)
+                WidgetStyle.tint(views, palette, { it.onSurface }, R.id.widget_timeline_today_btn, R.id.widget_timeline_add_btn)
+                WidgetStyle.tint(views, palette, { it.primary }, R.id.widget_timeline_empty_icon)
+                WidgetStyle.setTextColor(views, R.id.widget_timeline_header_title, palette) { it.onSurface }
+                WidgetStyle.setTextColor(views, R.id.widget_timeline_empty_title, palette) { it.onSurface }
+                WidgetStyle.setTextColor(views, R.id.widget_timeline_empty_subtitle, palette) { it.onSurfaceMuted }
 
                 // 2. Header: title opens the calendar, "today" opens it on today, + adds a task.
                 views.setTextViewText(R.id.widget_timeline_header_title, WidgetLocaleHelper.getScheduleTimelineText(widgetLocale))
@@ -76,7 +76,7 @@ class TimelineAgendaWidgetProvider : HomeWidgetProvider() {
                 views.setEmptyView(R.id.widget_timeline_list, R.id.widget_timeline_empty)
 
                 // 4. Template PendingIntent for list rows and day sections.
-                val itemAppIntent = Intent(context, MainActivity::class.java).apply {
+                val itemAppIntent = Intent(context, WidgetActionActivity::class.java).apply {
                     action = Intent.ACTION_VIEW
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 }

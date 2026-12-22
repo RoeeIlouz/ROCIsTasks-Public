@@ -221,26 +221,26 @@ class TaskWidgetFactory(private val context: Context) : RemoteViewsService.Remot
         try {
             val task = tasks[position]
             val id = task.optString("id", "")
-            val accent = WidgetStyle.parseColor(task.optString("category_color", ""), palette.primary)
 
             // Tile: a faint onSurface wash on the card, like the app's list tiles.
-            WidgetStyle.applyTile(views, R.id.widget_task_fill, palette.onSurface, if (palette.isDark) 0x14 else 0x0D)
-            WidgetStyle.applyAccent(views, R.id.widget_task_category_color, task, accent)
+            WidgetStyle.applyRowTile(views, R.id.widget_task_fill, palette)
+            WidgetStyle.applyAccent(views, R.id.widget_task_category_color, task, palette)
 
             views.setTextViewText(R.id.widget_task_title, task.optString("title", ""))
-            views.setTextColor(R.id.widget_task_title, palette.onSurface)
+            WidgetStyle.setTextColor(views, R.id.widget_task_title, palette) { it.onSurface }
 
             // Due line: "Today 14:30" in the accent; overdue in red; category muted.
             val dueLabel = dueLabel(task)
             views.setTextViewText(R.id.widget_task_date, dueLabel)
             views.setViewVisibility(R.id.widget_task_date, if (dueLabel.isEmpty()) View.GONE else View.VISIBLE)
-            views.setTextColor(
-                R.id.widget_task_date,
-                if (TaskListData.isOverdue(task)) WidgetStyle.PRIORITY_HIGH else palette.primary
-            )
+            if (TaskListData.isOverdue(task)) {
+                views.setTextColor(R.id.widget_task_date, WidgetStyle.PRIORITY_HIGH)
+            } else {
+                WidgetStyle.setTextColor(views, R.id.widget_task_date, palette) { it.primary }
+            }
             val category = task.optString("category_name", "")
             views.setTextViewText(R.id.widget_task_meta, category)
-            views.setTextColor(R.id.widget_task_meta, palette.onSurfaceMuted)
+            WidgetStyle.setTextColor(views, R.id.widget_task_meta, palette) { it.onSurfaceMuted }
             views.setViewVisibility(
                 R.id.widget_task_meta_row,
                 if (dueLabel.isEmpty() && category.isEmpty()) View.GONE else View.VISIBLE
@@ -251,7 +251,7 @@ class TaskWidgetFactory(private val context: Context) : RemoteViewsService.Remot
                 R.id.widget_task_check,
                 if (done) R.drawable.ic_widget_check_on else R.drawable.ic_widget_check_off
             )
-            views.setInt(R.id.widget_task_check, "setColorFilter", if (done) palette.primary else palette.onSurfaceMuted)
+            WidgetStyle.tint(views, palette, { if (done) it.primary else it.onSurfaceMuted }, R.id.widget_task_check)
 
             val priority = task.optString("priority", "")
             val priorityColor = WidgetStyle.priorityColor(priority)

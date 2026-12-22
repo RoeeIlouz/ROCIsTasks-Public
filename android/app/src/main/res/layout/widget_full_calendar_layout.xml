@@ -13,7 +13,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_fill"
-            android:tint="#FFF5F2FA" />
+            android:tint="#FFF5F2FA" android:tintMode="src_in" />
 
     <ImageView
         android:id="@+id/widget_fc_card_stroke"
@@ -21,7 +21,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_stroke"
-            android:tint="#1F6366F1" />
+            android:tint="#1F6366F1" android:tintMode="src_in" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -62,7 +62,7 @@
                 android:layout_height="36dp"
                 android:padding="6dp"
                 android:src="@drawable/ic_chevron_left_24"
-            android:tint="#FF1B1B21"
+            android:tint="#FF1B1B21" android:tintMode="src_in"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -72,7 +72,7 @@
                 android:layout_height="36dp"
                 android:padding="6dp"
                 android:src="@drawable/ic_chevron_right_24"
-            android:tint="#FF1B1B21"
+            android:tint="#FF1B1B21" android:tintMode="src_in"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -82,7 +82,7 @@
                 android:layout_height="36dp"
                 android:padding="7dp"
                 android:src="@drawable/ic_today_24"
-            android:tint="#FF1B1B21"
+            android:tint="#FF1B1B21" android:tintMode="src_in"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -92,7 +92,7 @@
                 android:layout_height="36dp"
                 android:padding="6dp"
                 android:src="@drawable/ic_add"
-            android:tint="#FF1B1B21"
+            android:tint="#FF1B1B21" android:tintMode="src_in"
                 android:clickable="true"
                 android:focusable="true" />
         </LinearLayout>
@@ -120,14 +120,14 @@
                     android:layout_height="match_parent"
                     android:scaleType="fitXY"
                     android:src="@drawable/widget_chip_fill"
-            android:tint="#1F6366F1" />
+            android:tint="#1F6366F1" android:tintMode="src_in" />
                 <ImageView
                     android:id="@+id/widget_filter_tasks_stroke"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="fitXY"
                     android:src="@drawable/widget_chip_stroke"
-            android:tint="#596366F1" />
+            android:tint="#596366F1" android:tintMode="src_in" />
                 <TextView android:textColor="#FF1B1B21"
                     android:id="@+id/widget_filter_tasks_text"
                     android:layout_width="wrap_content"
@@ -153,14 +153,14 @@
                     android:layout_height="match_parent"
                     android:scaleType="fitXY"
                     android:src="@drawable/widget_chip_fill"
-            android:tint="#1F6366F1" />
+            android:tint="#1F6366F1" android:tintMode="src_in" />
                 <ImageView
                     android:id="@+id/widget_filter_google_stroke"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="fitXY"
                     android:src="@drawable/widget_chip_stroke"
-            android:tint="#596366F1" />
+            android:tint="#596366F1" android:tintMode="src_in" />
                 <TextView android:textColor="#FF1B1B21"
                     android:id="@+id/widget_filter_google_text"
                     android:layout_width="wrap_content"
@@ -185,14 +185,14 @@
                     android:layout_height="match_parent"
                     android:scaleType="fitXY"
                     android:src="@drawable/widget_chip_fill"
-            android:tint="#1F6366F1" />
+            android:tint="#1F6366F1" android:tintMode="src_in" />
                 <ImageView
                     android:id="@+id/widget_filter_rocis_stroke"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="fitXY"
                     android:src="@drawable/widget_chip_stroke"
-            android:tint="#596366F1" />
+            android:tint="#596366F1" android:tintMode="src_in" />
                 <TextView android:textColor="#FF1B1B21"
                     android:id="@+id/widget_filter_rocis_text"
                     android:layout_width="wrap_content"

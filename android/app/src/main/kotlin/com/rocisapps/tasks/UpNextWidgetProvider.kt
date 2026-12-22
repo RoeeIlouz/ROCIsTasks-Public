@@ -53,9 +53,9 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
                 WidgetStyle.applyDirection(views, R.id.widget_up_next_root, widgetLocale)
 
                 views.setTextViewText(R.id.widget_up_next_header_label, upNextText(widgetLocale).uppercase(widgetLocale))
-                views.setTextColor(R.id.widget_up_next_header_label, palette.primary)
-                views.setTextColor(R.id.widget_up_next_title, palette.onSurface)
-                views.setTextColor(R.id.widget_up_next_subtitle, palette.onSurfaceMuted)
+                WidgetStyle.setTextColor(views, R.id.widget_up_next_header_label, palette) { it.primary }
+                WidgetStyle.setTextColor(views, R.id.widget_up_next_title, palette) { it.onSurface }
+                WidgetStyle.setTextColor(views, R.id.widget_up_next_subtitle, palette) { it.onSurfaceMuted }
 
                 // 2. Data written by WidgetDataService.updateUpNextWidget.
                 val rawType = widgetData.getString("up_next_type", "none") ?: "none"
@@ -68,7 +68,7 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
                 if (type == "none") {
                     renderCaughtUp(context, views, palette, widgetLocale)
                 } else {
-                    val accent = WidgetStyle.parseColor(widgetData.getString("up_next_color", ""), palette.primary)
+                    val explicitAccent = WidgetStyle.parseColor(widgetData.getString("up_next_color", ""), 0)
                     views.setViewVisibility(R.id.widget_up_next_done_icon, View.GONE)
                     views.setViewVisibility(R.id.widget_up_next_add_btn, View.GONE)
                     views.setTextViewText(R.id.widget_up_next_title, rawTitle)
@@ -81,12 +81,12 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
                         views.setViewVisibility(R.id.widget_up_next_check, View.VISIBLE)
                         views.setViewVisibility(R.id.widget_up_next_event_icon, View.GONE)
                         views.setImageViewResource(R.id.widget_up_next_check, R.drawable.ic_widget_check_off)
-                        views.setInt(R.id.widget_up_next_check, "setColorFilter", palette.onSurfaceMuted)
+                        WidgetStyle.tint(views, palette, { it.onSurfaceMuted }, R.id.widget_up_next_check)
                         views.setOnClickPendingIntent(
                             R.id.widget_up_next_check,
-                            // Completed by the running app (see MainActivity), not a background engine.
+                            // Completed in place, without opening the app (see WidgetActionActivity).
                             HomeWidgetLaunchIntent.getActivity(
-                                context, MainActivity::class.java, Uri.parse("rocistasks://complete?id=$id")
+                                context, WidgetActionActivity::class.java, Uri.parse("rocistasks://complete?id=$id")
                             )
                         )
                         views.setOnClickPendingIntent(
@@ -98,7 +98,11 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
                     } else {
                         views.setViewVisibility(R.id.widget_up_next_check, View.GONE)
                         views.setViewVisibility(R.id.widget_up_next_event_icon, View.VISIBLE)
-                        views.setInt(R.id.widget_up_next_event_icon, "setColorFilter", accent)
+                        if (explicitAccent != 0) {
+                            WidgetStyle.tint(views, explicitAccent, R.id.widget_up_next_event_icon)
+                        } else {
+                            WidgetStyle.tint(views, palette, { it.primary }, R.id.widget_up_next_event_icon)
+                        }
                         // Events open the in-app calendar on their day.
                         val uri = if (startMillis > 0) {
                             val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(startMillis))
@@ -142,7 +146,7 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
         views.setViewVisibility(R.id.widget_up_next_check, View.GONE)
         views.setViewVisibility(R.id.widget_up_next_event_icon, View.GONE)
         views.setViewVisibility(R.id.widget_up_next_done_icon, View.VISIBLE)
-        views.setInt(R.id.widget_up_next_done_icon, "setColorFilter", palette.primary)
+        WidgetStyle.tint(views, palette, { it.primary }, R.id.widget_up_next_done_icon, R.id.widget_up_next_add_btn)
         views.setViewVisibility(R.id.widget_up_next_time_box, View.GONE)
 
         views.setTextViewText(R.id.widget_up_next_title, WidgetLocaleHelper.getAllCaughtUpText(locale))
@@ -150,7 +154,6 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
         views.setViewVisibility(R.id.widget_up_next_subtitle, View.VISIBLE)
 
         views.setViewVisibility(R.id.widget_up_next_add_btn, View.VISIBLE)
-        views.setInt(R.id.widget_up_next_add_btn, "setColorFilter", palette.primary)
         views.setOnClickPendingIntent(
             R.id.widget_up_next_add_btn,
             HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("rocistasks://add_task"))
@@ -172,7 +175,7 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
         fallback: String,
         now: Long
     ) {
-        var chipColor = palette.primary
+        var overdue = false
         var solid = false
         val text: String = if (startMillis <= 0L) {
             // Undated task (or older data without millis).
@@ -181,7 +184,7 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
             val diff = startMillis - now
             when {
                 diff < -15 * MINUTE && type == "task" -> {
-                    chipColor = WidgetStyle.PRIORITY_HIGH
+                    overdue = true
                     WidgetStyle.overdueText(locale)
                 }
                 diff in (-15 * MINUTE)..MINUTE -> {
@@ -199,9 +202,15 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
         }
         views.setViewVisibility(R.id.widget_up_next_time_box, View.VISIBLE)
         views.setTextViewText(R.id.widget_up_next_time_badge, text)
-        views.setInt(R.id.widget_up_next_time_fill, "setColorFilter", chipColor)
-        views.setInt(R.id.widget_up_next_time_fill, "setImageAlpha", if (solid) 0xFF else 0x26)
-        views.setTextColor(R.id.widget_up_next_time_badge, if (solid) WidgetStyle.onColor(chipColor) else chipColor)
+        if (overdue) {
+            WidgetStyle.tintAlpha(views, R.id.widget_up_next_time_fill, WidgetStyle.PRIORITY_HIGH, 0x26)
+            views.setTextColor(R.id.widget_up_next_time_badge, WidgetStyle.PRIORITY_HIGH)
+        } else {
+            WidgetStyle.tintAlpha(views, R.id.widget_up_next_time_fill, palette, { it.primary }, if (solid) 0xFF else 0x26)
+            WidgetStyle.setTextColor(views, R.id.widget_up_next_time_badge, palette) {
+                if (solid) it.onPrimary else it.primary
+            }
+        }
     }
 
     /** Same day: time; tomorrow: "Tomorrow time"; later: short date, all in the widget locale. */

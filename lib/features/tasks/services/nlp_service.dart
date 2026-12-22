@@ -1,5 +1,6 @@
 import 'package:rocis_tasks/features/tasks/domain/models/task.dart';
 import 'package:rocis_tasks/features/categories/domain/models/category.dart';
+import 'package:rocis_tasks/features/tasks/services/due_date_defaults.dart';
 
 class NlpResult {
   final String title;
@@ -26,10 +27,6 @@ class NlpResult {
 }
 
 class NlpService {
-  /// Hour given to any due date set without an explicit time ("tomorrow",
-  /// "friday", the Today/Tomorrow buttons), so every day behaves the same.
-  static const int defaultDueHour = 10;
-
   static final List<String> _daysOfWeek = [
     'monday',
     'tuesday',
@@ -40,10 +37,15 @@ class NlpService {
     'sunday',
   ];
 
-  static NlpResult parse(String text, {List<Category>? categories}) {
+  /// [now] defaults to the current time (tests pass a fixed one).
+  static NlpResult parse(
+    String text, {
+    List<Category>? categories,
+    DateTime? now,
+  }) {
     if (text.trim().isEmpty) return NlpResult(title: text);
 
-    DateTime now = DateTime.now();
+    now ??= DateTime.now();
     DateTime? dueDate;
     bool hasTime = false;
     TaskPriority? priority;
@@ -146,34 +148,14 @@ class NlpService {
       caseSensitive: false,
     );
     if (thisWeekendRegex.hasMatch(cleanTitle) && dueDate == null) {
-      int daysUntilSaturday = (DateTime.saturday - now.weekday) % 7;
-      if (daysUntilSaturday == 0 && now.hour >= 12) {
-        daysUntilSaturday = 1;
-      }
-      final targetDate = now.add(Duration(days: daysUntilSaturday));
-      dueDate = DateTime(
-        targetDate.year,
-        targetDate.month,
-        targetDate.day,
-        defaultDueHour,
-        0,
-      );
+      dueDate = DueDateDefaults.thisWeekend(now);
       hasTime = true;
       cleanTitle = _removeMatch(cleanTitle, thisWeekendRegex);
     }
 
     final nextWeekRegex = RegExp(r'\bnext\s+week\b', caseSensitive: false);
     if (nextWeekRegex.hasMatch(cleanTitle) && dueDate == null) {
-      int daysUntilNextMonday = (DateTime.monday - now.weekday + 7) % 7;
-      if (daysUntilNextMonday == 0) daysUntilNextMonday = 7;
-      final targetDate = now.add(Duration(days: daysUntilNextMonday));
-      dueDate = DateTime(
-        targetDate.year,
-        targetDate.month,
-        targetDate.day,
-        defaultDueHour,
-        0,
-      );
+      dueDate = DueDateDefaults.nextWeek(now);
       hasTime = true;
       cleanTitle = _removeMatch(cleanTitle, nextWeekRegex);
     }
@@ -273,14 +255,9 @@ class NlpService {
     }
 
     // A date without a time used to land at midnight (already overdue on
-    // the day itself); give it the shared default hour instead.
+    // the day itself); give it the add screen's default time for that day.
     if (dueDate != null && !hasTime) {
-      dueDate = DateTime(
-        dueDate.year,
-        dueDate.month,
-        dueDate.day,
-        defaultDueHour,
-      );
+      dueDate = DueDateDefaults.forDay(dueDate, now);
     }
 
     // 7. Clean up prepositions left at edges and multiple spaces

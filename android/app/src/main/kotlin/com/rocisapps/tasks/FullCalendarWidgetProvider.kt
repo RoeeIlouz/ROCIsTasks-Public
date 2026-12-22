@@ -71,15 +71,19 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences
     ) {
+        val startOfWeek = widgetData.getInt(
+            FullCalendarWidgetUtils.PREF_START_OF_WEEK,
+            FullCalendarWidgetUtils.DEFAULT_START_OF_WEEK
+        )
         appWidgetIds.forEach { appWidgetId ->
             try {
-                val weekOffset = weekModeOffset(widgetData, appWidgetId)
+                val weekStart = FullCalendarWidgetUtils.weekModeStart(widgetData, appWidgetId, startOfWeek)
                 // A locked (free tier) widget always shows the month with its lock.
-                val showWeek = weekOffset != null && WidgetLimitHelper.isWidgetAllowed(
+                val showWeek = weekStart != null && WidgetLimitHelper.isWidgetAllowed(
                     context, appWidgetId, widgetData.getBoolean(FullCalendarWidgetUtils.PREF_IS_PREMIUM, false)
                 )
-                val views = if (weekOffset != null && showWeek) {
-                    buildWeekViews(context, appWidgetManager, appWidgetId, widgetData, weekOffset)
+                val views = if (weekStart != null && showWeek) {
+                    buildWeekViews(context, appWidgetManager, appWidgetId, widgetData, weekStart)
                 } else {
                     buildViews(context, appWidgetManager, appWidgetId, widgetData)
                 }
@@ -109,18 +113,14 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
         super.onDeleted(context, appWidgetIds)
         val editor = es.antonborri.home_widget.HomeWidgetPlugin.getData(context).edit()
         appWidgetIds.forEach {
-            editor.remove(weekModeKey(it)).remove(FullCalendarWidgetUtils.PREF_OFFSET_PREFIX + it)
+            editor
+                .remove(FullCalendarWidgetUtils.PREF_WEEK_MODE_ANCHOR_PREFIX + it)
+                .remove(FullCalendarWidgetUtils.PREF_WEEK_MODE_PREFIX + it)
+                .remove(FullCalendarWidgetUtils.PREF_MONTH_PREFIX + it)
+                .remove(FullCalendarWidgetUtils.PREF_OFFSET_PREFIX + it)
         }
         editor.apply()
         WidgetLimitHelper.onWidgetsRemoved(context, appWidgetIds)
-    }
-
-    private fun weekModeKey(appWidgetId: Int) = FullCalendarWidgetUtils.PREF_WEEK_MODE_PREFIX + appWidgetId
-
-    /** The week this widget shows, as an offset from the current one, or null in month view. */
-    private fun weekModeOffset(widgetData: SharedPreferences, appWidgetId: Int): Int? {
-        val key = weekModeKey(appWidgetId)
-        return if (widgetData.contains(key)) widgetData.getInt(key, 0) else null
     }
 
     /** Week mode: the Week View timetable with this widget's filters and a way back to the month. */
@@ -129,18 +129,17 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int,
         widgetData: SharedPreferences,
-        storedOffset: Int
+        weekStart: java.util.Calendar
     ): RemoteViews {
-        val offset = storedOffset.coerceIn(WeekViewPanel.MIN_OFFSET, WeekViewPanel.MAX_OFFSET)
         val startOfWeek = widgetData.getInt(FullCalendarWidgetUtils.PREF_START_OF_WEEK, FullCalendarWidgetUtils.DEFAULT_START_OF_WEEK)
-        fun openWeek(weekOffset: Int) = FullCalendarWidgetUtils.openWeekIntent(
-            context, appWidgetId,
-            WeekViewRenderer.dayKey(
-                WeekViewRenderer.weekStart(
-                    weekOffset.coerceIn(WeekViewPanel.MIN_OFFSET, WeekViewPanel.MAX_OFFSET), startOfWeek
-                )
-            )
-        )
+        val clampedStart = WeekViewRenderer.clampWeekStart(weekStart, startOfWeek)
+        fun openShiftedWeek(deltaDays: Int): android.app.PendingIntent {
+            val shifted = (clampedStart.clone() as java.util.Calendar).apply {
+                add(java.util.Calendar.DAY_OF_YEAR, deltaDays)
+            }
+            val target = WeekViewRenderer.clampWeekStart(shifted, startOfWeek)
+            return FullCalendarWidgetUtils.openWeekIntent(context, appWidgetId, WeekViewRenderer.dayKey(target))
+        }
         val showTasks = widgetData.getBoolean(PREF_SHOW_TASKS, true)
         val showGoogle = widgetData.getBoolean(PREF_SHOW_GOOGLE, true)
         val showSchedule = widgetData.getBoolean(PREF_SHOW_SCHEDULE, true)
@@ -151,10 +150,10 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
         }
         return WeekViewPanel.build(
             context, appWidgetManager, appWidgetId, widgetData,
-            weekOffset = offset,
-            prev = openWeek(offset - 1),
-            next = openWeek(offset + 1),
-            thisWeek = openWeek(0),
+            weekStart = clampedStart,
+            prev = openShiftedWeek(-7),
+            next = openShiftedWeek(7),
+            thisWeek = FullCalendarWidgetUtils.openThisWeekIntent(context, appWidgetId),
             back = android.app.PendingIntent.getBroadcast(
                 context, 0, backIntent,
                 android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
@@ -182,25 +181,22 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
         val isRtl = WidgetLocaleHelper.isRtl(widgetLocale)
 
         // 1. Card: the app's calendar card (surfaceContainerLow + 12% accent border).
-        views.setInt(R.id.widget_fc_card_fill, "setColorFilter", palette.surface)
-        views.setInt(R.id.widget_fc_card_fill, "setImageAlpha", if (palette.translucent) 0xCC else 0xFF)
-        views.setInt(R.id.widget_fc_card_stroke, "setColorFilter", palette.primary)
-        views.setInt(R.id.widget_fc_card_stroke, "setImageAlpha", 0x1F)
+        WidgetStyle.applyCard(views, palette, R.id.widget_fc_card_fill, R.id.widget_fc_card_stroke)
         views.setInt(
             R.id.widget_full_calendar_root, "setLayoutDirection",
             if (isRtl) android.view.View.LAYOUT_DIRECTION_RTL else android.view.View.LAYOUT_DIRECTION_LTR
         )
 
         // 2. Header: localized month title and actions tinted like the app's icons.
-        val cal = java.util.Calendar.getInstance()
-        val offset = FullCalendarWidgetUtils.monthOffset(widgetData, appWidgetId)
-        if (offset != 0) cal.add(java.util.Calendar.MONTH, offset)
+        val month = FullCalendarWidgetUtils.displayedMonth(widgetData, appWidgetId)
+        val cal = month.toFirstDayCalendar()
         views.setTextViewText(R.id.widget_full_calendar_title, WidgetLocaleHelper.getMonthYearTitle(cal, widgetLocale))
-        views.setTextColor(R.id.widget_full_calendar_title, palette.onSurface)
-        listOf(
+        WidgetStyle.setTextColor(views, R.id.widget_full_calendar_title, palette) { it.onSurface }
+        WidgetStyle.tint(
+            views, palette, { it.onSurface },
             R.id.widget_full_calendar_prev, R.id.widget_full_calendar_next,
             R.id.widget_full_calendar_today, R.id.widget_add_task_btn
-        ).forEach { views.setInt(it, "setColorFilter", palette.onSurface) }
+        )
 
         views.setOnClickPendingIntent(R.id.widget_full_calendar_prev, broadcast(context, ACTION_PREV_MONTH, REQUEST_CODE_PREV_MONTH, appWidgetId))
         views.setOnClickPendingIntent(R.id.widget_full_calendar_next, broadcast(context, ACTION_NEXT_MONTH, REQUEST_CODE_NEXT_MONTH, appWidgetId))
@@ -225,11 +221,8 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
         )
         for (chip in chips) {
             views.setTextViewText(chip.text, chip.label)
-            views.setTextColor(chip.text, if (chip.active) palette.primary else palette.onSurfaceMuted)
-            views.setInt(chip.fill, "setColorFilter", palette.primary)
-            views.setInt(chip.fill, "setImageAlpha", if (chip.active) 0x26 else 0x00)
-            views.setInt(chip.stroke, "setColorFilter", if (chip.active) palette.primary else palette.onSurface)
-            views.setInt(chip.stroke, "setImageAlpha", if (chip.active) 0x59 else 0x33)
+            WidgetStyle.setTextColor(views, chip.text, palette) { if (chip.active) it.primary else it.onSurfaceMuted }
+            WidgetStyle.applyChip(views, palette, chip.fill, chip.stroke, chip.active)
         }
         setupFilterButtonIntents(context, views, appWidgetId)
 
@@ -248,17 +241,14 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
         for (col in 0..6) {
             val dayOfWeek = (startOfWeek + col - 1) % 7 + 1 // 1=Mon .. 7=Sun
             views.setTextViewText(weekdayViewIds[col], names[col])
-            views.setTextColor(
-                weekdayViewIds[col],
-                when {
-                    weekendHighlight && dayOfWeek == 7 -> FullCalendarWidgetUtils.SUNDAY_COLOR
-                    weekendHighlight && dayOfWeek == 6 -> FullCalendarWidgetUtils.SATURDAY_COLOR
-                    else -> palette.onSurface
-                }
-            )
+            when {
+                weekendHighlight && dayOfWeek == 7 -> views.setTextColor(weekdayViewIds[col], FullCalendarWidgetUtils.SUNDAY_COLOR)
+                weekendHighlight && dayOfWeek == 6 -> views.setTextColor(weekdayViewIds[col], FullCalendarWidgetUtils.SATURDAY_COLOR)
+                else -> WidgetStyle.setTextColor(views, weekdayViewIds[col], palette) { it.onSurface }
+            }
         }
         views.setViewVisibility(R.id.widget_weekday_num_header, if (showWeekNumbers) android.view.View.VISIBLE else android.view.View.GONE)
-        views.setTextColor(R.id.widget_weekday_num_header, palette.onSurfaceFaded)
+        WidgetStyle.setTextColor(views, R.id.widget_weekday_num_header, palette) { it.onSurfaceFaded }
 
         // 5. Weeks of the month.
         views.removeAllViews(R.id.widget_full_calendar_grid)
@@ -346,14 +336,27 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
             )
             if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
             val widgetData = es.antonborri.home_widget.HomeWidgetPlugin.getData(context)
+            val anchorKey = FullCalendarWidgetUtils.PREF_WEEK_MODE_ANCHOR_PREFIX + appWidgetId
+            val legacyKey = FullCalendarWidgetUtils.PREF_WEEK_MODE_PREFIX + appWidgetId
             if (action == FullCalendarWidgetUtils.ACTION_OPEN_WEEK) {
                 val startOfWeek = widgetData.getInt(FullCalendarWidgetUtils.PREF_START_OF_WEEK, FullCalendarWidgetUtils.DEFAULT_START_OF_WEEK)
-                val offset = WeekViewRenderer.weekOffset(
-                    intent.getStringExtra(FullCalendarWidgetUtils.EXTRA_WEEK_DATE) ?: "", startOfWeek
-                ) ?: return
-                widgetData.edit().putInt(weekModeKey(appWidgetId), offset).apply()
+                val targetWeekStart = if (intent.getBooleanExtra(FullCalendarWidgetUtils.EXTRA_WEEK_TODAY, false)) {
+                    WeekViewRenderer.weekStart(0, startOfWeek)
+                } else {
+                    val parsed = WeekViewRenderer.parseDayKey(
+                        intent.getStringExtra(FullCalendarWidgetUtils.EXTRA_WEEK_DATE)
+                    ) ?: return
+                    WeekViewRenderer.clampWeekStart(parsed, startOfWeek)
+                }
+                widgetData.edit()
+                    .putString(anchorKey, WeekViewRenderer.dayKey(targetWeekStart))
+                    .remove(legacyKey)
+                    .apply()
             } else {
-                widgetData.edit().remove(weekModeKey(appWidgetId)).apply()
+                widgetData.edit()
+                    .remove(anchorKey)
+                    .remove(legacyKey)
+                    .apply()
             }
             onUpdate(context, AppWidgetManager.getInstance(context), intArrayOf(appWidgetId), widgetData)
             return
@@ -364,20 +367,17 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
             action == ACTION_TODAY) {
             
             val widgetData = es.antonborri.home_widget.HomeWidgetPlugin.getData(context)
-            val editor = widgetData.edit()
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val thisAppWidget = android.content.ComponentName(context, FullCalendarWidgetProvider::class.java)
+            val allIds = appWidgetManager.getAppWidgetIds(thisAppWidget)
             // Month paging is per widget; intents drawn before this version carry no id.
             val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             val hasWidget = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
-            val currentMonth = if (hasWidget) FullCalendarWidgetUtils.monthOffset(widgetData, widgetId) else widgetData.getInt(PREF_OFFSET, 0)
-            fun putMonth(offset: Int) {
-                editor.putInt(PREF_OFFSET, offset)
-                if (hasWidget) editor.putInt(FullCalendarWidgetUtils.PREF_OFFSET_PREFIX + widgetId, offset)
-            }
 
             when (action) {
                 ACTION_FILTER_TASKS -> {
                     val current = widgetData.getBoolean(PREF_SHOW_TASKS, true)
-                    editor.putBoolean(PREF_SHOW_TASKS, !current).apply()
+                    widgetData.edit().putBoolean(PREF_SHOW_TASKS, !current).apply()
                     val backgroundIntent = es.antonborri.home_widget.HomeWidgetBackgroundIntent.getBroadcast(
                         context, Uri.parse("rocistasks://full_calendar_filter_tasks")
                     )
@@ -387,7 +387,7 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
                 }
                 ACTION_FILTER_GOOGLE -> {
                     val current = widgetData.getBoolean(PREF_SHOW_GOOGLE, true)
-                    editor.putBoolean(PREF_SHOW_GOOGLE, !current).apply()
+                    widgetData.edit().putBoolean(PREF_SHOW_GOOGLE, !current).apply()
                     val backgroundIntent = es.antonborri.home_widget.HomeWidgetBackgroundIntent.getBroadcast(
                         context, Uri.parse("rocistasks://full_calendar_filter_google")
                     )
@@ -397,7 +397,7 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
                 }
                 ACTION_FILTER_ROCIS -> {
                     val current = widgetData.getBoolean(PREF_SHOW_SCHEDULE, true)
-                    editor.putBoolean(PREF_SHOW_SCHEDULE, !current).apply()
+                    widgetData.edit().putBoolean(PREF_SHOW_SCHEDULE, !current).apply()
                     val backgroundIntent = es.antonborri.home_widget.HomeWidgetBackgroundIntent.getBroadcast(
                         context, Uri.parse("rocistasks://full_calendar_filter_rocis")
                     )
@@ -405,40 +405,54 @@ class FullCalendarWidgetProvider : HomeWidgetProvider() {
                         backgroundIntent.send()
                     } catch (e: Exception) {}
                 }
-                ACTION_PREV_MONTH -> {
-                    val newOffset = currentMonth - 1
-                    putMonth(newOffset)
-                    editor.putString(FullCalendarWidgetUtils.PREF_SELECTED_DATE, "")
+                ACTION_PREV_MONTH, ACTION_NEXT_MONTH, ACTION_TODAY -> {
+                    val today = java.util.Calendar.getInstance()
+                    val currentMonth = FullCalendarWidgetUtils.YearMonth.current(today)
+                    val targetMonth = if (hasWidget) {
+                        FullCalendarWidgetUtils.applyMonthNavigation(widgetData, widgetId, action, today)
+                    } else {
+                        val legacyGlobal = if (widgetData.contains(PREF_OFFSET)) widgetData.getInt(PREF_OFFSET, 0) else 0
+                        var lastTarget = currentMonth
+                        allIds.forEach { id ->
+                            if (!widgetData.contains(FullCalendarWidgetUtils.PREF_MONTH_PREFIX + id) &&
+                                !widgetData.contains(FullCalendarWidgetUtils.PREF_OFFSET_PREFIX + id) &&
+                                legacyGlobal != 0
+                            ) {
+                                widgetData.edit().putInt(FullCalendarWidgetUtils.PREF_OFFSET_PREFIX + id, legacyGlobal).apply()
+                            }
+                            lastTarget = FullCalendarWidgetUtils.applyMonthNavigation(widgetData, id, action, today)
+                        }
+                        if (allIds.isEmpty()) {
+                            when (action) {
+                                ACTION_PREV_MONTH -> currentMonth.plusMonths(legacyGlobal - 1)
+                                ACTION_NEXT_MONTH -> currentMonth.plusMonths(legacyGlobal + 1)
+                                else -> currentMonth
+                            }
+                        } else {
+                            lastTarget
+                        }
+                    }
+                    val newOffset = currentMonth.monthsUntil(targetMonth)
+                    widgetData.edit()
+                        .putInt(PREF_OFFSET, newOffset)
+                        .putString(FullCalendarWidgetUtils.PREF_SELECTED_DATE, "")
                         .apply()
-                    
+
                     // Pre-buffered range is -3 to +6. If within -2..5, debounce Flutter background engine boot
                     // to prevent UI frame drops and launcher stutter during fast tapping.
                     val isWithinBuffer = newOffset >= -2 && newOffset <= 5
-                    scheduleBackgroundNav(context, "rocistasks://full_calendar_prev?offset=$newOffset", immediate = !isWithinBuffer)
-                }
-                ACTION_NEXT_MONTH -> {
-                    val newOffset = currentMonth + 1
-                    putMonth(newOffset)
-                    editor.putString(FullCalendarWidgetUtils.PREF_SELECTED_DATE, "")
-                        .apply()
-                    
-                    val isWithinBuffer = newOffset >= -2 && newOffset <= 5
-                    scheduleBackgroundNav(context, "rocistasks://full_calendar_next?offset=$newOffset", immediate = !isWithinBuffer)
-                }
-                ACTION_TODAY -> {
-                    putMonth(0)
-                    editor.putString(FullCalendarWidgetUtils.PREF_SELECTED_DATE, "")
-                        .apply()
-                    
-                    scheduleBackgroundNav(context, "rocistasks://full_calendar_today?offset=0", immediate = false)
+                    val uri = when (action) {
+                        ACTION_PREV_MONTH -> "rocistasks://full_calendar_prev?offset=$newOffset"
+                        ACTION_NEXT_MONTH -> "rocistasks://full_calendar_next?offset=$newOffset"
+                        else -> "rocistasks://full_calendar_today?offset=0"
+                    }
+                    scheduleBackgroundNav(context, uri, immediate = action != ACTION_TODAY && !isWithinBuffer)
                 }
             }
             
-            val appWidgetManager = AppWidgetManager.getInstance(context)
-            val thisAppWidget = android.content.ComponentName(context, FullCalendarWidgetProvider::class.java)
             // Filters apply to every calendar widget; month paging only to the tapped one.
             val isPaging = action == ACTION_PREV_MONTH || action == ACTION_NEXT_MONTH || action == ACTION_TODAY
-            val appWidgetIds = if (isPaging && hasWidget) intArrayOf(widgetId) else appWidgetManager.getAppWidgetIds(thisAppWidget)
+            val appWidgetIds = if (isPaging && hasWidget) intArrayOf(widgetId) else allIds
             onUpdate(context, appWidgetManager, appWidgetIds, widgetData)
         }
     }

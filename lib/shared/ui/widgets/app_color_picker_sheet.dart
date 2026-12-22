@@ -71,6 +71,31 @@ class _AppColorPickerSheetState extends State<AppColorPickerSheet> {
   bool _isCustomExpanded = false;
 
   static const List<Color> defaultPresets = [
+    Color(0xFF6366F1), // Indigo
+    Color(0xFF10B981), // Emerald
+    Color(0xFFF59E0B), // Amber
+    Color(0xFFEF4444), // Red
+    Color(0xFFEC4899), // Pink
+    Color(0xFF8B5CF6), // Violet
+    Color(0xFF3B82F6), // Blue
+    Color(0xFF06B6D4), // Cyan
+    Color(0xFF14B8A6), // Teal
+    Color(0xFF84CC16), // Lime
+    Color(0xFFEAB308), // Yellow
+    Color(0xFFF97316), // Orange
+    Color(0xFF78350F), // Brown
+    Color(0xFF64748B), // Slate
+    Color(0xFFE11D48), // Rose
+    Color(0xFFFB7185), // Coral
+    Color(0xFFD946EF), // Fuchsia
+    Color(0xFF6D28D9), // Deep Purple
+    Color(0xFF1D4ED8), // Navy Blue
+    Color(0xFF0EA5E9), // Sky Blue
+    Color(0xFF34D399), // Mint
+    Color(0xFF15803D), // Forest Green
+    Color(0xFFB45309), // Warm Bronze
+    Color(0xFF334155), // Charcoal
+    // Earlier presets
     Color(0xFF4285F4), // Google Blue
     Color(0xFF039BE5), // Light Blue
     Color(0xFF009688), // Teal
@@ -87,10 +112,6 @@ class _AppColorPickerSheetState extends State<AppColorPickerSheet> {
     Color(0xFF616161), // Graphite / Gray
     Color(0xFF8D6E63), // Brown
     Color(0xFF00ACC1), // Cyan
-    Color(0xFF10B981), // Emerald
-    Color(0xFFF59E0B), // Amber
-    Color(0xFF6366F1), // Indigo ROCIs
-    Color(0xFFEC4899), // Pink
   ];
 
   @override

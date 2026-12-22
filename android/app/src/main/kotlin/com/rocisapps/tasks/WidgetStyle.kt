@@ -2,6 +2,7 @@ package com.rocisapps.tasks
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.net.Uri
+import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
@@ -66,6 +68,32 @@ object WidgetStyle {
             views.setInt(viewId, "setColorFilter", parseColor(item.optString("category_color", ""), fallback))
             return
         }
+        applyAccentGradient(views, viewId, colors)
+    }
+
+    /**
+     * Same as [applyAccent], using [palette]'s day/night primary when the item has no
+     * explicit category color so uncategorized rows follow System Default on API 31+.
+     */
+    fun applyAccent(views: RemoteViews, viewId: Int, item: JSONObject, palette: FullCalendarWidgetUtils.Palette) {
+        val colors = parseColors(item)
+        if (colors.size < 2) {
+            val explicit = parseColor(item.optString("category_color", ""), 0)
+            if (explicit != 0) {
+                views.setInt(viewId, "setColorFilter", explicit)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                palette.followsSystem && palette.light.primary != palette.dark.primary
+            ) {
+                views.setColorInt(viewId, "setColorFilter", palette.light.primary, palette.dark.primary)
+            } else {
+                views.setInt(viewId, "setColorFilter", palette.primary)
+            }
+            return
+        }
+        applyAccentGradient(views, viewId, colors)
+    }
+
+    private fun applyAccentGradient(views: RemoteViews, viewId: Int, colors: List<Int>) {
         val w = 12
         val h = 96
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -80,28 +108,187 @@ object WidgetStyle {
     }
 
     /**
+     * Sets text color on [viewId]. On API 31+ with System Default theme, passes both
+     * day and night colors via [RemoteViews.setColorInt] so the launcher switches
+     * instantly without waking the app process.
+     */
+    fun setTextColor(
+        views: RemoteViews,
+        viewId: Int,
+        palette: FullCalendarWidgetUtils.Palette,
+        pick: (FullCalendarWidgetUtils.Palette.ModeColors) -> Int
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && palette.followsSystem) {
+            val light = pick(palette.light)
+            val dark = pick(palette.dark)
+            if (light != dark) {
+                views.setColorInt(viewId, "setTextColor", light, dark)
+                return
+            }
+        }
+        val current = pick(if (palette.isDark) palette.dark else palette.light)
+        views.setTextColor(viewId, current)
+    }
+
+    /**
+     * Sets background color on [viewId] with API 31+ day/night support for System Default.
+     */
+    fun setBackgroundColor(
+        views: RemoteViews,
+        viewId: Int,
+        palette: FullCalendarWidgetUtils.Palette,
+        pick: (FullCalendarWidgetUtils.Palette.ModeColors) -> Int
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && palette.followsSystem) {
+            val light = pick(palette.light)
+            val dark = pick(palette.dark)
+            if (light != dark) {
+                views.setColorInt(viewId, "setBackgroundColor", light, dark)
+                return
+            }
+        }
+        val current = pick(if (palette.isDark) palette.dark else palette.light)
+        views.setInt(viewId, "setBackgroundColor", current)
+    }
+
+    /**
+     * Tints an ImageView with an explicit [alpha] (0..255). On API 31+, uses
+     * `setImageTintList` (SRC_IN) so both RGB and alpha live in a [ColorStateList]
+     * and can switch day/night together; pre-31 keeps `setColorFilter` + `setImageAlpha`.
+     */
+    fun tintAlpha(views: RemoteViews, viewId: Int, color: Int, alpha: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val argb = if (alpha == 0) Color.TRANSPARENT else withAlpha(color, alpha)
+            views.setColorStateList(viewId, "setImageTintList", ColorStateList.valueOf(argb))
+        } else {
+            views.setInt(viewId, "setColorFilter", color)
+            views.setInt(viewId, "setImageAlpha", alpha)
+        }
+    }
+
+    /** Dynamic day/night [tintAlpha] with a fixed [alpha]. */
+    fun tintAlpha(
+        views: RemoteViews,
+        viewId: Int,
+        palette: FullCalendarWidgetUtils.Palette,
+        pickColor: (FullCalendarWidgetUtils.Palette.ModeColors) -> Int,
+        alpha: Int
+    ) {
+        tintAlpha(views, viewId, palette, pickColor) { alpha }
+    }
+
+    /** Dynamic day/night [tintAlpha] where both color and alpha may differ between modes. */
+    fun tintAlpha(
+        views: RemoteViews,
+        viewId: Int,
+        palette: FullCalendarWidgetUtils.Palette,
+        pickColor: (FullCalendarWidgetUtils.Palette.ModeColors) -> Int,
+        pickAlpha: (FullCalendarWidgetUtils.Palette.ModeColors) -> Int
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (palette.followsSystem) {
+                val la = pickAlpha(palette.light)
+                val da = pickAlpha(palette.dark)
+                val light = if (la == 0) Color.TRANSPARENT else withAlpha(pickColor(palette.light), la)
+                val dark = if (da == 0) Color.TRANSPARENT else withAlpha(pickColor(palette.dark), da)
+                if (light != dark) {
+                    views.setColorStateList(
+                        viewId, "setImageTintList",
+                        ColorStateList.valueOf(light),
+                        ColorStateList.valueOf(dark)
+                    )
+                    return
+                }
+                views.setColorStateList(viewId, "setImageTintList", ColorStateList.valueOf(light))
+                return
+            }
+            val mode = if (palette.isDark) palette.dark else palette.light
+            val a = pickAlpha(mode)
+            val argb = if (a == 0) Color.TRANSPARENT else withAlpha(pickColor(mode), a)
+            views.setColorStateList(viewId, "setImageTintList", ColorStateList.valueOf(argb))
+            return
+        }
+        val mode = if (palette.isDark) palette.dark else palette.light
+        views.setInt(viewId, "setColorFilter", pickColor(mode))
+        views.setInt(viewId, "setImageAlpha", pickAlpha(mode))
+    }
+
+    /**
      * Colors a card made of a `widget_card_fill` + `widget_card_stroke` ImageView pair:
      * surfaceContainerLow fill (80% when glassmorphic) and a 12% primary border.
      */
     fun applyCard(views: RemoteViews, palette: FullCalendarWidgetUtils.Palette, fillId: Int, strokeId: Int) {
-        views.setInt(fillId, "setColorFilter", palette.surface)
-        views.setInt(fillId, "setImageAlpha", if (palette.translucent) 0xCC else 0xFF)
-        views.setInt(strokeId, "setColorFilter", palette.primary)
-        views.setInt(strokeId, "setImageAlpha", 0x1F)
+        tintAlpha(views, fillId, palette, { it.surface }, if (palette.translucent) 0xCC else 0xFF)
+        tintAlpha(views, strokeId, palette, { it.primary }, 0x1F)
     }
 
-    /** Colors a tile made of a fill + optional stroke ImageView (list rows, buttons). */
+    /** Colors a faint onSurface row/button tile (5% light, 8% dark), adapting day/night on API 31+. */
+    fun applyRowTile(views: RemoteViews, fillId: Int, palette: FullCalendarWidgetUtils.Palette) {
+        tintAlpha(views, fillId, palette, { it.onSurface }, { it.tileAlpha })
+    }
+
+    /** Colors a filter/tab chip's fill and stroke ImageViews. */
+    fun applyChip(
+        views: RemoteViews,
+        palette: FullCalendarWidgetUtils.Palette,
+        fillId: Int,
+        strokeId: Int,
+        active: Boolean
+    ) {
+        tintAlpha(views, fillId, palette, { it.primary }, if (active) 0x26 else 0x00)
+        tintAlpha(
+            views, strokeId, palette,
+            { if (active) it.primary else it.onSurface },
+            if (active) 0x59 else 0x33
+        )
+    }
+
+    /** Colors a tile made of a fill + optional stroke ImageView (fixed colors such as priority badges). */
     fun applyTile(views: RemoteViews, fillId: Int, fill: Int, fillAlpha: Int, strokeId: Int? = null, stroke: Int = fill, strokeAlpha: Int = 0) {
-        views.setInt(fillId, "setColorFilter", fill)
-        views.setInt(fillId, "setImageAlpha", fillAlpha)
+        tintAlpha(views, fillId, fill, fillAlpha)
         if (strokeId != null) {
-            views.setInt(strokeId, "setColorFilter", stroke)
-            views.setInt(strokeId, "setImageAlpha", strokeAlpha)
+            tintAlpha(views, strokeId, stroke, strokeAlpha)
         }
     }
 
+    /** Tints ImageViews with a fixed [color] (preserves its alpha on API 31+). */
     fun tint(views: RemoteViews, color: Int, vararg imageIds: Int) {
-        imageIds.forEach { views.setInt(it, "setColorFilter", color) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val csl = ColorStateList.valueOf(color)
+            imageIds.forEach { views.setColorStateList(it, "setImageTintList", csl) }
+        } else {
+            imageIds.forEach { views.setInt(it, "setColorFilter", color) }
+        }
+    }
+
+    /** Tints ImageViews from [palette] (day/night on API 31+ when System Default is active). */
+    fun tint(
+        views: RemoteViews,
+        palette: FullCalendarWidgetUtils.Palette,
+        pick: (FullCalendarWidgetUtils.Palette.ModeColors) -> Int,
+        vararg imageIds: Int
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (palette.followsSystem) {
+                val light = pick(palette.light)
+                val dark = pick(palette.dark)
+                if (light != dark) {
+                    val lightCsl = ColorStateList.valueOf(light)
+                    val darkCsl = ColorStateList.valueOf(dark)
+                    imageIds.forEach { views.setColorStateList(it, "setImageTintList", lightCsl, darkCsl) }
+                    return
+                }
+                val csl = ColorStateList.valueOf(light)
+                imageIds.forEach { views.setColorStateList(it, "setImageTintList", csl) }
+                return
+            }
+            val current = pick(if (palette.isDark) palette.dark else palette.light)
+            val csl = ColorStateList.valueOf(current)
+            imageIds.forEach { views.setColorStateList(it, "setImageTintList", csl) }
+            return
+        }
+        val current = pick(if (palette.isDark) palette.dark else palette.light)
+        imageIds.forEach { views.setInt(it, "setColorFilter", current) }
     }
 
     fun applyDirection(views: RemoteViews, rootId: Int, locale: Locale) {
@@ -182,16 +369,14 @@ object WidgetStyle {
         }
         val lang = WidgetLocaleHelper.getNormalizedLanguage(locale)
         views.setViewVisibility(R.id.widget_pro_overlay, View.VISIBLE)
-        views.setInt(R.id.widget_pro_overlay_scrim, "setColorFilter", palette.surface)
-        views.setInt(R.id.widget_pro_overlay_scrim, "setImageAlpha", 0xFF)
-        views.setInt(R.id.widget_pro_overlay_icon, "setColorFilter", palette.primary)
+        tintAlpha(views, R.id.widget_pro_overlay_scrim, palette, { it.surface }, 0xFF)
+        tint(views, palette, { it.primary }, R.id.widget_pro_overlay_icon, R.id.widget_pro_overlay_btn_fill)
         views.setTextViewText(R.id.widget_pro_overlay_title, proTitle(lang))
-        views.setTextColor(R.id.widget_pro_overlay_title, palette.onSurface)
+        setTextColor(views, R.id.widget_pro_overlay_title, palette) { it.onSurface }
         views.setTextViewText(R.id.widget_pro_overlay_desc, proDesc(lang))
-        views.setTextColor(R.id.widget_pro_overlay_desc, palette.onSurfaceMuted)
-        views.setInt(R.id.widget_pro_overlay_btn_fill, "setColorFilter", palette.primary)
+        setTextColor(views, R.id.widget_pro_overlay_desc, palette) { it.onSurfaceMuted }
         views.setTextViewText(R.id.widget_pro_overlay_btn_text, proButton(lang))
-        views.setTextColor(R.id.widget_pro_overlay_btn_text, onColor(palette.primary))
+        setTextColor(views, R.id.widget_pro_overlay_btn_text, palette) { it.onPrimary }
         val paywall = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("rocistasks://paywall"))
         views.setOnClickPendingIntent(R.id.widget_pro_overlay_btn, paywall)
         views.setOnClickPendingIntent(R.id.widget_pro_overlay, paywall)

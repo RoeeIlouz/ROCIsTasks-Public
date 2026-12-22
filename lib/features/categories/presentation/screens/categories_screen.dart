@@ -290,21 +290,31 @@ class _CategorySheetState extends State<_CategorySheet> {
   late int _selectedIcon;
   late bool _isPrivate;
 
-  final List<Color> _colors = [
-    const Color(0xFF6366F1), // Indigo
-    const Color(0xFF10B981), // Emerald
-    const Color(0xFFF59E0B), // Amber
-    const Color(0xFFEF4444), // Red
-    const Color(0xFFEC4899), // Pink
-    const Color(0xFF8B5CF6), // Violet
-    const Color(0xFF3B82F6), // Blue
-    const Color(0xFF06B6D4), // Cyan
-    const Color(0xFF14B8A6), // Teal
-    const Color(0xFF84CC16), // Lime
-    const Color(0xFFEAB308), // Yellow
-    const Color(0xFFF97316), // Orange
-    const Color(0xFF78350F), // Brown
-    const Color(0xFF64748B), // Slate
+  static const List<Color> _colors = [
+    Color(0xFF6366F1), // Indigo
+    Color(0xFF10B981), // Emerald
+    Color(0xFFF59E0B), // Amber
+    Color(0xFFEF4444), // Red
+    Color(0xFFEC4899), // Pink
+    Color(0xFF8B5CF6), // Violet
+    Color(0xFF3B82F6), // Blue
+    Color(0xFF06B6D4), // Cyan
+    Color(0xFF14B8A6), // Teal
+    Color(0xFF84CC16), // Lime
+    Color(0xFFEAB308), // Yellow
+    Color(0xFFF97316), // Orange
+    Color(0xFF78350F), // Brown
+    Color(0xFF64748B), // Slate
+    Color(0xFFE11D48), // Rose
+    Color(0xFFFB7185), // Coral
+    Color(0xFFD946EF), // Fuchsia
+    Color(0xFF6D28D9), // Deep Purple
+    Color(0xFF1D4ED8), // Navy Blue
+    Color(0xFF0EA5E9), // Sky Blue
+    Color(0xFF34D399), // Mint
+    Color(0xFF15803D), // Forest Green
+    Color(0xFFB45309), // Warm Bronze
+    Color(0xFF334155), // Charcoal
   ];
 
   final List<IconData> _icons = IconUtils.categoryIcons;
@@ -552,10 +562,12 @@ class _CategorySheetState extends State<_CategorySheet> {
                               : null,
                         ),
                         child: isSelected
-                            ? const Icon(
+                            ? Icon(
                                 Icons.check_rounded,
                                 size: 24,
-                                color: Colors.white,
+                                color: color.computeLuminance() > 0.5
+                                    ? Colors.black
+                                    : Colors.white,
                               )
                             : null,
                       ),

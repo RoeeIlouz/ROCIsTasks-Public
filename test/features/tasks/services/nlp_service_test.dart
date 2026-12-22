@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rocis_tasks/features/tasks/services/due_date_defaults.dart';
 import 'package:rocis_tasks/features/tasks/services/nlp_service.dart';
 import 'package:rocis_tasks/features/tasks/domain/models/task.dart';
 import 'package:rocis_tasks/features/categories/domain/models/category.dart';
@@ -237,32 +238,69 @@ void main() {
         expect(result2.hasTime, false);
       });
     });
-    group('default due hour', () {
-      test('dates without a time get 10:00, the same for every day', () {
-        for (final input in [
-          'Pay rent today',
-          'Submit report tomorrow',
-          'Call mom friday',
-          'Renew passport next friday',
-          'Water plants in 3 days',
-          'Plan sprint next week',
-          'Hike this weekend',
-        ]) {
-          final result = NlpService.parse(input);
-          expect(result.dueDate, isNotNull, reason: input);
-          expect(
-            result.dueDate!.hour,
-            NlpService.defaultDueHour,
-            reason: input,
-          );
-          expect(result.dueDate!.minute, 0, reason: input);
-        }
-        expect(NlpService.defaultDueHour, 10);
+    group('default due time', () {
+      // Monday, Dec 21 2026.
+      final evening = DateTime(2026, 12, 21, 21, 0);
+      final morning = DateTime(2026, 12, 21, 8, 0);
+
+      DateTime? due(String input, DateTime now) =>
+          NlpService.parse(input, now: now).dueDate;
+
+      test('"today" matches the add screen\'s Today chip', () {
+        expect(due('Pay rent today', evening), DateTime(2026, 12, 21, 23, 59));
+        expect(due('Pay rent today', evening), DueDateDefaults.today(evening));
+        expect(due('Pay rent today', morning), DateTime(2026, 12, 21, 18, 0));
+        expect(due('Pay rent today', morning), DueDateDefaults.today(morning));
+      });
+
+      test('later days match the add screen\'s chips', () {
+        expect(
+          due('Submit report tomorrow', evening),
+          DueDateDefaults.tomorrow(evening),
+        );
+        expect(
+          due('Submit report tomorrow', evening),
+          DateTime(2026, 12, 22, 9),
+        );
+        expect(due('Call mom friday', evening), DateTime(2026, 12, 25, 9));
+        expect(
+          due('Water plants in 3 days', evening),
+          DateTime(2026, 12, 24, 9),
+        );
+        expect(
+          due('Renew passport next friday', evening),
+          DateTime(2027, 1, 1, 9),
+        );
+        expect(
+          due('Plan sprint next week', evening),
+          DueDateDefaults.nextWeek(evening),
+        );
+        expect(
+          due('Plan sprint next week', evening),
+          DateTime(2026, 12, 28, 9),
+        );
+        expect(
+          due('Hike this weekend', evening),
+          DueDateDefaults.thisWeekend(evening),
+        );
+        expect(due('Hike this weekend', evening), DateTime(2026, 12, 26, 10));
+      });
+
+      test('a picked day without a time gets the same default', () {
+        expect(
+          DueDateDefaults.forDay(DateTime(2026, 12, 21), evening),
+          DueDateDefaults.today(evening),
+        );
+        expect(
+          DueDateDefaults.forDay(DateTime(2026, 12, 30), evening),
+          DateTime(2026, 12, 30, 9),
+        );
       });
 
       test('an explicit time still wins', () {
-        expect(NlpService.parse('Call mom friday 4pm').dueDate!.hour, 16);
-        expect(NlpService.parse('Dinner tonight').dueDate!.hour, 20);
+        expect(due('Call mom friday 4pm', evening), DateTime(2026, 12, 25, 16));
+        expect(due('Standup today 10am', evening), DateTime(2026, 12, 21, 10));
+        expect(due('Dinner tonight', morning), DateTime(2026, 12, 21, 20));
       });
     });
   });

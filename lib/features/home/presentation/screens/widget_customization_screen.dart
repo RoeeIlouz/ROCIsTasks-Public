@@ -5,10 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:rocis_tasks/features/home/services/full_calendar_widget_service.dart';
-import 'package:rocis_tasks/core/services/widget_data_service.dart';
 import 'package:rocis_tasks/features/tasks/presentation/providers/task_provider.dart';
-import 'package:rocis_tasks/core/services/auth_service.dart';
 import 'package:rocis_tasks/shared/ui/ui_kit.dart';
 import 'package:rocis_tasks/shared/ui/widgets/app_color_picker_sheet.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
@@ -80,27 +77,14 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
         await HomeWidget.saveWidgetData<int>(key, value);
       }
 
-      // Update widgets dynamically
+      // Redraw every widget (Pending Tasks, the agenda/kanban widgets and Full
+      // Calendar) with the new setting. WidgetDataService is not a Provider, so
+      // looking it up here threw and the change only showed on the next redraw.
       if (mounted) {
-        final fullCalendarService = Provider.of<FullCalendarWidgetService>(
+        await Provider.of<TaskProvider>(
           context,
           listen: false,
-        );
-        final widgetDataService = Provider.of<WidgetDataService>(
-          context,
-          listen: false,
-        );
-        final taskProvider = Provider.of<TaskProvider>(context, listen: false);
-        final authService = Provider.of<AuthService>(context, listen: false);
-
-        await fullCalendarService.updateFullCalendarWidget(
-          userId: authService.currentUser?.uid,
-        );
-        await widgetDataService.updateAllWidgets(
-          taskProvider.tasks,
-          taskProvider.getCategoryById,
-          userId: authService.currentUser?.uid,
-        );
+        ).updateHomeWidget();
       }
     } catch (_) {}
   }

@@ -4,6 +4,31 @@ This file summarizes errors encountered and changes made to the codebase, ensuri
 
 Entries are in order, newest first. Each one says what the user saw, what changed, and what was or wasn't tested; file and function names are on the "Technical" line. Lines starting with "Story:" are open questions for the devlog, to be answered by the developer. Entries before 2026-07-17 were written afterwards from git history and the CHANGELOG; see "Before July 17, 2026: How These Entries Were Written" near the end.
 
+## New Category Icons And Colors, Steadier Widgets - 2026-12-22 (1.0.1+129, Internal Testing)
+
+#### Problems & User Requirements
+* Categories had 21 icons and 14 colors. Request: add more, and give ROCIs Schedule the same ones.
+* Widgets misbehaved after a tap: they flashed a sample layout, stuck on "Loading...", listed another day's tasks (Month & Agenda) or opened on the wrong month or week. Completing a task from a widget flashed the screen white.
+* Widgets followed the phone's light or dark mode only after the app was opened, and a new theme chosen in Widget Customization didn't show until the next redraw.
+* "Today" typed in quick add meant 10:00, while the full screen used 18:00.
+* The app showed black frames while starting.
+
+#### Solutions Applied
+* **Icons and colors:** 23 new category icons (now 44) and 10 new colors (now 24). The shared color picker offers 40 presets. ROCIs Schedule courses have matching ones.
+* **No more widget resets:** background widget work made Android think the app had changed, so it reset every widget after a tap. One permanent placeholder job now prevents that. Each day's tasks also arrive in the same update as their date.
+* **The right month and week:** a newly added widget opens on today, and each one stores the date it shows instead of a distance from today, so it no longer drifts.
+* **Completing from a widget** happens in the background, without opening the app.
+* **Light and dark:** widget colors use Android's own day and night colors, so they switch at once, even when the app is not running.
+* **One set of default times:** today 18:00 (23:59 in the evening), later days 9:00, this weekend 10:00, on every screen and in typed dates.
+* **Clean start:** the first screen matches the splash, and translations that are already loaded are reused, so no empty frame is drawn.
+* **Technical:** `WidgetWorkGuard` and `WidgetThemeWatcher` (`RocisApplication.kt`), `WidgetActionActivity`, `WidgetStyle` day/night colors, `DueDateDefaults`, `appLocalizationsDelegate`. Full release: native code and new icon glyphs.
+
+#### Errors Encountered
+* Dark mode first made widget text unreadable: tints in the layout files painted the dark colors over shapes that stayed light. Adding `tintMode="src_in"` to those tints fixed it.
+* The first version of the color change replaced 16 of the 20 shared picker presets while reporting that all were kept; a comparison with the original file caught it and they were restored. One new icon looked identical to the existing fork and knife, so it was removed.
+* Known limit: right after a force-stop, Android ignores widget taps for a few seconds until it redraws them.
+* Checked on the rocis_shots emulator: the category editor and the Full Calendar widget in dark mode with a release build, and all 8 widgets in light and dark with an earlier build of the same widget code. All 524 Flutter tests and the Android unit tests pass.
+
 ## Full Calendar Widget: More Event Pills On Taller Widgets - 2026-12-21 (1.0.1+128, Internal Testing)
 
 #### Problems & User Requirements

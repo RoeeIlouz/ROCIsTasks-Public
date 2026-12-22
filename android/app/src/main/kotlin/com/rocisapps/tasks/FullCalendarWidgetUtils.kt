@@ -10,9 +10,9 @@ import android.net.Uri
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Shared utility functions, constants, theme resolvers, and calendar date math
@@ -31,16 +31,21 @@ object FullCalendarWidgetUtils {
     const val ACTION_OPEN_WEEK = "com.rocisapps.tasks.ACTION_FULL_OPEN_WEEK"
     const val ACTION_BACK_TO_MONTH = "com.rocisapps.tasks.ACTION_FULL_BACK_TO_MONTH"
     const val EXTRA_WEEK_DATE = "week_date"
+    const val EXTRA_WEEK_TODAY = "week_today"
 
     // SharedPreferences keys
     const val PREF_SHOW_TASKS = "full_calendar_show_tasks"
     const val PREF_SHOW_GOOGLE = "full_calendar_show_google"
     const val PREF_SHOW_SCHEDULE = "full_calendar_show_schedule"
     const val PREF_OFFSET = "full_calendar_offset"
-    // + widget id: the week that widget shows, as an offset from this one; absent = month view.
+    // + widget id: start date (ISO yyyy-MM-dd) of the week that widget shows; absent = month view.
+    const val PREF_WEEK_MODE_ANCHOR_PREFIX = "full_calendar_week_mode_anchor_"
+    // + widget id: legacy integer week offset, migrated once to PREF_WEEK_MODE_ANCHOR_PREFIX + id.
     const val PREF_WEEK_MODE_PREFIX = "full_calendar_week_mode_"
-    // + widget id: that widget's month offset; falls back to PREF_OFFSET (the last month
-    // any widget paged to, which the app also uses to centre the event data it saves).
+    // + widget id: the month that widget shows as "yyyy-MM"; absent = the current month.
+    // (PREF_OFFSET is the last month any widget paged to, which the app uses to centre the data it saves.)
+    const val PREF_MONTH_PREFIX = "full_calendar_month_"
+    // + widget id: legacy integer month offset, migrated once to PREF_MONTH_PREFIX + id.
     const val PREF_OFFSET_PREFIX = "full_calendar_offset_"
     const val PREF_THEME = "full_calendar_theme"
     const val PREF_SHOW_WEEK_NUMBERS = "full_calendar_show_week_numbers"
@@ -65,8 +70,8 @@ object FullCalendarWidgetUtils {
     const val DEFAULT_SHOW_WEEK_NUMBERS = false // The in-app calendar shows none
 
     // In-app calendar weekend colors (Flutter Colors.redAccent / Colors.blueAccent)
-    val SUNDAY_COLOR = Color.parseColor("#FF5252")
-    val SATURDAY_COLOR = Color.parseColor("#448AFF")
+    const val SUNDAY_COLOR = 0xFFFF5252.toInt()
+    const val SATURDAY_COLOR = 0xFF448AFF.toInt()
     const val DEFAULT_THEME = "system"
     const val DEFAULT_START_OF_WEEK = 7 // Sunday
 
@@ -78,9 +83,156 @@ object FullCalendarWidgetUtils {
     const val REQUEST_CODE_NEXT_MONTH = 305
     const val REQUEST_CODE_TODAY = 306
 
-    /** The month widget [appWidgetId] shows, as an offset from the current one. */
-    fun monthOffset(widgetData: SharedPreferences, appWidgetId: Int): Int =
-        widgetData.getInt(PREF_OFFSET_PREFIX + appWidgetId, widgetData.getInt(PREF_OFFSET, 0))
+    /** Calendar year and 1-based month (1 = January .. 12 = December). */
+    data class YearMonth(val year: Int, val month: Int) {
+        fun format(): String = String.format(Locale.US, "%04d-%02d", year, month)
+
+        fun plusMonths(delta: Int): YearMonth {
+            val total = year * 12 + (month - 1) + delta
+            val newYear = Math.floorDiv(total, 12)
+            val newMonth = Math.floorMod(total, 12) + 1
+            return YearMonth(newYear, newMonth)
+        }
+
+        fun monthsUntil(other: YearMonth): Int =
+            (other.year - year) * 12 + (other.month - month)
+
+        fun toFirstDayCalendar(timeZone: TimeZone = TimeZone.getDefault()): Calendar =
+            Calendar.getInstance(timeZone).apply {
+                clear()
+                set(year, month - 1, 1)
+            }
+
+        companion object {
+            fun current(today: Calendar = Calendar.getInstance()): YearMonth =
+                YearMonth(today.get(Calendar.YEAR), today.get(Calendar.MONTH) + 1)
+
+            fun parse(raw: String?): YearMonth? {
+                if (raw == null) return null
+                val parts = raw.split("-")
+                if (parts.size != 2 || parts[0].length != 4 || parts[1].length != 2) return null
+                val y = parts[0].toIntOrNull() ?: return null
+                val m = parts[1].toIntOrNull() ?: return null
+                if (y !in 1900..2999 || m !in 1..12) return null
+                return YearMonth(y, m)
+            }
+        }
+    }
+
+    /**
+     * The month widget [appWidgetId] shows, stored as a "yyyy-MM" anchor so a paged
+     * widget never drifts as months pass. Migrates any legacy integer offset key
+     * (`full_calendar_offset_<id>`) once and removes the old key. A widget that was
+     * never paged shows (and tracks) the current month rather than falling back to
+     * PREF_OFFSET.
+     */
+    fun displayedMonth(
+        widgetData: SharedPreferences,
+        appWidgetId: Int,
+        today: Calendar = Calendar.getInstance()
+    ): YearMonth {
+        val current = YearMonth.current(today)
+        val monthKey = PREF_MONTH_PREFIX + appWidgetId
+        val legacyKey = PREF_OFFSET_PREFIX + appWidgetId
+        val stored = widgetData.getString(monthKey, null)
+        if (stored != null) {
+            if (widgetData.contains(legacyKey)) {
+                widgetData.edit().remove(legacyKey).apply()
+            }
+            val parsed = YearMonth.parse(stored)
+            if (parsed != null) return parsed
+            widgetData.edit().remove(monthKey).apply()
+        } else if (widgetData.contains(legacyKey)) {
+            val legacyOffset = widgetData.getInt(legacyKey, 0)
+            val editor = widgetData.edit().remove(legacyKey)
+            if (legacyOffset != 0) {
+                val migrated = current.plusMonths(legacyOffset)
+                editor.putString(monthKey, migrated.format())
+                editor.apply()
+                return migrated
+            } else {
+                editor.apply()
+                return current
+            }
+        }
+        return current
+    }
+
+    /**
+     * Applies a prev / next / today action to widget [appWidgetId] and returns the
+     * resulting [YearMonth]. Returning to the current month clears the stored anchor
+     * so the widget tracks the current month automatically.
+     */
+    fun applyMonthNavigation(
+        widgetData: SharedPreferences,
+        appWidgetId: Int,
+        action: String,
+        today: Calendar = Calendar.getInstance()
+    ): YearMonth {
+        val currentMonth = YearMonth.current(today)
+        val monthKey = PREF_MONTH_PREFIX + appWidgetId
+        val legacyKey = PREF_OFFSET_PREFIX + appWidgetId
+        val target = when (action) {
+            ACTION_PREV_MONTH -> displayedMonth(widgetData, appWidgetId, today).plusMonths(-1)
+            ACTION_NEXT_MONTH -> displayedMonth(widgetData, appWidgetId, today).plusMonths(1)
+            else -> currentMonth
+        }
+        val editor = widgetData.edit().remove(legacyKey)
+        if (target == currentMonth) {
+            editor.remove(monthKey)
+        } else {
+            editor.putString(monthKey, target.format())
+        }
+        editor.apply()
+        return target
+    }
+
+    /**
+     * The month widget [appWidgetId] shows, expressed as an offset from [today]'s month.
+     */
+    fun monthOffset(
+        widgetData: SharedPreferences,
+        appWidgetId: Int,
+        today: Calendar = Calendar.getInstance()
+    ): Int = YearMonth.current(today).monthsUntil(displayedMonth(widgetData, appWidgetId, today))
+
+    /**
+     * Start of the week widget [appWidgetId] shows in week mode (respecting [startOfWeek]),
+     * or null when the widget is in month view. Migrates any legacy integer offset key
+     * (`full_calendar_week_mode_<id>`) once into an ISO yyyy-MM-dd anchor and removes the old key.
+     */
+    fun weekModeStart(
+        widgetData: SharedPreferences,
+        appWidgetId: Int,
+        startOfWeek: Int,
+        today: Calendar = Calendar.getInstance()
+    ): Calendar? {
+        val anchorKey = PREF_WEEK_MODE_ANCHOR_PREFIX + appWidgetId
+        val legacyKey = PREF_WEEK_MODE_PREFIX + appWidgetId
+        val stored = widgetData.getString(anchorKey, null)
+        if (stored != null) {
+            if (widgetData.contains(legacyKey)) {
+                widgetData.edit().remove(legacyKey).apply()
+            }
+            val parsed = WeekViewRenderer.parseDayKey(stored, today.timeZone)
+            if (parsed != null) {
+                return WeekViewRenderer.clampWeekStart(parsed, startOfWeek, today = today)
+            }
+            widgetData.edit().remove(anchorKey).apply()
+            return null
+        }
+        if (widgetData.contains(legacyKey)) {
+            val legacyOffset = widgetData.getInt(legacyKey, 0)
+                .coerceIn(WeekViewPanel.MIN_OFFSET, WeekViewPanel.MAX_OFFSET)
+            val migrated = WeekViewRenderer.weekStart(legacyOffset, startOfWeek, today)
+            widgetData.edit()
+                .putString(anchorKey, WeekViewRenderer.dayKey(migrated))
+                .remove(legacyKey)
+                .apply()
+            return migrated
+        }
+        return null
+    }
 
     /**
      * Switches widget [appWidgetId] to the week containing [date] (yyyy-MM-dd). The data URI
@@ -93,6 +245,19 @@ object FullCalendarWidgetUtils {
             data = Uri.parse("rocistasks://full_calendar_week/$appWidgetId/$date")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             putExtra(EXTRA_WEEK_DATE, date)
+        }
+        return PendingIntent.getBroadcast(
+            context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    /** Switches widget [appWidgetId] in week mode to whatever week is current at tap time. */
+    fun openThisWeekIntent(context: Context, appWidgetId: Int): PendingIntent {
+        val intent = Intent(context, FullCalendarWidgetProvider::class.java).apply {
+            action = ACTION_OPEN_WEEK
+            data = Uri.parse("rocistasks://full_calendar_week/$appWidgetId/today")
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            putExtra(EXTRA_WEEK_TODAY, true)
         }
         return PendingIntent.getBroadcast(
             context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -115,20 +280,56 @@ object FullCalendarWidgetUtils {
     /**
      * Colors of the in-app calendar card (GlassContainer): surfaceContainerLow fill,
      * onSurface text, primary accent and a 12% primary border.
+     *
+     * When [followsSystem] is true ("System Default" theme), [light] and [dark] hold both
+     * resolved palettes so API 31+ widgets can hand both to the launcher for instant
+     * dark-mode switches even while the app process is frozen.
      */
     data class Palette(
         val surface: Int,
         val onSurface: Int,
         val primary: Int,
         val isDark: Boolean,
-        val translucent: Boolean
+        val translucent: Boolean,
+        val followsSystem: Boolean = false,
+        val light: ModeColors = ModeColors(surface, onSurface, primary, isDark),
+        val dark: ModeColors = ModeColors(surface, onSurface, primary, isDark)
     ) {
+        data class ModeColors(
+            val surface: Int,
+            val onSurface: Int,
+            val primary: Int,
+            val isDark: Boolean
+        ) {
+            val onSurfaceFaded: Int get() = (onSurface and 0x00FFFFFF) or (0x4D shl 24) // 30%
+            val onSurfaceMuted: Int get() = (onSurface and 0x00FFFFFF) or (0xB3 shl 24) // 70%
+            val tileAlpha: Int get() = if (isDark) 0x14 else 0x0D
+            val ringTrackAlpha: Int get() = if (isDark) 0x26 else 0x1A
+            val onPrimary: Int get() = WidgetStyle.onColor(primary)
+        }
+
         val onSurfaceFaded: Int get() = (onSurface and 0x00FFFFFF) or (0x4D shl 24) // 30%
         val onSurfaceMuted: Int get() = (onSurface and 0x00FFFFFF) or (0xB3 shl 24) // 70%
+
+        /** Fixed-mode copy of this palette for Canvas/Bitmap renderers. */
+        fun forMode(mode: ModeColors): Palette = Palette(
+            surface = mode.surface,
+            onSurface = mode.onSurface,
+            primary = mode.primary,
+            isDark = mode.isDark,
+            translucent = translucent,
+            followsSystem = false,
+            light = mode,
+            dark = mode
+        )
     }
 
-    fun resolvePalette(widgetData: SharedPreferences, theme: String, context: Context): Palette {
-        val dark = isDarkTheme(theme, context)
+    /** True when [theme] follows the device's light/dark setting ("system" or unrecognized). */
+    fun isSystemTheme(theme: String): Boolean =
+        theme != "light" && theme != "dark" && theme != "glassmorphic"
+
+    /** Resolves surface / onSurface / primary colors for a fixed [dark] mode. */
+    fun resolveModeColors(widgetData: SharedPreferences, dark: Boolean): Palette.ModeColors {
         fun synced(key: String, fallback: String): Int {
             val hex = widgetData.getString(key, null) ?: fallback
             return try { Color.parseColor(hex) } catch (_: Exception) { Color.parseColor(fallback) }
@@ -136,12 +337,29 @@ object FullCalendarWidgetUtils {
         // Fallbacks: the app's default indigo Material 3 scheme.
         val surface = if (dark) synced(PREF_APP_SURFACE_DARK, "#FF1B1B21") else synced(PREF_APP_SURFACE_LIGHT, "#FFF5F2FA")
         val onSurface = if (dark) synced(PREF_APP_ON_SURFACE_DARK, "#FFE4E1E9") else synced(PREF_APP_ON_SURFACE_LIGHT, "#FF1B1B21")
-        return Palette(
+        return Palette.ModeColors(
             surface = surface,
             onSurface = onSurface,
-            primary = resolveHighlightColor(widgetData, theme, context),
-            isDark = dark,
-            translucent = theme == "glassmorphic"
+            primary = resolveHighlightColorForMode(widgetData, dark),
+            isDark = dark
+        )
+    }
+
+    fun resolvePalette(widgetData: SharedPreferences, theme: String, context: Context): Palette {
+        val followsSystem = isSystemTheme(theme)
+        val dark = isDarkTheme(theme, context)
+        val lightMode = if (followsSystem || !dark) resolveModeColors(widgetData, dark = false) else null
+        val darkMode = if (followsSystem || dark) resolveModeColors(widgetData, dark = true) else null
+        val current = if (dark) darkMode!! else lightMode!!
+        return Palette(
+            surface = current.surface,
+            onSurface = current.onSurface,
+            primary = current.primary,
+            isDark = current.isDark,
+            translucent = theme == "glassmorphic",
+            followsSystem = followsSystem,
+            light = if (followsSystem) lightMode!! else current,
+            dark = if (followsSystem) darkMode!! else current
         )
     }
 
@@ -155,20 +373,28 @@ object FullCalendarWidgetUtils {
     }
 
     /**
-     * Accent used for today / selected / active filters: the user's chosen highlight if
-     * they set one, otherwise the app's own primary color for this theme, so the widget
-     * matches the in-app calendar.
+     * Accent used for today / selected / active filters for a specific [dark] mode:
+     * the user's chosen highlight if they set one, otherwise the app's own primary color
+     * for that mode.
      */
-    fun resolveHighlightColor(widgetData: SharedPreferences, theme: String, context: Context): Int {
+    fun resolveHighlightColorForMode(widgetData: SharedPreferences, dark: Boolean): Int {
         // Only an explicit pick in widget settings overrides the app's accent; older
         // versions stored a highlight value without the user choosing one.
         if (widgetData.getBoolean(PREF_HIGHLIGHT_CUSTOM, false) && widgetData.contains(PREF_HIGHLIGHT_COLOR)) {
             return parseHighlightColor(widgetData)
         }
-        val key = if (isDarkTheme(theme, context)) PREF_APP_PRIMARY_DARK else PREF_APP_PRIMARY_LIGHT
+        val key = if (dark) PREF_APP_PRIMARY_DARK else PREF_APP_PRIMARY_LIGHT
         val hex = widgetData.getString(key, null) ?: return Color.parseColor(DEFAULT_HIGHLIGHT_COLOR)
         return try { Color.parseColor(hex) } catch (_: Exception) { Color.parseColor(DEFAULT_HIGHLIGHT_COLOR) }
     }
+
+    /**
+     * Accent used for today / selected / active filters: the user's chosen highlight if
+     * they set one, otherwise the app's own primary color for this theme, so the widget
+     * matches the in-app calendar.
+     */
+    fun resolveHighlightColor(widgetData: SharedPreferences, theme: String, context: Context): Int =
+        resolveHighlightColorForMode(widgetData, isDarkTheme(theme, context))
 
     /**
      * Resolves the title / primary text color based on widget theme.
@@ -244,30 +470,26 @@ object FullCalendarWidgetUtils {
     }
 
     /**
-     * Builds a 6-row by 7-column calendar grid (48 objects total: 6 week headers + 42 day cells).
-     * If an error occurs, logs an error message and falls back to a populated empty grid so the
-     * widget layout never collapses.
+     * Builds a 6-row by 7-column calendar grid (48 objects total: 6 week headers + 42 day cells)
+     * for [month], respecting [startOfWeek] (1=Mon .. 7=Sun). If an error occurs, logs an error
+     * message and falls back to a populated empty grid so the widget layout never collapses.
      */
     fun buildCalendarGrid(
-        offset: Int,
+        month: YearMonth,
         startOfWeek: Int,
         summariesByDate: Map<String, JSONArray> = emptyMap()
     ): ArrayList<JSONObject> {
+        val normalizedStart = if (startOfWeek in 1..7) startOfWeek else DEFAULT_START_OF_WEEK
         val days = ArrayList<JSONObject>()
         try {
-            val cal = Calendar.getInstance()
-            cal.set(Calendar.DAY_OF_MONTH, 1)
-            if (offset != 0) {
-                cal.add(Calendar.MONTH, offset)
-            }
+            val cal = month.toFirstDayCalendar()
             val targetMonth = cal.get(Calendar.MONTH)
 
             val javaDayOfWeek = cal.get(Calendar.DAY_OF_WEEK) // 1=Sun, 2=Mon...
             val dayOfWeekNormalized = if (javaDayOfWeek == Calendar.SUNDAY) 7 else javaDayOfWeek - 1 // 1=Mon, ..., 7=Sun
-            val diff = (dayOfWeekNormalized - startOfWeek + 7) % 7
+            val diff = (dayOfWeekNormalized - normalizedStart + 7) % 7
             cal.add(Calendar.DAY_OF_MONTH, -diff)
 
-            val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
             for (row in 0 until 6) {
                 val weekObj = JSONObject().apply {
                     put("isWeekNumber", true)
@@ -276,7 +498,7 @@ object FullCalendarWidgetUtils {
                 days.add(weekObj)
 
                 for (col in 0 until 7) {
-                    val dateStr = dateFormat.format(cal.time)
+                    val dateStr = WeekViewRenderer.dayKey(cal)
                     val dayObj = JSONObject().apply {
                         put("isWeekNumber", false)
                         put("date", dateStr)
@@ -290,33 +512,37 @@ object FullCalendarWidgetUtils {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error building calendar grid (offset=$offset, startOfWeek=$startOfWeek). Generating fallback grid.", e)
+            Log.e(TAG, "Error building calendar grid (month=$month, startOfWeek=$normalizedStart). Generating fallback grid.", e)
             if (days.size < 48) {
                 days.clear()
-                buildEmptyFallbackGrid(days, offset, startOfWeek)
+                buildEmptyFallbackGrid(days, month, normalizedStart)
             }
         }
         return days
     }
 
+    /**
+     * Builds a 6-row by 7-column calendar grid for the month [offset] months from today.
+     */
+    fun buildCalendarGrid(
+        offset: Int,
+        startOfWeek: Int,
+        summariesByDate: Map<String, JSONArray> = emptyMap()
+    ): ArrayList<JSONObject> = buildCalendarGrid(YearMonth.current().plusMonths(offset), startOfWeek, summariesByDate)
+
     private fun buildEmptyFallbackGrid(
         days: ArrayList<JSONObject>,
-        offset: Int,
+        month: YearMonth,
         startOfWeek: Int
     ) {
         try {
-            val cal = Calendar.getInstance()
-            cal.set(Calendar.DAY_OF_MONTH, 1)
-            if (offset != 0) {
-                cal.add(Calendar.MONTH, offset)
-            }
+            val cal = month.toFirstDayCalendar()
             val targetMonth = cal.get(Calendar.MONTH)
             val javaDayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
             val dayOfWeekNormalized = if (javaDayOfWeek == Calendar.SUNDAY) 7 else javaDayOfWeek - 1
             val diff = (dayOfWeekNormalized - startOfWeek + 7) % 7
             cal.add(Calendar.DAY_OF_MONTH, -diff)
 
-            val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
             for (row in 0 until 6) {
                 days.add(JSONObject().apply {
                     put("isWeekNumber", true)
@@ -325,7 +551,7 @@ object FullCalendarWidgetUtils {
                 for (col in 0 until 7) {
                     days.add(JSONObject().apply {
                         put("isWeekNumber", false)
-                        put("date", dateFormat.format(cal.time))
+                        put("date", WeekViewRenderer.dayKey(cal))
                         put("day", cal.get(Calendar.DAY_OF_MONTH))
                         put("isCurrentMonth", cal.get(Calendar.MONTH) == targetMonth)
                         put("summaries", JSONArray())

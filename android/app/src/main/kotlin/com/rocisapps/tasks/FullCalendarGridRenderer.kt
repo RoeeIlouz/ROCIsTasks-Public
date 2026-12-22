@@ -235,7 +235,7 @@ object FullCalendarGridRenderer {
         appWidgetId: Int,
         heightDp: Int
     ): List<RemoteViews> {
-        val offset = FullCalendarWidgetUtils.monthOffset(widgetData, appWidgetId)
+        val month = FullCalendarWidgetUtils.displayedMonth(widgetData, appWidgetId)
         val startOfWeek = widgetData.getInt(
             FullCalendarWidgetUtils.PREF_START_OF_WEEK, FullCalendarWidgetUtils.DEFAULT_START_OF_WEEK
         )
@@ -245,7 +245,7 @@ object FullCalendarGridRenderer {
         val weekendHighlight = widgetData.getBoolean(FullCalendarWidgetUtils.PREF_WEEKEND_HIGHLIGHT, true)
         val selectedDate = widgetData.getString(FullCalendarWidgetUtils.PREF_SELECTED_DATE, "") ?: ""
 
-        val grid = FullCalendarWidgetUtils.buildCalendarGrid(offset, startOfWeek, loadSummariesByDate(widgetData))
+        val grid = FullCalendarWidgetUtils.buildCalendarGrid(month, startOfWeek, loadSummariesByDate(widgetData))
         val today = Calendar.getInstance()
         val todayStr = String.format(
             java.util.Locale.US, "%04d-%02d-%02d",
@@ -275,7 +275,9 @@ object FullCalendarGridRenderer {
             val firstDay = days[0].optString("date", "")
             val weekOffset = WeekViewRenderer.weekOffset(firstDay, startOfWeek)
             val opensWeek = weekOffset != null && weekOffset in WeekViewPanel.MIN_OFFSET..WeekViewPanel.MAX_OFFSET
-            views.setTextColor(R.id.widget_full_week_num_text, if (opensWeek) palette.primary else palette.onSurfaceFaded)
+            WidgetStyle.setTextColor(views, R.id.widget_full_week_num_text, palette) {
+                if (opensWeek) it.primary else it.onSurfaceFaded
+            }
             if (showWeekNumbers && opensWeek) {
                 views.setOnClickPendingIntent(
                     R.id.widget_full_week_num_root,
@@ -315,25 +317,25 @@ object FullCalendarGridRenderer {
         views.setViewVisibility(ids.fill, if (isToday) View.VISIBLE else View.GONE)
         views.setViewVisibility(ids.stroke, if (isSelected) View.VISIBLE else View.GONE)
         if (isToday) {
-            views.setInt(ids.fill, "setColorFilter", palette.primary)
-            views.setInt(ids.fill, "setImageAlpha", 0x1A)
+            WidgetStyle.tintAlpha(views, ids.fill, palette, { it.primary }, 0x1A)
         }
-        if (isSelected) views.setInt(ids.stroke, "setColorFilter", palette.primary)
+        if (isSelected) {
+            WidgetStyle.tint(views, palette, { it.primary }, ids.stroke)
+        }
 
         val weekday = weekdayOf(dateStr)
-        val textColor = when {
-            isToday || isSelected -> palette.primary
-            !isCurrentMonth -> palette.onSurfaceFaded
-            weekendHighlight && weekday == Calendar.SUNDAY -> FullCalendarWidgetUtils.SUNDAY_COLOR
-            weekendHighlight && weekday == Calendar.SATURDAY -> FullCalendarWidgetUtils.SATURDAY_COLOR
-            else -> palette.onSurface
-        }
         val label = SpannableString(day.optInt("day", 1).toString())
         if (isToday || isSelected) {
             label.setSpan(StyleSpan(Typeface.BOLD), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         views.setTextViewText(ids.text, label)
-        views.setTextColor(ids.text, textColor)
+        when {
+            isToday || isSelected -> WidgetStyle.setTextColor(views, ids.text, palette) { it.primary }
+            !isCurrentMonth -> WidgetStyle.setTextColor(views, ids.text, palette) { it.onSurfaceFaded }
+            weekendHighlight && weekday == Calendar.SUNDAY -> views.setTextColor(ids.text, FullCalendarWidgetUtils.SUNDAY_COLOR)
+            weekendHighlight && weekday == Calendar.SATURDAY -> views.setTextColor(ids.text, FullCalendarWidgetUtils.SATURDAY_COLOR)
+            else -> WidgetStyle.setTextColor(views, ids.text, palette) { it.onSurface }
+        }
 
         // Markers
         val summaries = day.optJSONArray("summaries") ?: JSONArray()
@@ -343,13 +345,17 @@ object FullCalendarGridRenderer {
             val (box, fill, stroke) = ids.pills[i]
             if (showPills && i < count) {
                 val summary = summaries.getJSONObject(i)
-                val color = parseColor(summary.optString("color", ""), palette.primary)
-                views.setInt(fill, "setColorFilter", color)
-                views.setInt(fill, "setImageAlpha", 0x26) // 15% fill
-                views.setInt(stroke, "setColorFilter", color)
-                views.setInt(stroke, "setImageAlpha", 0x59) // 35% border
+                val explicit = parseColorOrNull(summary.optString("color", ""))
+                if (explicit != null) {
+                    WidgetStyle.tintAlpha(views, fill, explicit, 0x26) // 15% fill
+                    WidgetStyle.tintAlpha(views, stroke, explicit, 0x59) // 35% border
+                    views.setTextColor(ids.pillTexts[i], explicit)
+                } else {
+                    WidgetStyle.tintAlpha(views, fill, palette, { it.primary }, 0x26)
+                    WidgetStyle.tintAlpha(views, stroke, palette, { it.primary }, 0x59)
+                    WidgetStyle.setTextColor(views, ids.pillTexts[i], palette) { it.primary }
+                }
                 views.setTextViewText(ids.pillTexts[i], summary.optString("text", ""))
-                views.setTextColor(ids.pillTexts[i], color)
                 views.setViewVisibility(box, View.VISIBLE)
             } else {
                 views.setViewVisibility(box, View.GONE)
@@ -359,13 +365,17 @@ object FullCalendarGridRenderer {
         if (count > maxPills) {
             views.setViewVisibility(ids.dots, View.VISIBLE)
             for (k in 0..2) {
-                val color = parseColor(summaries.getJSONObject(k).optString("color", ""), palette.primary)
-                views.setInt(ids.dotIds[k], "setColorFilter", color)
+                val explicit = parseColorOrNull(summaries.getJSONObject(k).optString("color", ""))
+                if (explicit != null) {
+                    WidgetStyle.tint(views, explicit, ids.dotIds[k])
+                } else {
+                    WidgetStyle.tint(views, palette, { it.primary }, ids.dotIds[k])
+                }
                 views.setViewVisibility(ids.dotIds[k], View.VISIBLE)
             }
             if (count > 3) {
                 views.setTextViewText(ids.more, "+${count - 3}")
-                views.setTextColor(ids.more, palette.onSurfaceMuted)
+                WidgetStyle.setTextColor(views, ids.more, palette) { it.onSurfaceMuted }
                 views.setViewVisibility(ids.more, View.VISIBLE)
             } else {
                 views.setViewVisibility(ids.more, View.GONE)
@@ -394,12 +404,12 @@ object FullCalendarGridRenderer {
         0
     }
 
-    private fun parseColor(hex: String, fallback: Int): Int {
-        if (hex.isEmpty()) return fallback
+    private fun parseColorOrNull(hex: String): Int? {
+        if (hex.isEmpty()) return null
         return try {
             (Color.parseColor(hex) and 0x00FFFFFF) or (0xFF shl 24)
         } catch (_: Exception) {
-            fallback
+            null
         }
     }
 }

@@ -17,6 +17,7 @@ import org.json.JSONArray
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -45,7 +46,7 @@ object WeekViewRenderer {
     private const val ALL_DAY_ROW_DP = 14f
     private const val MIN_BLOCK_MINUTES = 30
     // Keeps the bitmap well under the RemoteViews bitmap memory limit.
-    private const val MAX_PIXELS = 1_000_000f
+    const val MAX_PIXELS = 1_000_000f
 
     data class Item(
         val type: String,
@@ -62,32 +63,74 @@ object WeekViewRenderer {
     private data class Lane(val lane: Int, val lanes: Int)
 
     private val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
-    private val keyFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
-    fun dayKey(cal: Calendar): String = keyFormat.format(cal.time)
+    fun dayKey(cal: Calendar): String = String.format(
+        Locale.US, "%04d-%02d-%02d",
+        cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH)
+    )
 
-    /** Midnight of the first day of the week [offset] weeks from this one. */
-    fun weekStart(offset: Int, startOfWeek: Int): Calendar {
-        val cal = Calendar.getInstance()
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-        val isoDay = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1 // 1=Mon .. 7=Sun
-        cal.add(Calendar.DAY_OF_YEAR, -((isoDay - startOfWeek + 7) % 7) + offset * 7)
+    /** Parses an ISO yyyy-MM-dd date string into midnight in [timeZone], or null if invalid. */
+    fun parseDayKey(dateKey: String?, timeZone: TimeZone = TimeZone.getDefault()): Calendar? {
+        if (dateKey == null) return null
+        val parts = dateKey.split("-")
+        if (parts.size != 3 || parts[0].length != 4 || parts[1].length != 2 || parts[2].length != 2) return null
+        val year = parts[0].toIntOrNull() ?: return null
+        val month = parts[1].toIntOrNull() ?: return null
+        val day = parts[2].toIntOrNull() ?: return null
+        if (month !in 1..12 || day !in 1..31) return null
+        val cal = Calendar.getInstance(timeZone).apply {
+            clear()
+            set(year, month - 1, day)
+        }
+        if (cal.get(Calendar.YEAR) != year ||
+            cal.get(Calendar.MONTH) != month - 1 ||
+            cal.get(Calendar.DAY_OF_MONTH) != day
+        ) return null
         return cal
     }
 
-    /** How many weeks from this one the day [dateKey] (yyyy-MM-dd) falls in, or null if it isn't a date. */
-    fun weekOffset(dateKey: String, startOfWeek: Int): Int? {
-        val parts = dateKey.split("-").map { it.toIntOrNull() ?: return null }
-        if (parts.size != 3) return null
-        val day = Calendar.getInstance().apply {
+    /** Midnight of the first day of the week containing [date], respecting [startOfWeek] (1=Mon .. 7=Sun). */
+    fun weekStartFor(date: Calendar, startOfWeek: Int): Calendar {
+        val normalizedStart = if (startOfWeek in 1..7) startOfWeek else FullCalendarWidgetUtils.DEFAULT_START_OF_WEEK
+        val cal = Calendar.getInstance(date.timeZone).apply {
             clear()
-            set(parts[0], parts[1] - 1, parts[2])
+            set(date.get(Calendar.YEAR), date.get(Calendar.MONTH), date.get(Calendar.DAY_OF_MONTH))
         }
+        val isoDay = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1 // 1=Mon .. 7=Sun
+        cal.add(Calendar.DAY_OF_YEAR, -((isoDay - normalizedStart + 7) % 7))
+        return cal
+    }
+
+    /** Midnight of the first day of the week [offset] weeks from [today]. */
+    fun weekStart(offset: Int, startOfWeek: Int, today: Calendar = Calendar.getInstance()): Calendar =
+        weekStartFor(today, startOfWeek).apply { add(Calendar.DAY_OF_YEAR, offset * 7) }
+
+    /**
+     * Aligns [anchor] to [startOfWeek] and clamps it to the agenda data window
+     * ([minOffset]..[maxOffset] weeks from [today]).
+     */
+    fun clampWeekStart(
+        anchor: Calendar,
+        startOfWeek: Int,
+        minOffset: Int = WeekViewPanel.MIN_OFFSET,
+        maxOffset: Int = WeekViewPanel.MAX_OFFSET,
+        today: Calendar = Calendar.getInstance()
+    ): Calendar {
+        val aligned = weekStartFor(anchor, startOfWeek)
+        val current = weekStartFor(today, startOfWeek)
         // Rounded: a DST change makes one of the days 23 or 25 hours long.
-        val days = ((day.timeInMillis - weekStart(0, startOfWeek).timeInMillis) / 86_400_000.0).roundToInt()
+        val days = ((aligned.timeInMillis - current.timeInMillis) / 86_400_000.0).roundToInt()
+        val offset = Math.floorDiv(days, 7)
+        val clamped = offset.coerceIn(minOffset, maxOffset)
+        return if (clamped == offset) aligned else current.apply { add(Calendar.DAY_OF_YEAR, clamped * 7) }
+    }
+
+    /** How many weeks from [today]'s week the day [dateKey] (yyyy-MM-dd) falls in, or null if it isn't a date. */
+    fun weekOffset(dateKey: String, startOfWeek: Int, today: Calendar = Calendar.getInstance()): Int? {
+        val day = parseDayKey(dateKey, today.timeZone) ?: return null
+        val currentWeekStart = weekStartFor(today, startOfWeek)
+        // Rounded: a DST change makes one of the days 23 or 25 hours long.
+        val days = ((day.timeInMillis - currentWeekStart.timeInMillis) / 86_400_000.0).roundToInt()
         return Math.floorDiv(days, 7)
     }
 
@@ -143,10 +186,11 @@ object WeekViewRenderer {
         use24h: Boolean,
         widthDp: Float,
         heightDp: Float,
-        density: Float
+        density: Float,
+        maxPixels: Float = MAX_PIXELS
     ): Bitmap? {
         if (widthDp <= TIME_AXIS_DP || heightDp <= HEADER_DP) return null
-        val scale = min(1f, sqrt(MAX_PIXELS / (widthDp * heightDp * density * density)))
+        val scale = min(1f, sqrt(maxPixels / (widthDp * heightDp * density * density)))
         val d = density * scale
         val w = (widthDp * d).toInt().coerceAtLeast(1)
         val h = (heightDp * d).toInt().coerceAtLeast(1)

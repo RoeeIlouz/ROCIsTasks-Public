@@ -163,13 +163,14 @@ class TimelineAgendaWidgetFactory(private val context: Context) : RemoteViewsSer
         try {
             views.setTextViewText(R.id.widget_timeline_section_day, row.dayLabel)
             // "Today" reads in the accent, other days muted (like the app's day header).
-            views.setTextColor(R.id.widget_timeline_section_day, if (row.isToday) palette.primary else palette.onSurfaceMuted)
+            WidgetStyle.setTextColor(views, R.id.widget_timeline_section_day, palette) {
+                if (row.isToday) it.primary else it.onSurfaceMuted
+            }
             views.setTextViewText(R.id.widget_timeline_section_date, row.dateLabel)
-            views.setTextColor(R.id.widget_timeline_section_date, palette.onSurfaceMuted)
-            views.setInt(
-                R.id.widget_timeline_section_line, "setBackgroundColor",
-                WidgetStyle.withAlpha(if (row.isToday) palette.primary else palette.onSurface, 0x1F)
-            )
+            WidgetStyle.setTextColor(views, R.id.widget_timeline_section_date, palette) { it.onSurfaceMuted }
+            WidgetStyle.setBackgroundColor(views, R.id.widget_timeline_section_line, palette) {
+                WidgetStyle.withAlpha(if (row.isToday) it.primary else it.onSurface, 0x1F)
+            }
             if (row.dayKey.isNotEmpty()) {
                 views.setOnClickFillInIntent(
                     R.id.widget_timeline_section_root,
@@ -191,20 +192,20 @@ class TimelineAgendaWidgetFactory(private val context: Context) : RemoteViewsSer
             val rawTime = item.optString("timeDisplay", "")
             val isAllDay = item.optBoolean("isAllDay", false)
             val timeDisplay = if (isAllDay) WidgetLocaleHelper.getAllDayText(locale) else rawTime
-            val accent = WidgetStyle.parseColor(item.optString("category_color", ""), palette.primary)
+            val explicitAccent = WidgetStyle.parseColor(item.optString("category_color", ""), 0)
 
             // Tile: a faint onSurface wash on the card, like the app's list tiles.
-            WidgetStyle.applyTile(views, R.id.widget_timeline_item_fill, palette.onSurface, if (palette.isDark) 0x14 else 0x0D)
-            WidgetStyle.applyAccent(views, R.id.widget_timeline_color_strip, item, accent)
+            WidgetStyle.applyRowTile(views, R.id.widget_timeline_item_fill, palette)
+            WidgetStyle.applyAccent(views, R.id.widget_timeline_color_strip, item, palette)
 
             views.setTextViewText(R.id.widget_timeline_item_title, item.optString("title", ""))
-            views.setTextColor(R.id.widget_timeline_item_title, palette.onSurface)
+            WidgetStyle.setTextColor(views, R.id.widget_timeline_item_title, palette) { it.onSurface }
             views.setTextViewText(R.id.widget_timeline_time, timeDisplay)
             views.setViewVisibility(R.id.widget_timeline_time, if (timeDisplay.isEmpty()) View.GONE else View.VISIBLE)
             // For events the subtitle repeats the time (or "All day") when there is no location.
             val meta = if (subtitle == rawTime) "" else subtitle
             views.setTextViewText(R.id.widget_timeline_subtitle, meta)
-            views.setTextColor(R.id.widget_timeline_subtitle, palette.onSurfaceMuted)
+            WidgetStyle.setTextColor(views, R.id.widget_timeline_subtitle, palette) { it.onSurfaceMuted }
 
             val day = item.optString("dateOnly", "").ifEmpty { dayKey }
 
@@ -216,7 +217,7 @@ class TimelineAgendaWidgetFactory(private val context: Context) : RemoteViewsSer
                     R.id.widget_timeline_check,
                     if (done) R.drawable.ic_widget_check_on else R.drawable.ic_widget_check_off
                 )
-                views.setInt(R.id.widget_timeline_check, "setColorFilter", if (done) palette.primary else palette.onSurfaceMuted)
+                WidgetStyle.tint(views, palette, { if (done) it.primary else it.onSurfaceMuted }, R.id.widget_timeline_check)
                 if (id.isNotEmpty()) {
                     views.setOnClickFillInIntent(
                         R.id.widget_timeline_check,
@@ -228,7 +229,11 @@ class TimelineAgendaWidgetFactory(private val context: Context) : RemoteViewsSer
                 val minutes = if (item.has("sortMinutes")) item.optInt("sortMinutes") else -1
                 val overdue = !done && day.isNotEmpty() &&
                     (day < todayKey || (day == todayKey && minutes >= 0 && minutes < nowMinutes))
-                views.setTextColor(R.id.widget_timeline_time, if (overdue) WidgetStyle.PRIORITY_HIGH else palette.primary)
+                if (overdue) {
+                    views.setTextColor(R.id.widget_timeline_time, WidgetStyle.PRIORITY_HIGH)
+                } else {
+                    WidgetStyle.setTextColor(views, R.id.widget_timeline_time, palette) { it.primary }
+                }
 
                 val priority = item.optString("priority", "")
                 val priorityColor = WidgetStyle.priorityColor(priority)
@@ -251,9 +256,13 @@ class TimelineAgendaWidgetFactory(private val context: Context) : RemoteViewsSer
             } else {
                 views.setViewVisibility(R.id.widget_timeline_check, View.GONE)
                 views.setViewVisibility(R.id.widget_timeline_event_icon, View.VISIBLE)
-                views.setInt(R.id.widget_timeline_event_icon, "setColorFilter", accent)
+                if (explicitAccent != 0) {
+                    WidgetStyle.tint(views, explicitAccent, R.id.widget_timeline_event_icon)
+                } else {
+                    WidgetStyle.tint(views, palette, { it.primary }, R.id.widget_timeline_event_icon)
+                }
                 views.setViewVisibility(R.id.widget_timeline_badge_box, View.GONE)
-                views.setTextColor(R.id.widget_timeline_time, palette.primary)
+                WidgetStyle.setTextColor(views, R.id.widget_timeline_time, palette) { it.primary }
 
                 // Events open the in-app calendar on their day.
                 val uri = if (day.isNotEmpty()) "rocistasks://calendar?date=$day" else "rocistasks://calendar"

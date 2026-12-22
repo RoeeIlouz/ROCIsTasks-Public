@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_fill"
-            android:tint="#FFF5F2FA" />
+            android:tint="#FFF5F2FA" android:tintMode="src_in" />
 
     <ImageView
         android:id="@+id/widget_up_next_card_stroke"
@@ -20,7 +20,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_stroke"
-            android:tint="#1F6366F1" />
+            android:tint="#1F6366F1" android:tintMode="src_in" />
 
     <LinearLayout
         android:id="@+id/widget_up_next_main"
@@ -44,7 +44,7 @@
             android:focusable="true"
             android:padding="9dp"
             android:src="@drawable/ic_widget_check_off"
-            android:tint="#B31B1B21" />
+            android:tint="#B31B1B21" android:tintMode="src_in" />
 
         <ImageView
             android:id="@+id/widget_up_next_event_icon"
@@ -53,7 +53,7 @@
             android:contentDescription="Event"
             android:padding="10dp"
             android:src="@drawable/ic_widget_event"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <ImageView
@@ -63,7 +63,7 @@
             android:contentDescription="All caught up"
             android:padding="8dp"
             android:src="@drawable/ic_widget_check_on"
-            android:tint="#FF6366F1"
+            android:tint="#FF6366F1" android:tintMode="src_in"
             android:visibility="gone" />
 
         <LinearLayout
@@ -125,7 +125,7 @@
                 android:layout_height="match_parent"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_chip_fill"
-            android:tint="#1F6366F1" />
+            android:tint="#1F6366F1" android:tintMode="src_in" />
 
             <TextView android:textColor="#FF1B1B21"
                 android:id="@+id/widget_up_next_time_badge"
@@ -151,7 +151,7 @@
             android:focusable="true"
             android:padding="6dp"
             android:src="@drawable/ic_add"
-            android:tint="#FF1B1B21"
+            android:tint="#FF1B1B21" android:tintMode="src_in"
             android:visibility="gone" />
     </LinearLayout>
 

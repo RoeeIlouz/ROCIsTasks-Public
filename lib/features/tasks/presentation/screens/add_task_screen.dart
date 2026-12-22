@@ -13,6 +13,7 @@ import 'package:rocis_tasks/core/services/auth_service.dart';
 import 'package:rocis_tasks/core/services/validation_service.dart';
 import 'package:rocis_tasks/core/services/error_service.dart';
 import 'package:rocis_tasks/core/validation/validators.dart';
+import 'package:rocis_tasks/features/tasks/services/due_date_defaults.dart';
 import 'package:rocis_tasks/features/tasks/services/nlp_service.dart';
 import 'package:rocis_tasks/features/tasks/domain/services/task_recurrence_service.dart';
 import 'package:rocis_tasks/features/tasks/presentation/widgets/recurrence_picker_sheet.dart';
@@ -184,13 +185,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         });
       } else {
         setState(() {
-          _selectedDate = DateTime(
-            pickedDate.year,
-            pickedDate.month,
-            pickedDate.day,
-            12,
-            0,
-          );
+          _selectedDate = DueDateDefaults.forDay(pickedDate, DateTime.now());
         });
       }
     }
@@ -348,39 +343,14 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     HapticFeedback.lightImpact();
   }
 
-  DateTime _getQuickDateToday() {
-    final now = DateTime.now();
-    if (now.hour >= 18) {
-      return DateTime(now.year, now.month, now.day, 23, 59);
-    }
-    return DateTime(now.year, now.month, now.day, 18, 0);
-  }
+  DateTime _getQuickDateToday() => DueDateDefaults.today(DateTime.now());
 
-  DateTime _getQuickDateTomorrow() {
-    final now = DateTime.now();
-    final tomorrow = now.add(const Duration(days: 1));
-    return DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9, 0);
-  }
+  DateTime _getQuickDateTomorrow() => DueDateDefaults.tomorrow(DateTime.now());
 
-  DateTime _getQuickDateThisWeekend() {
-    final now = DateTime.now();
-    int daysUntilSaturday = (DateTime.saturday - now.weekday) % 7;
-    if (daysUntilSaturday == 0 && now.hour >= 12) {
-      daysUntilSaturday = 1;
-    }
-    final weekendDay = now.add(Duration(days: daysUntilSaturday));
-    return DateTime(weekendDay.year, weekendDay.month, weekendDay.day, 10, 0);
-  }
+  DateTime _getQuickDateThisWeekend() =>
+      DueDateDefaults.thisWeekend(DateTime.now());
 
-  DateTime _getQuickDateNextWeek() {
-    final now = DateTime.now();
-    int daysUntilNextMonday = (DateTime.monday - now.weekday + 7) % 7;
-    if (daysUntilNextMonday == 0) {
-      daysUntilNextMonday = 7;
-    }
-    final nextMonday = now.add(Duration(days: daysUntilNextMonday));
-    return DateTime(nextMonday.year, nextMonday.month, nextMonday.day, 9, 0);
-  }
+  DateTime _getQuickDateNextWeek() => DueDateDefaults.nextWeek(DateTime.now());
 
   bool _isSameDay(DateTime? a, DateTime? b) {
     if (a == null || b == null) return false;

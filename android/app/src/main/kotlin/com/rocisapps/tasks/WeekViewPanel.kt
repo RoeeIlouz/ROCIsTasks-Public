@@ -5,7 +5,9 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
@@ -39,7 +41,7 @@ object WeekViewPanel {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int,
         widgetData: SharedPreferences,
-        weekOffset: Int,
+        weekStart: Calendar,
         prev: PendingIntent,
         next: PendingIntent,
         thisWeek: PendingIntent,
@@ -54,40 +56,71 @@ object WeekViewPanel {
         WidgetStyle.applyCard(views, palette, R.id.widget_week_card_fill, R.id.widget_week_card_stroke)
         WidgetStyle.applyDirection(views, R.id.widget_week_root, locale)
         WidgetStyle.tint(
-            views, palette.onSurface,
+            views, palette, { it.onSurface },
             R.id.widget_week_prev, R.id.widget_week_next, R.id.widget_week_jump_btn, R.id.widget_week_add_btn,
             R.id.widget_week_back_btn
         )
 
         // 2. Header: the week's date range, "This week" or its month.
-        val offset = weekOffset.coerceIn(MIN_OFFSET, MAX_OFFSET)
         val startOfWeek = widgetData.getInt(FullCalendarWidgetUtils.PREF_START_OF_WEEK, FullCalendarWidgetUtils.DEFAULT_START_OF_WEEK)
-        val weekStart = WeekViewRenderer.weekStart(offset, startOfWeek)
-        val weekEnd = (weekStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 6) }
-        views.setTextViewText(R.id.widget_week_title, rangeTitle(context, weekStart, weekEnd, locale))
-        views.setTextColor(R.id.widget_week_title, palette.onSurface)
+        val clampedStart = WeekViewRenderer.clampWeekStart(weekStart, startOfWeek)
+        val isCurrentWeek = WeekViewRenderer.dayKey(clampedStart) ==
+            WeekViewRenderer.dayKey(WeekViewRenderer.weekStart(0, startOfWeek))
+        val weekEnd = (clampedStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 6) }
+        views.setTextViewText(R.id.widget_week_title, rangeTitle(context, clampedStart, weekEnd, locale))
+        WidgetStyle.setTextColor(views, R.id.widget_week_title, palette) { it.onSurface }
         views.setTextViewText(
             R.id.widget_week_subtitle,
-            if (offset == 0) WidgetLocaleHelper.getThisWeekText(locale) else WidgetLocaleHelper.getMonthYearTitle(weekStart, locale)
+            if (isCurrentWeek) WidgetLocaleHelper.getThisWeekText(locale) else WidgetLocaleHelper.getMonthYearTitle(clampedStart, locale)
         )
         // "This week" reads in the accent, other weeks muted (like the app's day header).
-        views.setTextColor(R.id.widget_week_subtitle, if (offset == 0) palette.primary else palette.onSurfaceMuted)
+        WidgetStyle.setTextColor(views, R.id.widget_week_subtitle, palette) {
+            if (isCurrentWeek) it.primary else it.onSurfaceMuted
+        }
 
         // 3. The timetable, sized to the widget so text isn't stretched.
         val dayKeys = (0..6).map { i ->
-            WeekViewRenderer.dayKey((weekStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, i) })
+            WeekViewRenderer.dayKey((clampedStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, i) })
         }
-        val items = WeekViewRenderer.loadItems(
-            widgetData.getString("today_agenda_data", "[]") ?: "[]", dayKeys, palette.primary
-        ).filter { includeType(it.type) }
+        val agendaJson = widgetData.getString("today_agenda_data", "[]") ?: "[]"
+        val use24h = widgetData.getBoolean("use_24h_format", false)
         val (widthDp, heightDp) = widgetSizeDp(context, appWidgetManager, appWidgetId)
-        val bitmap = WeekViewRenderer.render(
-            items, weekStart, offset == 0, palette, locale, startOfWeek,
-            widgetData.getBoolean("use_24h_format", false),
-            (widthDp - PAD_H_DP).toFloat(), (heightDp - CHROME_V_DP).toFloat(),
-            context.resources.displayMetrics.density
-        )
-        if (bitmap != null) views.setImageViewBitmap(R.id.widget_week_grid, bitmap)
+        val gridWidthDp = (widthDp - PAD_H_DP).toFloat()
+        val gridHeightDp = (heightDp - CHROME_V_DP).toFloat()
+        val density = context.resources.displayMetrics.density
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && palette.followsSystem) {
+            val lightItems = WeekViewRenderer.loadItems(agendaJson, dayKeys, palette.light.primary)
+                .filter { includeType(it.type) }
+            val darkItems = WeekViewRenderer.loadItems(agendaJson, dayKeys, palette.dark.primary)
+                .filter { includeType(it.type) }
+            // Halve the per-bitmap pixel budget so the day/night pair stays within the single-bitmap cap.
+            val halfBudget = WeekViewRenderer.MAX_PIXELS / 2f
+            val lightBitmap = WeekViewRenderer.render(
+                lightItems, clampedStart, isCurrentWeek, palette.forMode(palette.light), locale, startOfWeek,
+                use24h, gridWidthDp, gridHeightDp, density, maxPixels = halfBudget
+            )
+            val darkBitmap = WeekViewRenderer.render(
+                darkItems, clampedStart, isCurrentWeek, palette.forMode(palette.dark), locale, startOfWeek,
+                use24h, gridWidthDp, gridHeightDp, density, maxPixels = halfBudget
+            )
+            if (lightBitmap != null && darkBitmap != null) {
+                views.setIcon(
+                    R.id.widget_week_grid, "setImageIcon",
+                    Icon.createWithBitmap(lightBitmap), Icon.createWithBitmap(darkBitmap)
+                )
+            } else {
+                val fallback = if (palette.isDark) darkBitmap else lightBitmap
+                if (fallback != null) views.setImageViewBitmap(R.id.widget_week_grid, fallback)
+            }
+        } else {
+            val items = WeekViewRenderer.loadItems(agendaJson, dayKeys, palette.primary)
+                .filter { includeType(it.type) }
+            val bitmap = WeekViewRenderer.render(
+                items, clampedStart, isCurrentWeek, palette, locale, startOfWeek,
+                use24h, gridWidthDp, gridHeightDp, density
+            )
+            if (bitmap != null) views.setImageViewBitmap(R.id.widget_week_grid, bitmap)
+        }
 
         // 4. Taps: a day opens the in-app calendar on it, the title on the week's first day.
         for (col in 0..6) {

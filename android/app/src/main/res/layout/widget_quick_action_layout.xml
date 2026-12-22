@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_fill"
-            android:tint="#FFF5F2FA" />
+            android:tint="#FFF5F2FA" android:tintMode="src_in" />
 
     <ImageView
         android:id="@+id/widget_quick_card_stroke"
@@ -20,7 +20,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_stroke"
-            android:tint="#1F6366F1" />
+            android:tint="#1F6366F1" android:tintMode="src_in" />
 
     <LinearLayout
         android:id="@+id/widget_quick_action_main"
@@ -121,7 +121,7 @@
                     android:layout_height="match_parent"
                     android:scaleType="fitXY"
                     android:src="@drawable/widget_item_fill"
-            android:tint="#0D1B1B21" />
+            android:tint="#0D1B1B21" android:tintMode="src_in" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -136,7 +136,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:src="@drawable/ic_add"
-            android:tint="#FF1B1B21" />
+            android:tint="#FF1B1B21" android:tintMode="src_in" />
 
                     <TextView android:textColor="#FF1B1B21"
                         android:id="@+id/widget_quick_btn_add_text"
@@ -168,7 +168,7 @@
                     android:layout_height="match_parent"
                     android:scaleType="fitXY"
                     android:src="@drawable/widget_item_fill"
-            android:tint="#0D1B1B21" />
+            android:tint="#0D1B1B21" android:tintMode="src_in" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -184,7 +184,7 @@
                         android:layout_height="22dp"
                         android:padding="1dp"
                         android:src="@drawable/ic_today_24"
-            android:tint="#FF1B1B21" />
+            android:tint="#FF1B1B21" android:tintMode="src_in" />
 
                     <TextView android:textColor="#FF1B1B21"
                         android:id="@+id/widget_quick_btn_cal_text"

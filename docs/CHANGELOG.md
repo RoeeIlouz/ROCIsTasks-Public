@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1+129] - 2026-12-22
+
+### Added
+- Categories have 23 new icons and 10 new colors.
+
+### Changed
+- Widgets switch between light and dark right away.
+- Tasks added without a time get the same default everywhere: 6 PM today, 9 AM on later days.
+
+### Fixed
+- Widgets open on the current month or week, and Month & Agenda shows the right day's tasks.
+- Completing a task from a widget no longer flashes the screen.
+- No more black flash when the app starts.
+
 ## [1.0.1+128] - 2026-12-21
 
 ### Added

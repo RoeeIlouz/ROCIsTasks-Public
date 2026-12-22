@@ -7,6 +7,7 @@ import 'package:rocis_tasks/core/utils/app_date_formats.dart';
 import 'package:rocis_tasks/features/tasks/domain/models/task.dart';
 import 'package:rocis_tasks/features/categories/domain/models/category.dart';
 import 'package:rocis_tasks/features/tasks/presentation/providers/task_provider.dart';
+import 'package:rocis_tasks/features/tasks/services/due_date_defaults.dart';
 import 'package:rocis_tasks/features/tasks/services/nlp_service.dart';
 import 'package:rocis_tasks/features/tasks/presentation/screens/add_task_screen.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
@@ -214,7 +215,9 @@ class _QuickAddTaskBottomSheetState extends State<QuickAddTaskBottomSheet> {
         context: context,
         initialTime: _selectedDate != null
             ? TimeOfDay.fromDateTime(_selectedDate!)
-            : const TimeOfDay(hour: NlpService.defaultDueHour, minute: 0),
+            : TimeOfDay.fromDateTime(
+                DueDateDefaults.forDay(pickedDate, DateTime.now()),
+              ),
       );
 
       setState(() {
@@ -227,13 +230,7 @@ class _QuickAddTaskBottomSheetState extends State<QuickAddTaskBottomSheet> {
             pickedTime.minute,
           );
         } else {
-          _selectedDate = DateTime(
-            pickedDate.year,
-            pickedDate.month,
-            pickedDate.day,
-            NlpService.defaultDueHour,
-            0,
-          );
+          _selectedDate = DueDateDefaults.forDay(pickedDate, DateTime.now());
         }
       });
       HapticFeedback.lightImpact();
@@ -504,13 +501,8 @@ class _QuickAddTaskBottomSheetState extends State<QuickAddTaskBottomSheet> {
                                   ),
                               onTap: () {
                                 setState(() {
-                                  final now = DateTime.now();
-                                  _selectedDate = DateTime(
-                                    now.year,
-                                    now.month,
-                                    now.day,
-                                    NlpService.defaultDueHour,
-                                    0,
+                                  _selectedDate = DueDateDefaults.today(
+                                    DateTime.now(),
                                   );
                                 });
                                 HapticUtils.throttledLightImpact();
@@ -531,15 +523,8 @@ class _QuickAddTaskBottomSheetState extends State<QuickAddTaskBottomSheet> {
                                   ),
                               onTap: () {
                                 setState(() {
-                                  final tom = DateTime.now().add(
-                                    const Duration(days: 1),
-                                  );
-                                  _selectedDate = DateTime(
-                                    tom.year,
-                                    tom.month,
-                                    tom.day,
-                                    NlpService.defaultDueHour,
-                                    0,
+                                  _selectedDate = DueDateDefaults.tomorrow(
+                                    DateTime.now(),
                                   );
                                 });
                                 HapticUtils.throttledLightImpact();

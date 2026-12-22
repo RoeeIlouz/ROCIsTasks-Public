@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <application
         android:label="ROCIs Tasks"
-        android:name="${applicationName}"
+        android:name=".RocisApplication"
         android:icon="@mipmap/launcher_icon"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
@@ -53,6 +53,15 @@
                 <data android:scheme="rocistasks" />
             </intent-filter>
         </activity>
+        <!-- Target of widget list rows and checkboxes: no window; completes tasks in
+             place or forwards the link to MainActivity (see WidgetActionActivity). -->
+        <activity
+            android:name=".WidgetActionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
             <meta-data

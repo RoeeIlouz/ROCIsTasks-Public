@@ -16,78 +16,66 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
-/** Serves the selected day's tasks and events to the Month Agenda list. */
+/**
+ * Serves a day's tasks and events to the Month Agenda list on Android 11 and older;
+ * Android 12+ gets the rows inline from [MonthAgendaRows] (see the provider).
+ */
 class MonthAgendaWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
-        return MonthAgendaListFactory(this.applicationContext)
+        return MonthAgendaListFactory(this.applicationContext, MonthAgendaRows.dateOf(intent))
     }
 }
 
-class MonthAgendaListFactory(private val context: Context) : RemoteViewsService.RemoteViewsFactory {
-    private val items = ArrayList<JSONObject>()
-    private var palette: FullCalendarWidgetUtils.Palette? = null
-    private var locale: Locale = Locale.getDefault()
+/** The Month Agenda list rows, shared by the inline (API 31+) and service-backed lists. */
+object MonthAgendaRows {
+    /** The day a list intent was made for (last path segment of its data URI). */
+    fun dateOf(intent: Intent): String? =
+        intent.data?.lastPathSegment?.takeIf { it.length == 10 }
 
-    override fun onCreate() {
-        onDataSetChanged()
-    }
-
-    override fun onDataSetChanged() {
-        try {
-            val widgetData = HomeWidgetPlugin.getData(context)
-            palette = WidgetStyle.palette(context, widgetData)
-            locale = WidgetLocaleHelper.getWidgetLocale(widgetData)
-            val selectedDate = MonthAgendaWidgetProvider.selectedDate(widgetData)
-
-            val jsonArray = JSONArray(widgetData.getString("today_agenda_data", "[]") ?: "[]")
-            val dayItems = mutableListOf<JSONObject>()
-            for (i in 0 until jsonArray.length()) {
-                val item = jsonArray.optJSONObject(i) ?: continue
-                if (MonthAgendaWidgetProvider.dayOf(item) == selectedDate) dayItems.add(item)
-            }
-
-            // All-day first, then by start time (sortMinutes; timeDisplay for older data).
-            dayItems.sortWith(compareBy<JSONObject>(
-                { if (it.has("sortMinutes")) it.optInt("sortMinutes") else if (it.optBoolean("isAllDay")) -1 else 0 },
-                { it.optString("timeDisplay") }
-            ))
-
-            items.clear()
-            items.addAll(dayItems)
-        } catch (_: Exception) {
-            // Keep existing items on error
+    /** [date]'s items: all-day first, then by start time (sortMinutes; timeDisplay for older data). */
+    fun itemsFor(widgetData: android.content.SharedPreferences, date: String): List<JSONObject> {
+        val jsonArray = JSONArray(widgetData.getString("today_agenda_data", "[]") ?: "[]")
+        val dayItems = mutableListOf<JSONObject>()
+        for (i in 0 until jsonArray.length()) {
+            val item = jsonArray.optJSONObject(i) ?: continue
+            if (MonthAgendaWidgetProvider.dayOf(item) == date) dayItems.add(item)
         }
+        dayItems.sortWith(compareBy<JSONObject>(
+            { if (it.has("sortMinutes")) it.optInt("sortMinutes") else if (it.optBoolean("isAllDay")) -1 else 0 },
+            { it.optString("timeDisplay") }
+        ))
+        return dayItems
     }
 
-    override fun onDestroy() {
-        items.clear()
-    }
+    /** A stable id for [item], so a row keeps its id when the list around it changes. */
+    fun itemId(item: JSONObject): Long =
+        (item.optString("type") + "|" + item.optString("id") + "|" + MonthAgendaWidgetProvider.dayOf(item) +
+            "|" + item.optString("date")).hashCode().toLong()
 
-    override fun getCount(): Int = items.size
-
-    override fun getViewAt(position: Int): RemoteViews {
+    fun buildRow(
+        context: Context,
+        item: JSONObject,
+        palette: FullCalendarWidgetUtils.Palette,
+        locale: Locale
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_month_agenda_day_item)
-        if (position < 0 || position >= items.size) return views
-        val palette = palette ?: return views
-
         try {
-            val item = items[position]
             val type = item.optString("type", "task")
             val id = item.optString("id", "")
             val subtitle = item.optString("subtitle", "")
             val timeDisplay = item.optString("timeDisplay", "")
-            val accent = WidgetStyle.parseColor(item.optString("category_color", ""), palette.primary)
+            val explicitAccent = WidgetStyle.parseColor(item.optString("category_color", ""), 0)
 
             WidgetStyle.applyDirection(views, R.id.widget_month_item_root, locale)
-            WidgetStyle.applyTile(views, R.id.widget_month_item_fill, palette.onSurface, if (palette.isDark) 0x14 else 0x0D)
-            WidgetStyle.applyAccent(views, R.id.widget_month_item_bar, item, accent)
+            WidgetStyle.applyRowTile(views, R.id.widget_month_item_fill, palette)
+            WidgetStyle.applyAccent(views, R.id.widget_month_item_bar, item, palette)
 
             views.setTextViewText(R.id.widget_month_item_title, item.optString("title", ""))
-            views.setTextColor(R.id.widget_month_item_title, palette.onSurface)
+            WidgetStyle.setTextColor(views, R.id.widget_month_item_title, palette) { it.onSurface }
             views.setTextViewText(R.id.widget_month_item_time, timeDisplay)
-            views.setTextColor(R.id.widget_month_item_time, palette.primary)
+            WidgetStyle.setTextColor(views, R.id.widget_month_item_time, palette) { it.primary }
             views.setViewVisibility(R.id.widget_month_item_time, if (timeDisplay.isEmpty()) View.GONE else View.VISIBLE)
-            views.setTextColor(R.id.widget_month_item_meta, palette.onSurfaceMuted)
+            WidgetStyle.setTextColor(views, R.id.widget_month_item_meta, palette) { it.onSurfaceMuted }
 
             // Meta line: priority label (tasks), then category / location.
             val meta = SpannableStringBuilder()
@@ -118,7 +106,7 @@ class MonthAgendaListFactory(private val context: Context) : RemoteViewsService.
                     R.id.widget_month_item_check,
                     if (done) R.drawable.ic_widget_check_on else R.drawable.ic_widget_check_off
                 )
-                views.setInt(R.id.widget_month_item_check, "setColorFilter", if (done) palette.primary else palette.onSurfaceMuted)
+                WidgetStyle.tint(views, palette, { if (done) it.primary else it.onSurfaceMuted }, R.id.widget_month_item_check)
                 if (id.isNotEmpty()) {
                     views.setOnClickFillInIntent(
                         R.id.widget_month_item_check,
@@ -132,7 +120,11 @@ class MonthAgendaListFactory(private val context: Context) : RemoteViewsService.
             } else {
                 views.setViewVisibility(R.id.widget_month_item_check, View.GONE)
                 views.setViewVisibility(R.id.widget_month_item_event_icon, View.VISIBLE)
-                views.setInt(R.id.widget_month_item_event_icon, "setColorFilter", accent)
+                if (explicitAccent != 0) {
+                    WidgetStyle.tint(views, explicitAccent, R.id.widget_month_item_event_icon)
+                } else {
+                    WidgetStyle.tint(views, palette, { it.primary }, R.id.widget_month_item_event_icon)
+                }
 
                 // Events open the in-app calendar on their day.
                 views.setOnClickFillInIntent(
@@ -141,12 +133,55 @@ class MonthAgendaListFactory(private val context: Context) : RemoteViewsService.
                 )
             }
         } catch (_: Exception) {}
-
         return views
     }
+}
 
-    override fun getLoadingView(): RemoteViews? = null
+class MonthAgendaListFactory(
+    private val context: Context,
+    /** The day this list shows: fixed by the adapter intent, so its rows never mix days. */
+    private val date: String?
+) : RemoteViewsService.RemoteViewsFactory {
+    private val items = ArrayList<JSONObject>()
+    private var palette: FullCalendarWidgetUtils.Palette? = null
+    private var locale: Locale = Locale.getDefault()
+
+    override fun onCreate() {
+        onDataSetChanged()
+    }
+
+    override fun onDataSetChanged() {
+        try {
+            val widgetData = HomeWidgetPlugin.getData(context)
+            palette = WidgetStyle.palette(context, widgetData)
+            locale = WidgetLocaleHelper.getWidgetLocale(widgetData)
+            val dayItems = MonthAgendaRows.itemsFor(widgetData, date ?: MonthAgendaWidgetProvider.selectedDate(widgetData))
+            items.clear()
+            items.addAll(dayItems)
+        } catch (_: Exception) {
+            // Keep existing items on error
+        }
+    }
+
+    override fun onDestroy() {
+        items.clear()
+    }
+
+    override fun getCount(): Int = items.size
+
+    override fun getViewAt(position: Int): RemoteViews {
+        val palette = palette
+        if (position < 0 || position >= items.size || palette == null) {
+            return RemoteViews(context.packageName, R.layout.widget_month_agenda_day_item)
+        }
+        return MonthAgendaRows.buildRow(context, items[position], palette, locale)
+    }
+
+    // A blank row while loading, not the framework's "Loading..." text.
+    override fun getLoadingView(): RemoteViews =
+        RemoteViews(context.packageName, R.layout.widget_month_agenda_loading_item)
     override fun getViewTypeCount(): Int = 1
-    override fun getItemId(position: Int): Long = position.toLong()
+    override fun getItemId(position: Int): Long =
+        items.getOrNull(position)?.let { MonthAgendaRows.itemId(it) } ?: position.toLong()
     override fun hasStableIds(): Boolean = true
 }

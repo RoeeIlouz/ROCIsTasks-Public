@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
@@ -117,12 +118,10 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         appWidgetIds.forEach { appWidgetId ->
             try {
                 appWidgetManager.updateAppWidget(appWidgetId, buildViews(context, appWidgetManager, appWidgetId, widgetData))
-                appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_month_agenda_list)
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    try {
-                        appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_month_agenda_list)
-                    } catch (_: Exception) {}
-                }, 300)
+                // Inline rows (API 31+) arrive with the update; the service list reloads.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                    appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_month_agenda_list)
+                }
             } catch (e: Exception) {
                 android.util.Log.e("MonthAgendaWidget", "Error updating widget $appWidgetId", e)
             }
@@ -155,12 +154,11 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         WidgetStyle.applyCard(views, palette, R.id.widget_month_agenda_card_fill, R.id.widget_month_agenda_card_stroke)
         WidgetStyle.applyDirection(views, R.id.widget_month_agenda_root, locale)
         WidgetStyle.tint(
-            views, palette.onSurface,
+            views, palette, { it.onSurface },
             R.id.widget_month_agenda_prev, R.id.widget_month_agenda_next,
             R.id.widget_month_agenda_today_btn, R.id.widget_month_agenda_add_btn
         )
-        views.setInt(R.id.widget_month_agenda_divider, "setColorFilter", palette.onSurface)
-        views.setInt(R.id.widget_month_agenda_divider, "setImageAlpha", 0x1F)
+        WidgetStyle.tintAlpha(views, R.id.widget_month_agenda_divider, palette, { it.onSurface }, 0x1F)
 
         // 2. Header: localized month title and actions.
         val offset = widgetData.getInt(PREF_MONTH_OFFSET, 0)
@@ -169,7 +167,7 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
             add(Calendar.MONTH, offset)
         }
         views.setTextViewText(R.id.widget_month_agenda_month_title, WidgetLocaleHelper.getMonthYearTitle(month, locale))
-        views.setTextColor(R.id.widget_month_agenda_month_title, palette.onSurface)
+        WidgetStyle.setTextColor(views, R.id.widget_month_agenda_month_title, palette) { it.onSurface }
         views.setOnClickPendingIntent(
             R.id.widget_month_agenda_month_title,
             HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("rocistasks://calendar?date=${dateKey(month)}"))
@@ -195,7 +193,12 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         }
         for (col in 0..6) {
             views.setTextViewText(weekdayIds[col], names[col])
-            views.setTextColor(weekdayIds[col], weekdayColor(isoWeekday(startOfWeek, col), weekendHighlight, palette.onSurface))
+            val fixedWeekday = weekendColor(isoWeekday(startOfWeek, col), weekendHighlight)
+            if (fixedWeekday != null) {
+                views.setTextColor(weekdayIds[col], fixedWeekday)
+            } else {
+                WidgetStyle.setTextColor(views, weekdayIds[col], palette) { it.onSurface }
+            }
         }
 
         // 4. Weeks of the month.
@@ -208,13 +211,13 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         // 5. Selected day header: date plus a Today/Tomorrow/Yesterday chip.
         val selectedCal = parseDate(selected) ?: Calendar.getInstance()
         views.setTextViewText(R.id.widget_month_agenda_selected_title, WidgetLocaleHelper.getDateTitle(selectedCal, locale, false))
-        views.setTextColor(R.id.widget_month_agenda_selected_title, palette.onSurface)
+        WidgetStyle.setTextColor(views, R.id.widget_month_agenda_selected_title, palette) { it.onSurface }
         val relative = relativeDayLabel(selected, locale)
         if (relative != null) {
             views.setViewVisibility(R.id.widget_month_agenda_selected_chip, View.VISIBLE)
             views.setTextViewText(R.id.widget_month_agenda_selected_subtitle, relative)
-            views.setTextColor(R.id.widget_month_agenda_selected_subtitle, palette.primary)
-            WidgetStyle.applyTile(views, R.id.widget_month_agenda_selected_chip_fill, palette.primary, 0x26)
+            WidgetStyle.setTextColor(views, R.id.widget_month_agenda_selected_subtitle, palette) { it.primary }
+            WidgetStyle.tintAlpha(views, R.id.widget_month_agenda_selected_chip_fill, palette, { it.primary }, 0x26)
         } else {
             views.setViewVisibility(R.id.widget_month_agenda_selected_chip, View.GONE)
         }
@@ -223,21 +226,35 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
             HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("rocistasks://calendar?date=$selected"))
         )
 
-        // 6. Day agenda list.
-        val serviceIntent = Intent(context, MonthAgendaWidgetService::class.java).apply {
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            data = Uri.parse("widget://rocis/month_agenda_list/$appWidgetId/$selected")
+        // 6. Day agenda list. On Android 12+ the rows travel inside this update, so the
+        // header and the list always show the same day. Older versions bind the service
+        // with the day in the intent, which the factory reads (not the shared pref), so a
+        // list cached for one day never holds another day's rows.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val rows = RemoteViews.RemoteCollectionItems.Builder()
+                .setHasStableIds(true)
+                .setViewTypeCount(1)
+            MonthAgendaRows.itemsFor(widgetData, selected).forEach {
+                rows.addItem(MonthAgendaRows.itemId(it), MonthAgendaRows.buildRow(context, it, palette, locale))
+            }
+            views.setRemoteAdapter(R.id.widget_month_agenda_list, rows.build())
+        } else {
+            val serviceIntent = Intent(context, MonthAgendaWidgetService::class.java).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                data = Uri.parse("widget://rocis/month_agenda_list/$appWidgetId/$selected")
+            }
+            @Suppress("DEPRECATION")
+            views.setRemoteAdapter(R.id.widget_month_agenda_list, serviceIntent)
         }
-        views.setRemoteAdapter(R.id.widget_month_agenda_list, serviceIntent)
         views.setTextViewText(R.id.widget_month_agenda_empty_title, WidgetLocaleHelper.getNoEventsOrTasksText(locale))
         views.setTextViewText(R.id.widget_month_agenda_empty_subtitle, WidgetLocaleHelper.getTapPlusToAddText(locale))
-        views.setTextColor(R.id.widget_month_agenda_empty_title, palette.onSurface)
-        views.setTextColor(R.id.widget_month_agenda_empty_subtitle, palette.onSurfaceMuted)
-        WidgetStyle.tint(views, palette.primary, R.id.widget_month_agenda_empty_icon)
+        WidgetStyle.setTextColor(views, R.id.widget_month_agenda_empty_title, palette) { it.onSurface }
+        WidgetStyle.setTextColor(views, R.id.widget_month_agenda_empty_subtitle, palette) { it.onSurfaceMuted }
+        WidgetStyle.tint(views, palette, { it.primary }, R.id.widget_month_agenda_empty_icon)
         views.setEmptyView(R.id.widget_month_agenda_list, R.id.widget_month_agenda_empty)
 
         // Row taps: task / event deep links, checkbox completes (fill-ins set by the factory).
-        val itemAppIntent = Intent(context, MainActivity::class.java).apply {
+        val itemAppIntent = Intent(context, WidgetActionActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
@@ -268,7 +285,7 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         selected: String
     ): List<RemoteViews> {
         val grid = FullCalendarWidgetUtils.buildCalendarGrid(offset, startOfWeek)
-        val markers = loadDayMarkers(widgetData, palette.primary)
+        val markers = loadDayMarkers(widgetData)
         val today = dateKey(Calendar.getInstance())
 
         val rows = ArrayList<RemoteViews>()
@@ -284,7 +301,7 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
             days.forEachIndexed { col, day ->
                 renderCell(
                     context, views, cellIds[col], day, palette, today, selected,
-                    weekdayColor(isoWeekday(startOfWeek, col), weekendHighlight, palette.onSurface), markers
+                    weekendColor(isoWeekday(startOfWeek, col), weekendHighlight), markers
                 )
             }
             rows.add(views)
@@ -300,8 +317,8 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         palette: FullCalendarWidgetUtils.Palette,
         today: String,
         selected: String,
-        weekdayColor: Int,
-        markers: Map<String, List<Int>>
+        fixedWeekdayColor: Int?,
+        markers: Map<String, List<Int?>>
     ) {
         val date = day.optString("date", "")
         val isCurrentMonth = day.optBoolean("isCurrentMonth", true)
@@ -312,24 +329,23 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         views.setViewVisibility(ids.fill, if (isToday) View.VISIBLE else View.GONE)
         views.setViewVisibility(ids.stroke, if (isSelected) View.VISIBLE else View.GONE)
         if (isToday) {
-            views.setInt(ids.fill, "setColorFilter", palette.primary)
-            views.setInt(ids.fill, "setImageAlpha", 0x1A)
+            WidgetStyle.tintAlpha(views, ids.fill, palette, { it.primary }, 0x1A)
         }
-        if (isSelected) views.setInt(ids.stroke, "setColorFilter", palette.primary)
+        if (isSelected) {
+            WidgetStyle.tint(views, palette, { it.primary }, ids.stroke)
+        }
 
         val label = SpannableString(day.optInt("day", 1).toString())
         if (isToday || isSelected) {
             label.setSpan(StyleSpan(Typeface.BOLD), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         views.setTextViewText(ids.text, label)
-        views.setTextColor(
-            ids.text,
-            when {
-                isToday || isSelected -> palette.primary
-                !isCurrentMonth -> palette.onSurfaceFaded
-                else -> weekdayColor
-            }
-        )
+        when {
+            isToday || isSelected -> WidgetStyle.setTextColor(views, ids.text, palette) { it.primary }
+            !isCurrentMonth -> WidgetStyle.setTextColor(views, ids.text, palette) { it.onSurfaceFaded }
+            fixedWeekdayColor != null -> views.setTextColor(ids.text, fixedWeekdayColor)
+            else -> WidgetStyle.setTextColor(views, ids.text, palette) { it.onSurface }
+        }
 
         // Like the FullCalendar widget: 1-2 items -> colored pills, 3+ -> colored dots
         // (pills are title-less here; the half-width grid has no room for text).
@@ -339,8 +355,12 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         ids.pillIds.forEachIndexed { k, pillId ->
             if (usePills && k < colors.size) {
                 views.setViewVisibility(pillId, View.VISIBLE)
-                views.setInt(pillId, "setColorFilter", colors[k])
-                views.setInt(pillId, "setImageAlpha", alpha)
+                val marker = colors[k]
+                if (marker != null) {
+                    WidgetStyle.tintAlpha(views, pillId, marker, alpha)
+                } else {
+                    WidgetStyle.tintAlpha(views, pillId, palette, { it.primary }, alpha)
+                }
             } else {
                 views.setViewVisibility(pillId, View.GONE)
             }
@@ -349,8 +369,12 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
         ids.dotIds.forEachIndexed { k, dotId ->
             if (colors.size > 2 && k < colors.size) {
                 views.setViewVisibility(dotId, View.VISIBLE)
-                views.setInt(dotId, "setColorFilter", colors[k])
-                views.setInt(dotId, "setImageAlpha", alpha)
+                val marker = colors[k]
+                if (marker != null) {
+                    WidgetStyle.tintAlpha(views, dotId, marker, alpha)
+                } else {
+                    WidgetStyle.tintAlpha(views, dotId, palette, { it.primary }, alpha)
+                }
             } else {
                 views.setViewVisibility(dotId, View.GONE)
             }
@@ -374,11 +398,12 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
     }
 
     /**
-     * Marker colors per day: one per agenda item (max 3). Days the Dart month grid flags
-     * as busy but outside the agenda's range get a single accent dot.
+     * Marker colors per day: one per agenda item (max 3); `null` entries mean "use
+     * palette.primary" so uncategorized markers and busy-day fallback dots follow
+     * day/night accent changes on API 31+.
      */
-    private fun loadDayMarkers(widgetData: SharedPreferences, accent: Int): Map<String, List<Int>> {
-        val result = HashMap<String, MutableList<Int>>()
+    private fun loadDayMarkers(widgetData: SharedPreferences): Map<String, List<Int?>> {
+        val result = HashMap<String, MutableList<Int?>>()
         try {
             val items = JSONArray(widgetData.getString("today_agenda_data", "[]") ?: "[]")
             for (i in 0 until items.length()) {
@@ -387,7 +412,8 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
                 if (day.isEmpty()) continue
                 val colors = result.getOrPut(day) { mutableListOf() }
                 if (colors.size < 3) {
-                    colors.add(WidgetStyle.withAlpha(WidgetStyle.parseColor(item.optString("category_color", ""), accent), 0xFF))
+                    val explicit = WidgetStyle.parseColor(item.optString("category_color", ""), 0)
+                    colors.add(if (explicit != 0) WidgetStyle.withAlpha(explicit, 0xFF) else null)
                 }
             }
         } catch (_: Exception) {}
@@ -398,7 +424,7 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
                 val date = day.optString("date", "")
                 if (!day.optBoolean("hasEvents", false) || date.isEmpty()) continue
                 val colors = result.getOrPut(date) { mutableListOf() }
-                if (colors.isEmpty()) colors.add(accent)
+                if (colors.isEmpty()) colors.add(null)
             }
         } catch (_: Exception) {}
         return result
@@ -407,10 +433,10 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
     /** ISO weekday (1 = Mon .. 7 = Sun) of grid column [col]. */
     private fun isoWeekday(startOfWeek: Int, col: Int): Int = (startOfWeek + col - 1) % 7 + 1
 
-    private fun weekdayColor(isoWeekday: Int, weekendHighlight: Boolean, default: Int): Int = when {
+    private fun weekendColor(isoWeekday: Int, weekendHighlight: Boolean): Int? = when {
         weekendHighlight && isoWeekday == 7 -> FullCalendarWidgetUtils.SUNDAY_COLOR
         weekendHighlight && isoWeekday == 6 -> FullCalendarWidgetUtils.SATURDAY_COLOR
-        else -> default
+        else -> null
     }
 
     private fun relativeDayLabel(date: String, locale: Locale): String? {
@@ -470,19 +496,23 @@ class MonthAgendaWidgetProvider : HomeWidgetProvider() {
             }
         }
 
-        // Sync with the Dart background handler (refreshes month_agenda_grid_data).
-        val uriStr = when (action) {
-            ACTION_PREV_MONTH -> "rocistasks://month_agenda_prev"
-            ACTION_NEXT_MONTH -> "rocistasks://month_agenda_next"
-            ACTION_TODAY -> "rocistasks://month_agenda_today"
-            else -> "rocistasks://month_agenda_select_date"
-        }
-        try {
-            HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse(uriStr)).send()
-        } catch (_: Exception) {}
-
         val appWidgetManager = AppWidgetManager.getInstance(context)
         val ids = appWidgetManager.getAppWidgetIds(ComponentName(context, MonthAgendaWidgetProvider::class.java))
         onUpdate(context, appWidgetManager, ids, widgetData)
+
+        // A new month needs Dart to refresh month_agenda_grid_data (busy-day markers).
+        // Picking a day within the shown month needs nothing from Dart: waking the
+        // background engine only redrew the widget again a moment later.
+        val uriStr = when (action) {
+            ACTION_PREV_MONTH -> "rocistasks://month_agenda_prev"
+            ACTION_NEXT_MONTH -> "rocistasks://month_agenda_next"
+            ACTION_TODAY -> if (currentOffset != 0) "rocistasks://month_agenda_today" else null
+            else -> null
+        }
+        if (uriStr != null) {
+            try {
+                HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse(uriStr)).send()
+            } catch (_: Exception) {}
+        }
     }
 }

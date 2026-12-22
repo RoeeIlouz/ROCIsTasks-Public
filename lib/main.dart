@@ -25,6 +25,7 @@ import 'package:rocis_tasks/features/calendar/presentation/providers/calendar_pr
 import 'package:rocis_tasks/features/calendar/presentation/providers/schedule_assignments_provider.dart';
 import 'package:rocis_tasks/features/onboarding/data/services/onboarding_service.dart';
 import 'package:rocis_tasks/l10n/app_localizations.dart';
+import 'package:rocis_tasks/l10n/l10n_helper.dart';
 import 'package:rocis_tasks/core/config/router.dart';
 import 'package:rocis_tasks/core/services/error_handling_service.dart';
 import 'package:rocis_tasks/core/services/schedule_firestore_service.dart';
@@ -303,17 +304,25 @@ class _AppRootState extends State<AppRoot> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           debugPrint('AppRoot: FutureBuilder waiting...');
+          // This is the first Flutter frame, which replaces the Android splash
+          // (LaunchTheme: white, or black in dark mode). A fixed black screen
+          // flashed between a light splash and the app; match the splash.
+          final isDark =
+              View.of(context).platformDispatcher.platformBrightness ==
+              Brightness.dark;
+          final background = isDark ? Colors.black : Colors.white;
+          final foreground = isDark ? Colors.white : Colors.black;
           return MaterialApp(
             debugShowCheckedModeBanner: false,
             localizationsDelegates: const [
-              AppLocalizations.delegate,
+              appLocalizationsDelegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
-              backgroundColor: Colors.black,
+              backgroundColor: background,
               body: Builder(
                 builder: (context) {
                   final l10n = AppLocalizations.of(context);
@@ -321,12 +330,12 @@ class _AppRootState extends State<AppRoot> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const CircularProgressIndicator(color: Colors.white),
+                        CircularProgressIndicator(color: foreground),
                         const SizedBox(height: 24),
                         Text(
                           'ROCIs Tasks',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: foreground,
                             fontWeight: FontWeight.bold,
                             fontSize: 28,
                             letterSpacing: 1.2,
@@ -335,8 +344,8 @@ class _AppRootState extends State<AppRoot> {
                         if (l10n != null)
                           Text(
                             l10n.appTagline,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: foreground,
                               fontSize: 16,
                               letterSpacing: 1.2,
                             ),
@@ -355,7 +364,7 @@ class _AppRootState extends State<AppRoot> {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
             localizationsDelegates: const [
-              AppLocalizations.delegate,
+              appLocalizationsDelegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
@@ -594,22 +603,44 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         );
         _syncWidgetTheme(lightTheme.colorScheme, darkTheme.colorScheme);
 
-        return MaterialApp.router(
-          title: 'ROCIs Tasks',
-          debugShowCheckedModeBanner: false,
-          scaffoldMessengerKey: appMessengerKey,
-          theme: lightTheme,
-          darkTheme: darkTheme,
-          themeMode: themeService.themeMode,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: themeService.locale,
-          routerConfig: appRouter.router,
+        // Paint the resolved scaffold background ABOVE MaterialApp.router too,
+        // so even if WidgetsApp's Localizations ever waits on an uncached
+        // delegate (above MaterialApp.builder), the Flutter surface never shows
+        // unpainted black.
+        final isDark =
+            themeService.themeMode == ThemeMode.dark ||
+            (themeService.themeMode == ThemeMode.system &&
+                View.of(context).platformDispatcher.platformBrightness ==
+                    Brightness.dark);
+        final backgroundColor =
+            (isDark ? darkTheme : lightTheme).scaffoldBackgroundColor;
+
+        return ColoredBox(
+          color: backgroundColor,
+          child: MaterialApp.router(
+            title: 'ROCIs Tasks',
+            debugShowCheckedModeBanner: false,
+            scaffoldMessengerKey: appMessengerKey,
+            theme: lightTheme,
+            darkTheme: darkTheme,
+            themeMode: themeService.themeMode,
+            localizationsDelegates: const [
+              appLocalizationsDelegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: themeService.locale,
+            routerConfig: appRouter.router,
+            // Until the router resolves its first route it paints nothing, and
+            // Flutter's surface shows black for that frame (between the loading
+            // screen and Home). Paint the theme background behind it instead.
+            builder: (context, child) => ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
         );
       },
     );

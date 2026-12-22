@@ -16,7 +16,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_card_fill"
-        android:tint="#FFF5F2FA" />
+        android:tint="#FFF5F2FA" android:tintMode="src_in" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -32,7 +32,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:src="@drawable/ic_widget_lock"
-            android:tint="#FF6366F1" />
+            android:tint="#FF6366F1" android:tintMode="src_in" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -82,7 +82,7 @@
                 android:layout_height="match_parent"
                 android:scaleType="fitXY"
                 android:src="@drawable/widget_chip_fill"
-                android:tint="#FF6366F1" />
+                android:tint="#FF6366F1" android:tintMode="src_in" />
 
             <TextView
                 android:id="@+id/widget_pro_overlay_btn_text"

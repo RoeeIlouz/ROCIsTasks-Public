@@ -57,12 +57,12 @@ class TaskWidgetProvider : HomeWidgetProvider() {
         val widgetLocale = WidgetLocaleHelper.getWidgetLocale(widgetData)
         WidgetStyle.applyCard(views, palette, R.id.widget_tasklist_card_fill, R.id.widget_tasklist_card_stroke)
         WidgetStyle.applyDirection(views, R.id.widget_tasklist_root, widgetLocale)
-        WidgetStyle.tint(views, palette.onSurface, R.id.widget_tasklist_add_btn)
-        WidgetStyle.tint(views, palette.primary, R.id.widget_tasklist_empty_icon)
-        views.setTextColor(R.id.widget_tasklist_title, palette.onSurface)
-        views.setTextColor(R.id.widget_tasklist_count, palette.primary)
-        views.setTextColor(R.id.widget_tasklist_empty_title, palette.onSurface)
-        views.setTextColor(R.id.widget_tasklist_empty_subtitle, palette.onSurfaceMuted)
+        WidgetStyle.tint(views, palette, { it.onSurface }, R.id.widget_tasklist_add_btn)
+        WidgetStyle.tint(views, palette, { it.primary }, R.id.widget_tasklist_empty_icon)
+        WidgetStyle.setTextColor(views, R.id.widget_tasklist_title, palette) { it.onSurface }
+        WidgetStyle.setTextColor(views, R.id.widget_tasklist_count, palette) { it.primary }
+        WidgetStyle.setTextColor(views, R.id.widget_tasklist_empty_title, palette) { it.onSurface }
+        WidgetStyle.setTextColor(views, R.id.widget_tasklist_empty_subtitle, palette) { it.onSurfaceMuted }
 
         // 2. Header texts and the number of tasks the current filter shows.
         views.setTextViewText(R.id.widget_tasklist_title, WidgetLocaleHelper.getPendingTasksText(widgetLocale))
@@ -92,7 +92,7 @@ class TaskWidgetProvider : HomeWidgetProvider() {
             views.setEmptyView(R.id.widget_list_view, R.id.widget_tasklist_empty)
 
             // Item click template
-            val appIntent = Intent(context, MainActivity::class.java).apply {
+            val appIntent = Intent(context, WidgetActionActivity::class.java).apply {
                 action = Intent.ACTION_VIEW
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
@@ -112,6 +112,13 @@ class TaskWidgetProvider : HomeWidgetProvider() {
 
         appWidgetManager.updateAppWidget(appWidgetId, views)
         appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list_view)
+        // Same retry as Kanban/Timeline: the launcher can drop the first notify while it
+        // rebinds the adapter, leaving rows drawn with the previous theme's palette.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            try {
+                appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list_view)
+            } catch (_: Exception) {}
+        }, 300)
     }
 
     /** Chips like the FullCalendar filters: a non-default choice is active (accent). */
@@ -145,11 +152,8 @@ class TaskWidgetProvider : HomeWidgetProvider() {
         active: Boolean
     ) {
         views.setTextViewText(textId, label)
-        views.setTextColor(textId, if (active) palette.primary else palette.onSurfaceMuted)
-        views.setInt(fillId, "setColorFilter", palette.primary)
-        views.setInt(fillId, "setImageAlpha", if (active) 0x26 else 0x00)
-        views.setInt(strokeId, "setColorFilter", if (active) palette.primary else palette.onSurface)
-        views.setInt(strokeId, "setImageAlpha", if (active) 0x59 else 0x33)
+        WidgetStyle.setTextColor(views, textId, palette) { if (active) it.primary else it.onSurfaceMuted }
+        WidgetStyle.applyChip(views, palette, fillId, strokeId, active)
     }
 
     private fun setupChipIntents(context: Context, views: RemoteViews, appWidgetId: Int) {
