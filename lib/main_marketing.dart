@@ -42,7 +42,7 @@ Future<void> main() async {
   // stay out of the source:
   //   flutter build web -t lib/main_marketing.dart \
   //     --dart-define-from-file=marketing_qa.json
-  // (copy marketing_qa.example.json to marketing_qa.json, which git ignores).
+  // (a JSON file with the two keys below, which git ignores).
   // Without them the build still runs, just without the signed-in Pro user.
   const qaEmail = String.fromEnvironment('MARKETING_QA_EMAIL');
   const qaPassword = String.fromEnvironment('MARKETING_QA_PASSWORD');

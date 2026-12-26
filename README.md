@@ -84,7 +84,7 @@ flutter test
 flutter run
 ```
 
-The marketing build (`lib/main_marketing.dart`, used for store screenshots) signs in a QA Pro account. Its credentials are not in the repo: copy `marketing_qa.example.json` to `marketing_qa.json` (git-ignored), fill it in, and build with `flutter build web -t lib/main_marketing.dart --dart-define-from-file=marketing_qa.json`. Without it the build still runs, just signed out.
+The marketing build (`lib/main_marketing.dart`, used for store screenshots) signs in a QA Pro account. Its credentials are not in the repo: put `MARKETING_QA_EMAIL` and `MARKETING_QA_PASSWORD` in `marketing_qa.json` (git-ignored) and build with `flutter build web -t lib/main_marketing.dart --dart-define-from-file=marketing_qa.json`. Without it the build still runs, just signed out.
 
 Firebase and RevenueCat setup is in [docs/SETUP.md](docs/SETUP.md). Architecture notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the release history in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
